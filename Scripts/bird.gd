@@ -1,7 +1,7 @@
 extends CharacterBody2D
 
 
-class_name BirdCharacter
+class_name bird
 @export var gravity = 900.0
 @export var jump_force = -420
 @export var rotation_speed = 2
@@ -58,7 +58,3 @@ func stop():
 	gravity = 0
 	velocity = Vector2.ZERO
 	should_process_input = false
-
-
-
-

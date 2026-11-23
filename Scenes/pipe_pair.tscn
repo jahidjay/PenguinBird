@@ -1,6 +1,6 @@
-[gd_scene load_steps=5 format=3 uid="uid://dearv2n1tvki8"]
+[gd_scene format=3 uid="uid://dearv2n1tvki8"]
 
-[ext_resource type="Script" path="res://Scripts/Pipe_Pair.gd" id="1_wrqls"]
+[ext_resource type="Script" uid="uid://ct3jbdcfl4tux" path="res://Scripts/Pipe_Pair.gd" id="1_wrqls"]
 [ext_resource type="Texture2D" uid="uid://den4sx3n8oo4t" path="res://assets/pipe.png" id="2_cored"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nol6u"]
@@ -9,41 +9,41 @@ size = Vector2(79, 543)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nujxh"]
 size = Vector2(21, 262)
 
-[node name="PipePair" type="Node2D"]
+[node name="PipePair" type="Node2D" unique_id=120699181]
 script = ExtResource("1_wrqls")
 
-[node name="TopPipe" type="Area2D" parent="."]
+[node name="TopPipe" type="Area2D" parent="." unique_id=1647010612]
 position = Vector2(-9, -200)
 
-[node name="TopPipeImg" type="Sprite2D" parent="TopPipe"]
+[node name="TopPipeImg" type="Sprite2D" parent="TopPipe" unique_id=101221227]
 position = Vector2(5, -146)
 rotation = 3.14159
 texture = ExtResource("2_cored")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="TopPipe"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TopPipe" unique_id=54379147]
 position = Vector2(5, -143)
 rotation = -3.14159
 shape = SubResource("RectangleShape2D_nol6u")
 
-[node name="BottomPipe" type="Area2D" parent="."]
+[node name="BottomPipe" type="Area2D" parent="." unique_id=1277731587]
 position = Vector2(-5, -299)
 
-[node name="BottomPipeImg" type="Sprite2D" parent="BottomPipe"]
+[node name="BottomPipeImg" type="Sprite2D" parent="BottomPipe" unique_id=1042671973]
 position = Vector2(2, 658)
 texture = ExtResource("2_cored")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomPipe"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomPipe" unique_id=139105882]
 position = Vector2(2, 651)
 shape = SubResource("RectangleShape2D_nol6u")
 
-[node name="Scored" type="Area2D" parent="."]
+[node name="Scored" type="Area2D" parent="." unique_id=1556605652]
 position = Vector2(-7, -259)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Scored"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Scored" unique_id=1693240603]
 position = Vector2(55.5, 256)
 shape = SubResource("RectangleShape2D_nujxh")
 
-[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=155254364]
 position = Vector2(-7, -259)
 
 [connection signal="body_entered" from="TopPipe" to="." method="_on_body_entered"]

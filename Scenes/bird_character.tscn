@@ -1,6 +1,6 @@
-[gd_scene load_steps=9 format=3 uid="uid://bnaikn3bx6j2"]
+[gd_scene format=3 uid="uid://bnaikn3bx6j2"]
 
-[ext_resource type="Script" path="res://Scripts/Bird.gd" id="1_fmdpy"]
+[ext_resource type="Script" uid="uid://ehpu2qmpfpvs" path="res://Scripts/Bird.gd" id="1_fmdpy"]
 [ext_resource type="Texture2D" uid="uid://dfuofh4nwer0n" path="res://assets/bird1.png" id="2_7e6ke"]
 [ext_resource type="Texture2D" uid="uid://cb3fw6j2c364v" path="res://assets/bird3.png" id="3_cktw1"]
 [ext_resource type="Texture2D" uid="uid://533ubvnyvpxe" path="res://assets/bird2.png" id="3_ijoao"]
@@ -44,25 +44,23 @@ tracks/0/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_wubu0"]
 _data = {
-"Idle": SubResource("Animation_wnx3h"),
-"flap_wings": SubResource("Animation_cfsbu")
+&"Idle": SubResource("Animation_wnx3h"),
+&"flap_wings": SubResource("Animation_cfsbu")
 }
 
-[node name="BirdCharacter" type="CharacterBody2D"]
+[node name="BirdCharacter" type="CharacterBody2D" unique_id=2116600672]
 motion_mode = 1
 platform_on_leave = 1
 script = ExtResource("1_fmdpy")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=130608392]
 texture = ExtResource("3_cktw1")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=174920738]
 position = Vector2(1, 0)
 rotation = 1.5708
 shape = SubResource("CapsuleShape2D_370pu")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_wubu0")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1284738818]
+libraries/ = SubResource("AnimationLibrary_wubu0")
 speed_scale = 1.715

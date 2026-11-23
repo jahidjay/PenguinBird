@@ -18,7 +18,7 @@ func _process(delta):
 
 func _on_body_entered(body):
 	bird_crashed.emit()
-	(body as BirdCharacter).stop()
+	(body as bird).stop()
 	
 func _on_point_scored(body):
 	point_scored.emit()
@@ -27,4 +27,3 @@ func _on_point_scored(body):
 func _on_visible_on_screen_notifier_2d_screen_exited():
 	queue_free()
 	
-
