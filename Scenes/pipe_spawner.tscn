@@ -1,9 +1,9 @@
-[gd_scene load_steps=2 format=3 uid="uid://bg6tb58y1wvc1"]
+[gd_scene format=3 uid="uid://bg6tb58y1wvc1"]
 
-[ext_resource type="Script" path="res://Scenes/pipe_spawner.gd" id="1_r0iml"]
+[ext_resource type="Script" uid="uid://bbhue4u8rmbw" path="res://Scenes/pipe_spawner.gd" id="1_r0iml"]
 
-[node name="PipeSpawner" type="Node"]
+[node name="PipeSpawner" type="Node" unique_id=209402241]
 script = ExtResource("1_r0iml")
 
-[node name="SpawnTimer" type="Timer" parent="."]
+[node name="SpawnTimer" type="Timer" parent="." unique_id=1798782176]
 wait_time = 2.0

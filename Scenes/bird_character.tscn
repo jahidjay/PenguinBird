@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bnaikn3bx6j2"]
 
-[ext_resource type="Script" uid="uid://ehpu2qmpfpvs" path="res://Scripts/Bird.gd" id="1_fmdpy"]
+[ext_resource type="Script" path="res://Scripts/bird.gd" id="1_fmdpy"]
 [ext_resource type="Texture2D" uid="uid://dfuofh4nwer0n" path="res://assets/bird1.png" id="2_7e6ke"]
 [ext_resource type="Texture2D" uid="uid://cb3fw6j2c364v" path="res://assets/bird3.png" id="3_cktw1"]
 [ext_resource type="Texture2D" uid="uid://533ubvnyvpxe" path="res://assets/bird2.png" id="3_ijoao"]
