@@ -1,0 +1,173 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>PenguinBird Phase 4</title><style>:root{color-scheme:light dark}body{max-width:820px;margin:0 auto;padding:24px 16px 64px;font:17px/1.6 system-ui,sans-serif}h1{line-height:1.2}h2{margin-top:2.4em;border-bottom:1px solid #8886;padding-bottom:.25em}h3{margin-bottom:.2em;font-size:1em}.t{margin-top:0}blockquote{margin:.5em 0;padding-left:1em;border-left:3px solid #8888}pre{overflow-x:auto;padding:12px;border:1px solid #8886;font-size:13.5px;line-height:1.45;tab-size:4}code{font-family:ui-monospace,Menlo,Consolas,monospace}table{border-collapse:collapse;width:100%}td,th{border:1px solid #8886;padding:6px 8px;text-align:left}summary{cursor:pointer;font-weight:600}h4{margin:1.6em 0 .2em;font-size:1em}.fn td:first-child{width:34%}</style></head><body>
+<h1>PenguinBird Phase 4: Multiplayer Release</h1>
+<p>A 45-minute recording script. This video shows the finished multiplayer game and explains its code. You don't type any code on camera. The network internals were covered in Phases 2 and 3, so here they get only a short mention.</p>
+<p><b>Final deliverable:</b> <code>PenguinBird_Step4_Release.zip</code>, a clean build with debug tools off.</p>
+
+<h2>Mac setup (do this once)</h2>
+<p>All commands in this guide are for the macOS <b>Terminal</b> app (zsh). Paste each block as it is. Every block is safe to run again.</p>
+<ol><li>Put Godot 4.7.2 in <code>/Applications</code> as <code>Godot.app</code>. Then let macOS run it from Terminal:</li></ol>
+<pre><code>xattr -dr com.apple.quarantine /Applications/Godot.app
+/Applications/Godot.app/Contents/MacOS/Godot --version</code></pre>
+<p>The second line should print a version that starts with <code>4.7.2</code>.</p>
+<ol start=2><li>Get the complete project onto the Mac. The network code in <code>Scripts/Net</code> is not on GitHub yet, so a copy pulled from GitHub fails with <code>Identifier "NetSim" not declared</code>. On the PC, open PowerShell in the project folder and run:</li></ol>
+<pre><code>tar.exe -a -c -f ..\PenguinBird_for_mac.zip --exclude=.godot .</code></pre>
+<p>This makes <code>PenguinBird_for_mac.zip</code> next to the project folder. It includes the hidden <code>.git</code> folder, which the reset in Phase 1 needs. Copy the zip to the Mac (AirDrop or USB), double-click it, and use the folder it makes as your project folder. Delete or rename the old copy on the Mac so you don't mix them up.</p>
+<ol start=3><li>Open Terminal in the project folder: type <code>cd </code> (with a space), drag the <code>PenguinBird</code> folder onto the Terminal window, and press Return.</li></ol>
+<ol start=4><li>If git has never been used on this Mac, set your name once (replace the text in quotes):</li></ol>
+<pre><code>git config --global user.name &quot;Your Name&quot;
+git config --global user.email &quot;you@example.com&quot;</code></pre>
+<p>In Godot on a Mac, save with <code>Cmd+S</code> and run the project with <code>Cmd+B</code>.</p>
+<h2>Files for this phase</h2>
+<p>Every file in <code>Scripts/Net</code> also has a <code>.gd.uid</code> file next to it. It moves with its <code>.gd</code> file. You never edit it.</p>
+<h3>Files in <code>Scripts/Net</code></h3>
+<table><tr><th>File</th><th>What it is</th><th>Before you record</th><th>On camera</th></tr><tr><td><code>net_sim.gd</code></td><td>Integer 60Hz game simulation and 128-tick history</td><td>Must be there</td><td>None</td></tr><tr><td><code>net_inputs.gd</code></td><td>Stores each player's flap input per tick</td><td>Must be there</td><td>None</td></tr><tr><td><code>net_authority.gd</code></td><td>Host-side hit and death judging</td><td>Must be there</td><td>None</td></tr><tr><td><code>net_link.gd</code></td><td>Sends and receives match packets</td><td>Must be there</td><td>Open in Step 5</td></tr><tr><td><code>net_telemetry.gd</code></td><td>Measures delay, snaps and rollbacks</td><td>Must be there</td><td>None</td></tr><tr><td><code>net_view.gd</code></td><td>Draws the network match</td><td>Must be there</td><td>None</td></tr><tr><td><code>netcode_controller.gd</code></td><td>Runs the match loop</td><td>Must be there</td><td>Open in Steps 4 and 6</td></tr><tr><td><code>netcode_hud.gd</code></td><td>Debug overlay</td><td>Must be there</td><td>Open in Step 6</td></tr><tr><td><code>wan_emulator.gd</code></td><td>UDP socket plus fake lag and loss</td><td>Must be there</td><td>Open in Step 5</td></tr><tr><td><code>match_codec.gd</code></td><td>Packet format the live game uses</td><td>Must be there</td><td>Open in Step 5</td></tr><tr><td><code>menu.gd</code></td><td>Main menu and lobby</td><td>Must be there</td><td>Open in Step 3</td></tr><tr><td><code>state_codec.gd</code></td><td>Snapshot formats and CRC32</td><td>Must be there (you made it in Phase 1)</td><td>None</td></tr><tr><td><code>replay_harness.gd</code></td><td>Phase 1 test</td><td>Must be there (you made it in Phase 1)</td><td>None</td></tr><tr><td><code>packet_codec.gd</code></td><td>Binary packet format</td><td>Must be there (you made it in Phase 2)</td><td>None</td></tr><tr><td><code>ack_tracker.gd</code></td><td>Wrap-safe acknowledgements</td><td>Must be there (you made it in Phase 2)</td><td>None</td></tr><tr><td><code>transport_bench.gd</code></td><td>Phase 2 test</td><td>Must be there (you made it in Phase 2)</td><td>None</td></tr><tr><td><code>netcode_bench.gd</code></td><td>Phase 3 test</td><td>Must be there (you made it in Phase 3)</td><td>None</td></tr><tr><td><code>wire_bench.gd</code></td><td>Phase 4 test</td><td>Must be there (move it back, see below)</td><td>Run in Step 7</td></tr></table>
+<h3>Other files this phase uses</h3>
+<table><tr><th>File</th><th>Before you record</th><th>On camera</th></tr><tr><td><code>Scenes/menu.tscn</code></td><td>There, with Debug Tools on</td><td>Turn Debug Tools off in Step 8</td></tr><tr><td><code>Scenes/netcode_hud.tscn</code></td><td>There, no change</td><td>Shown in Step 2</td></tr></table>
+<h3>Check the files</h3>
+<p>Run this in Terminal from the project folder <b>after</b> the commands in "Before you press record", and before the checkpoint commit:</p>
+<pre><code>for f in net_sim net_inputs net_authority net_link net_telemetry net_view netcode_controller netcode_hud wan_emulator match_codec menu state_codec replay_harness packet_codec ack_tracker transport_bench netcode_bench wire_bench; do
+  [ -f Scripts/Net/$f.gd ] &amp;&amp; echo &quot;ok       $f.gd&quot; || echo &quot;MISSING  $f.gd&quot;
+done
+echo &quot;check done&quot;</code></pre>
+<p>You should see 18 <code>ok</code> lines and then <code>check done</code>. If a line says <code>MISSING</code>, the project copy is incomplete, so copy it again from the PC (see "Mac setup"). If a line says <code>REMOVE</code>, run the commands in "Before you press record" again.</p>
+<h2>Before you press record</h2>
+<p><b>Finish Phase 3 first.</b> If you did the Phase 1 reset, put the Phase 4 test back into the project:</p>
+<pre><code>mv -f ../PenguinBird_backup/wire_bench.gd ../PenguinBird_backup/wire_bench.gd.uid Scripts/Net/ 2&gt;/dev/null
+ls Scripts/Net/wire_bench.gd</code></pre>
+<p>Then save a checkpoint so you can retake the video:</p>
+<pre><code>git add -A
+git commit -m &quot;Phase 3 complete&quot;</code></pre>
+<ol><li>Open <code>Scenes/menu.tscn</code>, select <code>NetcodeController</code>, and check that <b>Debug Tools</b> is on. The video uses it, and the zip at the end turns it off.</li><li>In <b>Debug &gt; Customize Run Instances</b>, enable multiple instances and set the count to 2.</li><li>Increase the font size in the Godot script editor and the terminal.</li></ol>
+<p>The code was tested with Godot 4.7.2. To retake, run <code>git restore .</code>, which discards everything done since the checkpoint.</p>
+
+<h2>Scenes and where each script is called</h2>
+<p><b>You do not create a new scene in this phase.</b> The game starts in <code>Scenes/menu.tscn</code>, which Phase 3 shows how to build. Phase 4 adds one Inspector setting: <b>Debug Tools</b> on <code>NetcodeController</code>.</p>
+<pre><code>Menu (Node)                       menu.gd
+├─ NetcodeController (Node)       netcode_controller.gd   ← Debug Tools checkbox
+│  └─ WanEmulator (Node)          wan_emulator.gd         → match_codec.gd
+├─ NetView (Node2D)               net_view.gd
+└─ UI (CanvasLayer)
+   ├─ MainPanel: Start, Multiplayer
+   ├─ LobbyPanel: Status, Ip, Host, Join, StartMatch, Back
+   └─ NetcodeHud (instance)       netcode_hud.gd          (only with Debug Tools)</code></pre>
+<h3>Where each script is called</h3>
+<table><tr><th>Script</th><th>Attached to</th><th>How it gets called</th></tr>
+<tr><td><code>Scripts/Net/menu.gd</code></td><td>Menu</td><td>Runs when the game starts; buttons call host_match(), join_match(), start_match()</td></tr>
+<tr><td><code>Scripts/Net/netcode_controller.gd</code></td><td>NetcodeController</td><td>menu.gd calls begin(); Godot calls _physics_process every tick</td></tr>
+<tr><td><code>Scripts/Net/wan_emulator.gd</code></td><td>WanEmulator</td><td>Everything is sent through send(); packet_received delivers what arrives</td></tr>
+<tr><td><code>Scripts/Net/match_codec.gd</code></td><td>No node</td><td>wan_emulator.gd calls encode() before sending and decode() on arrival</td></tr>
+<tr><td><code>Scripts/Net/net_link.gd</code></td><td>No node</td><td>The controller calls send() every tick and read() for each packet</td></tr>
+<tr><td><code>Scripts/Net/net_view.gd</code> and <code>netcode_hud.gd</code></td><td>NetView, NetcodeHud</td><td>Godot calls _process; they read the controller</td></tr>
+<tr><td><code>Scripts/Net/wire_bench.gd</code></td><td>No node</td><td>Started from the terminal with -s. Not included in the zip</td></tr>
+</table>
+<h3>Call flow of one multiplayer match</h3>
+<pre><code>Multiplayer → Host / Join → menu.gd host_match() / join_match()
+└─ client sends HELLO, host replies WELCOME → "Player 2 Connected!"
+
+Start Match → menu.gd start_match() → START + config, client replies ACK
+└─ both sides call NetcodeController.begin() at the same moment
+
+Every 60Hz tick: NetcodeController._physics_process()
+├─ write my input → _advance() → NetSim.step_tick()
+└─ NetLink.send() → WanEmulator.send() → MatchCodec.encode() → UDP
+
+Packet arrives: UDP → MatchCodec.decode() → newer than last? → packet_received
+└─ NetcodeController._on_packet() → NetLink.read() → rewind if a guess was wrong</code></pre>
+
+<!-- code-walkthrough --><h2>How the code works</h2>
+<p>This is the whole multiplayer path, in the order a match runs. Use it to explain the code on camera in your own words.</p>
+<h3>Part 1. What changed in Phase 4</h3>
+<table><tr><th>Script</th><th>In this phase</th><th>Its job</th></tr>
+<tr><td><code>Scripts/Net/match_codec.gd</code></td><td>New</td><td>Turns a packet's numbers into compact bytes and back. Replaces <code>var_to_bytes</code>.</td></tr>
+<tr><td><code>Scripts/Net/wan_emulator.gd</code></td><td>Changed</td><td>Sends <code>MatchCodec</code> frames, ignores older or broken ones, and measures upload KB/s.</td></tr>
+<tr><td><code>Scripts/Net/netcode_controller.gd</code></td><td>Changed</td><td>New <code>debug_tools</code> switch.</td></tr>
+<tr><td><code>Scripts/Net/netcode_hud.gd</code></td><td>Changed</td><td>Shows upload KB/s, and hides itself when debug tools are off.</td></tr>
+<tr><td><code>Scripts/Net/wire_bench.gd</code></td><td>New</td><td>The Phase 4 test. Stays out of the zip.</td></tr>
+<tr><td>Everything else</td><td>Reused</td><td>Explained in Phases 1 to 3.</td></tr>
+</table>
+<h3>Part 2. Function by function, in match order</h3>
+<h4>1. menu.gd: from the menu to a running match</h4><p>Two players find each other, agree on one config, and start on the same moment.</p>
+<table class=fn><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>_ready()</code> (line 33)</td><td>Start loads the solo game. Multiplayer opens the lobby. Back and Esc reload the menu.</td></tr>
+<tr><td><code>host_match()</code> / <code>join_match()</code> (lines 50, 55)</td><td>The host opens UDP port 7777 and waits. The client opens any free port and points at the typed IP.</td></tr>
+<tr><td><code>_process()</code> (line 68)</td><td>Every 150 ms, the client repeats HELLO until it hears back, and the host repeats START until it is acknowledged. When the countdown ends, it hides the lobby and calls <code>ctl.begin()</code>.</td></tr>
+<tr><td><code>_on_packet(p)</code> (line 88)</td><td>HELLO: the host replies WELCOME and shows <i>Player 2 Connected!</i>. START: the client stores the config and replies ACK. ACK: the host uses the round-trip time to start at the same moment as the client.</td></tr>
+<tr><td><code>_on_match_over()</code> (line 117)</td><td>Shows the winner and score. The host can start a rematch.</td></tr>
+</table>
+<h4>2. netcode_controller.gd: the match itself</h4><p>One loop at 60 ticks per second. It never waits for the other player. It guesses and corrects.</p>
+<table class=fn><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>debug_tools</code> (line 10) and <code>_ready()</code> (line 42)</td><td>With debug tools off, emulated lag is turned off and the mode is locked to PredictionRollback, the Phase 3 winner.</td></tr>
+<tr><td><code>begin()</code> (line 51)</td><td>Creates a fresh simulation, input history, host rules and stats from the shared config.</td></tr>
+<tr><td><code>_unhandled_input()</code> (line 70)</td><td>Space flaps. Keys 1, 2 and 3 switch the netcode mode, but only with debug tools on (line 76).</td></tr>
+<tr><td><code>_physics_process()</code> (line 79)</td><td>One tick: fix any wrong guess, write my input, advance the game, and send a packet.</td></tr>
+<tr><td><code>_advance()</code> (line 104)</td><td>Steps the simulation. If the other player's input hasn't arrived, it guesses "no flap".</td></tr>
+<tr><td><code>_apply_rewind()</code> (line 115)</td><td>When a real input proves a guess wrong, it loads the saved tick and replays to now.</td></tr>
+</table>
+<h4>3. net_link.gd: what goes in a packet</h4>
+<table class=fn><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>send()</code> (line 13)</td><td>Every tick: the host's rules plus every input the other player hasn't confirmed yet. Every 6 ticks, the host also sends a snapshot so the client can check it is in sync.</td></tr>
+<tr><td><code>read()</code> (line 25)</td><td>Applies the rules and stores the other player's inputs. Returns the tick to rewind to.</td></tr>
+</table>
+<h4>4. wan_emulator.gd and match_codec.gd: the new binary frame</h4><p>Keep this part short on camera. The packet is just a list of numbers, and the codec writes small numbers in fewer bytes.</p>
+<table class=fn><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>MatchCodec.encode(seq, values)</code> (line 11)</td><td>4-byte header: the letter P, a sequence number and a count. Then each number as a varint, so small numbers take 1 byte. A TICK packet drops from 112 bytes to 20.</td></tr>
+<tr><td><code>MatchCodec.decode(bytes)</code> (line 27)</td><td>Reads the frame back, and returns nothing if anything is wrong: bad header, cut short, or extra bytes.</td></tr>
+<tr><td><code>WanEmulator.send()</code> (line 55)</td><td>Numbers the packet, encodes it, counts its bytes for the KB/s meter, then sends it, with fake lag only in debug.</td></tr>
+<tr><td><code>WanEmulator._physics_process()</code> (lines 88 to 95)</td><td>Decodes each arrival. Broken frames and frames older than the last one are ignored. That is safe because every packet repeats all unconfirmed inputs.</td></tr>
+</table>
+<h4>5. wire_bench.gd: the proof</h4>
+<table class=fn><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>_codec_tests()</code> (line 25)</td><td>Round-trips edge values, rejects 6 kinds of broken frame, and feeds in 20,000 random frames.</td></tr>
+<tr><td><code>_live_path_is_binary()</code> (line 54)</td><td>Fails if <code>var_to_bytes</code> is still in <code>wan_emulator.gd</code>.</td></tr>
+<tr><td><code>_next_run()</code> to <code>_finish()</code> (lines 60 to 121)</td><td>Two bots play 20 seconds of rollback over real localhost UDP, on three networks: normal, burst, and release, which has emulation off like the zip. A network passes at 15 KB/s or less with 0 broken frames, 0 desyncs, 0 phantoms and matching checksums.</td></tr>
+</table>
+
+<h2>Timeline</h2><table><tr><th>Time</th><th>Step</th></tr><tr><td>0:00</td><td>1. Goal</td></tr><tr><td>2:00</td><td>2. Play it in two windows</td></tr><tr><td>8:00</td><td>3. Code: lobby</td></tr><tr><td>14:00</td><td>4. Code: match loop</td></tr><tr><td>21:00</td><td>5. Code: packets</td></tr><tr><td>25:00</td><td>6. The debug switch</td></tr><tr><td>28:00</td><td>7. Run the test</td></tr><tr><td>32:00</td><td>8. Play the release build</td></tr><tr><td>36:00</td><td>9. Zip and verify</td></tr><tr><td>43:00</td><td>10. Close</td></tr></table>
+
+<h2>Step 1. Open with the goal</h2><p class=t><b>0:00 to 2:00</b></p><h3>Do</h3><ol><li>Recap: Phase 1 made the game exact, Phase 2 tested the network, Phase 3 picked rollback.</li><li>Show the plan: play it, explain the code, ship a clean build.</li></ol><h3>Say</h3><blockquote>This is the last phase. I'll play the finished two-player game, walk through the code that makes it work, and package a clean release build without any of the debug tools.</blockquote><h3>Check before moving on</h3><p>The viewer knows what the finished deliverable is.</p>
+
+<h2>Step 2. Play it in two windows</h2><p class=t><b>2:00 to 8:00</b></p><h3>Do</h3><ol><li>Press Cmd+B. Two windows open.</li><li>Window 1: <b>Multiplayer</b>, then <b>Host</b>. The status reads <i>Waiting for second player to join...</i></li><li>Window 2: <b>Multiplayer</b>, then <b>Join</b>. Window 1 reads <i>Player 2 Connected!</i></li><li>Window 1: <b>Start Match</b>. Both count down and start together.</li><li>Flap with Space in each window. Point at the HUD: delay, snap, desync, and <b>Up</b> in KB/s.</li><li>Press <b>1</b>, then <b>2</b>, to feel lockstep against rollback. End on 2.</li><li>On the host, turn on Burst Loss. The game keeps going.</li><li>Let both birds die and show the result screen and the rematch button.</li></ol><h3>Say</h3><blockquote>Two copies of the game, talking over UDP with fake internet lag. Lockstep feels heavy. Rollback answers instantly. Even with bursts of lost packets, the desync count stays at zero, and upload stays around 3 KB/s.</blockquote><h3>Check before moving on</h3><p>A full match is played and the HUD shows Desync 0.</p>
+
+<h2>Step 3. Code: from the menu to a match</h2><p class=t><b>8:00 to 14:00</b></p><h3>Do</h3><ol><li>Open <code>Scripts/Net/menu.gd</code>.</li><li>Lines 50 and 55: <code>host_match()</code> and <code>join_match()</code>.</li><li>Line 68: <code>_process()</code> resends HELLO and START until they're answered.</li><li>Line 88: <code>_on_packet()</code>, the HELLO, WELCOME, START and ACK handshake.</li></ol><h3>Say</h3><blockquote>UDP doesn't promise delivery, so the lobby repeats HELLO and START every 150 milliseconds until it hears back. The host sends one shared config—including gravity, pipe spacing, and the random seed—so both games are identical from tick zero. Measuring the ACK round-trip time lets both sides start their 3-second countdown aligned to the same moment.</blockquote><h3>Check before moving on</h3><p>The viewer can follow the four lobby messages.</p>
+
+<h2>Step 4. Code: the match loop</h2><p class=t><b>14:00 to 21:00</b></p><h3>Do</h3><ol><li>Open <code>Scripts/Net/netcode_controller.gd</code>.</li><li>Line 79: <code>_physics_process()</code>, one tick from top to bottom.</li><li>Line 104: <code>_advance()</code> guesses "no flap" for missing input.</li><li>Line 115: <code>_apply_rewind()</code> loads the old tick and replays.</li></ol><h3>Say</h3><blockquote>Every tick, I write my input, step the game and send a packet. I never wait for the other player. If their input is late, I guess, and when it arrives and the guess was wrong, I rewind and replay. Phase 1's exact simulation is what makes that replay safe.</blockquote><h3>Check before moving on</h3><p>The viewer understands guess, rewind, replay.</p>
+
+<h2>Step 5. Code: what's in a packet</h2><p class=t><b>21:00 to 25:00</b></p><h3>Do</h3><ol><li>Open <code>Scripts/Net/net_link.gd</code>, line 13: rules plus unconfirmed inputs, every tick.</li><li>Open <code>Scripts/Net/match_codec.gd</code>, line 11: the 4-byte header, then varints.</li><li>Open <code>Scripts/Net/wan_emulator.gd</code>, lines 88 to 95: broken or older frames are ignored.</li></ol><h3>Say</h3><blockquote>Each packet is just a short list of numbers. Before, Godot's general <code>var_to_bytes</code> serializer turned a tick packet into 112 bytes. Now <code>MatchCodec</code> writes a 4-byte header—magic byte P, a 16-bit sequence number, and a count—followed by zigzag varints, shrinking a TICK packet to 20 bytes and a snapshot to 31 bytes. Late or broken frames are ignored, because the next packet already repeats all unconfirmed inputs.</blockquote><h3>Explain why</h3><p>Re-encoding the decoded values in <code>MatchCodec.decode()</code> and comparing bytes rejects trailing garbage and overlong varints in one canonical check.</p><h3>Check before moving on</h3><p>The viewer knows the live game uses an explicit binary format.</p>
+
+<h2>Step 6. The debug switch</h2><p class=t><b>25:00 to 28:00</b></p><h3>Do</h3><ol><li>In <code>netcode_controller.gd</code>, line 10: <code>debug_tools</code>, and lines 44 to 46: what turning it off does.</li><li>In <code>netcode_hud.gd</code>, line 21: the HUD only shows with debug tools on.</li><li>Select <code>NetcodeController</code> in the Inspector and point at the <b>Debug Tools</b> checkbox.</li></ol><h3>Say</h3><blockquote>Everything you saw on the HUD is for development. One checkbox turns it all off: no overlay, no fake lag, no mode hotkeys, and the game locks to rollback, the mode that won in Phase 3.</blockquote><h3>Check before moving on</h3><p>The viewer knows debug is on for the video and off for the zip.</p>
+
+<h2>Step 7. Run the test</h2><p class=t><b>28:00 to 32:00</b></p><h3>Do</h3><ol><li>Run the commands below. It takes about a minute.</li></ol><pre><code>godot=&quot;/Applications/Godot.app/Contents/MacOS/Godot&quot;
+&quot;$godot&quot; --headless --path . --import
+&quot;$godot&quot; --headless --path . -s res://Scripts/Net/wire_bench.gd
+echo $?</code></pre><p>Expected output from my run. It uses real time and sockets, so the stale count and small timings will vary. Every row should say PASS.</p><pre><code>Codec round trip and malformed tests: PASS
+Fuzz: 20000 random frames, 269 decoded, all canonical: PASS
+Live path free of var_to_bytes: PASS
+network  up_KB/s  stale  malformed  delay_ms  snap_px  phantom  desync  crc    result
+normal      3.44    184          0       0.2      4.0        0       0  match  PASS
+  TICK packet: var_to_bytes 112 B, MatchCodec 20 B
+  SNAP packet: var_to_bytes 144 B, MatchCodec 31 B
+burst       3.44    172          0       0.2      4.0        0       0  match  PASS
+release     3.40      0          0       0.1      4.0        0       0  match  PASS
+RESULT: PASS
+0</code></pre><h3>Say</h3><blockquote>The format survives every broken frame I can throw at it, and the live game no longer touches var_to_bytes. On all three networks, including the release setup, the two players finish with the same checksum.</blockquote><h3>Check before moving on</h3><p><code>RESULT: PASS</code> and exit code 0.</p>
+
+<h2>Step 8. Play the release build</h2><p class=t><b>32:00 to 36:00</b></p><h3>Do</h3><ol><li>Select <code>NetcodeController</code>, turn <b>Debug Tools</b> off, and press Cmd+S.</li><li>Press Cmd+B and play a match: Host, Join, Start Match.</li><li>Show there's no HUD and that keys 1, 2 and 3 do nothing.</li></ol><h3>Say</h3><blockquote>This is what a player gets: just the game, on the real network, always on rollback.</blockquote><h3>Check before moving on</h3><p>A match plays with no HUD. Leave Debug Tools off for the zip.</p>
+
+<h2>Step 9. Package the zip and prove it works</h2><p class=t><b>36:00 to 43:00</b></p><h3>Do</h3><ol><li>Run the commands below. The first line must print a match. If it prints nothing, Debug Tools is still on, so go back to Step 8.</li></ol><pre><code>grep -n &quot;debug_tools = false&quot; Scenes/menu.tscn
+
+godot=&quot;/Applications/Godot.app/Contents/MacOS/Godot&quot;
+rm -f PenguinBird_Step4_Release.zip
+COPYFILE_DISABLE=1 tar -a -c -f PenguinBird_Step4_Release.zip --exclude=.git --exclude=.godot --exclude=&quot;*.html&quot; --exclude=&quot;*.zip&quot; --exclude=.DS_Store --exclude=brief.md --exclude=&quot;*bench.gd*&quot; --exclude=&quot;replay_harness.gd*&quot; .
+
+check=&quot;${TMPDIR}PenguinBird_Step4_Release_Check&quot;
+rm -rf &quot;$check&quot;
+mkdir -p &quot;$check&quot;
+tar -x -f PenguinBird_Step4_Release.zip -C &quot;$check&quot;
+find &quot;$check&quot; -name &quot;*bench*&quot; -o -name &quot;replay_harness*&quot;
+&quot;$godot&quot; --headless --path &quot;$check&quot; --import
+&quot;$godot&quot; --headless --path &quot;$check&quot; --quit-after 300
+echo $?</code></pre><p><code>find</code> should print nothing, because the test scripts are not in the zip. The game should start and quit with no errors and exit code 0. The zip is about 106 KB.</p><h3>Say</h3><blockquote>The zip has no tests, no debug overlay and no fake lag. One last run from a clean copy proves it starts with nothing left over from my project folder.</blockquote><h3>Check before moving on</h3><p>No test files are listed and the exit code is 0.</p>
+
+<h2>Step 10. Close the video</h2><p class=t><b>43:00 to 45:00</b></p><h3>Do</h3><ol><li>Show <code>PenguinBird_Step4_Release.zip</code>.</li><li>Recap all four phases in one sentence each.</li><li>After recording, turn Debug Tools back on if you keep developing.</li></ol><h3>Say</h3><blockquote>Exact simulation, a tested network layer, rollback picked by the numbers, and now a clean two-player release. That's the whole series.</blockquote><h3>Check before moving on</h3><p>The zip is visible on screen.</p>
+
+<h2>Keep your claims accurate</h2><ul><li>The 3.4 KB/s upload includes 28 bytes of UDP and IP header per packet. It was measured in the benchmark, not on the internet.</li><li>The release run in <code>wire_bench.gd</code> is two bots on one computer over localhost, not two players on different networks.</li><li>The zip is a <b>project folder</b> with debug tools off, not an exported .exe. Exporting needs Godot's export templates.</li><li><code>netcode_controller.gd</code> is 139 lines and <code>transport_bench.gd</code> is 172, above the 100 to 130 line guideline. Say so if asked.</li></ul></body></html>

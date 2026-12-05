@@ -1,0 +1,359 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>PenguinBird Phase 2</title><style>:root{color-scheme:light dark}body{max-width:820px;margin:0 auto;padding:24px 16px 64px;font:17px/1.6 system-ui,sans-serif}h1{line-height:1.2}h2{margin-top:2.4em;border-bottom:1px solid #8886;padding-bottom:.25em}h3{margin-bottom:.2em;font-size:1em}.t{margin-top:0}blockquote{margin:.5em 0;padding-left:1em;border-left:3px solid #8888}pre{overflow-x:auto;padding:12px;border:1px solid #8886;font-size:13.5px;line-height:1.45;tab-size:4}code{font-family:ui-monospace,Menlo,Consolas,monospace}table{border-collapse:collapse;width:100%}td,th{border:1px solid #8886;padding:6px 8px;text-align:left}summary{cursor:pointer;font-weight:600}h4{margin:1.6em 0 .2em;font-size:1em}.fn td:first-child{width:34%}</style></head><body>
+<h1>PenguinBird Phase 2: UDP Packets and WAN Benchmark</h1>
+<p>A 50-minute recording script. Each step tells you what to do, what to say, and what to check.</p>
+<p><b>Final deliverable:</b> <code>PenguinBird_Step2_WANHarness.zip</code></p>
+<h2>Mac setup (do this once)</h2>
+<p>All commands in this guide are for the macOS <b>Terminal</b> app (zsh). Paste each block as it is. Every block is safe to run again.</p>
+<ol><li>Put Godot 4.7.2 in <code>/Applications</code> as <code>Godot.app</code>. Then let macOS run it from Terminal:</li></ol>
+<pre><code>xattr -dr com.apple.quarantine /Applications/Godot.app
+/Applications/Godot.app/Contents/MacOS/Godot --version</code></pre>
+<p>The second line should print a version that starts with <code>4.7.2</code>.</p>
+<ol start=2><li>Get the complete project onto the Mac. The network code in <code>Scripts/Net</code> is not on GitHub yet, so a copy pulled from GitHub fails with <code>Identifier "NetSim" not declared</code>. On the PC, open PowerShell in the project folder and run:</li></ol>
+<pre><code>tar.exe -a -c -f ..\PenguinBird_for_mac.zip --exclude=.godot .</code></pre>
+<p>This makes <code>PenguinBird_for_mac.zip</code> next to the project folder. It includes the hidden <code>.git</code> folder, which the reset in Phase 1 needs. Copy the zip to the Mac (AirDrop or USB), double-click it, and use the folder it makes as your project folder. Delete or rename the old copy on the Mac so you don't mix them up.</p>
+<ol start=3><li>Open Terminal in the project folder: type <code>cd </code> (with a space), drag the <code>PenguinBird</code> folder onto the Terminal window, and press Return.</li></ol>
+<ol start=4><li>If git has never been used on this Mac, set your name once (replace the text in quotes):</li></ol>
+<pre><code>git config --global user.name &quot;Your Name&quot;
+git config --global user.email &quot;you@example.com&quot;</code></pre>
+<p>In Godot on a Mac, save with <code>Cmd+S</code> and run the project with <code>Cmd+B</code>.</p>
+<h2>Files for this phase</h2>
+<p>Every file in <code>Scripts/Net</code> also has a <code>.gd.uid</code> file next to it. It moves with its <code>.gd</code> file. You never edit it.</p>
+<h3>Files in <code>Scripts/Net</code></h3>
+<table><tr><th>File</th><th>What it is</th><th>Before you record</th><th>On camera</th></tr><tr><td><code>net_sim.gd</code></td><td>Integer 60Hz game simulation and 128-tick history</td><td>Must be there</td><td>None</td></tr><tr><td><code>net_inputs.gd</code></td><td>Stores each player's flap input per tick</td><td>Must be there</td><td>None</td></tr><tr><td><code>net_authority.gd</code></td><td>Host-side hit and death judging</td><td>Must be there</td><td>None</td></tr><tr><td><code>net_link.gd</code></td><td>Sends and receives match packets</td><td>Must be there</td><td>None</td></tr><tr><td><code>net_telemetry.gd</code></td><td>Measures delay, snaps and rollbacks</td><td>Must be there</td><td>None</td></tr><tr><td><code>net_view.gd</code></td><td>Draws the network match</td><td>Must be there</td><td>None</td></tr><tr><td><code>netcode_controller.gd</code></td><td>Runs the match loop</td><td>Must be there</td><td>None</td></tr><tr><td><code>netcode_hud.gd</code></td><td>Debug overlay</td><td>Must be there</td><td>None</td></tr><tr><td><code>wan_emulator.gd</code></td><td>UDP socket plus fake lag and loss</td><td>Must be there</td><td>Open and explain in Step 2</td></tr><tr><td><code>match_codec.gd</code></td><td>Packet format the live game uses</td><td>Must be there</td><td>None</td></tr><tr><td><code>menu.gd</code></td><td>Main menu and lobby</td><td>Must be there</td><td>None</td></tr><tr><td><code>state_codec.gd</code></td><td>Snapshot formats and CRC32</td><td>Must be there (you made it in Phase 1)</td><td>None</td></tr><tr><td><code>replay_harness.gd</code></td><td>Phase 1 test</td><td>Must be there (you made it in Phase 1)</td><td>None</td></tr><tr><td><code>packet_codec.gd</code></td><td>Binary packet format</td><td><b>Must NOT be there</b> (in the backup folder)</td><td><b>You create it in Step 3</b></td></tr><tr><td><code>ack_tracker.gd</code></td><td>Wrap-safe acknowledgements</td><td><b>Must NOT be there</b> (in the backup folder)</td><td><b>You create it in Step 4</b></td></tr><tr><td><code>transport_bench.gd</code></td><td>Phase 2 test</td><td><b>Must NOT be there</b> (in the backup folder)</td><td><b>You create it in Step 5</b></td></tr><tr><td><code>netcode_bench.gd</code></td><td>Phase 3 test</td><td>Must NOT be there (in the backup folder)</td><td>None (comes in Phase 3)</td></tr><tr><td><code>wire_bench.gd</code></td><td>Phase 4 test</td><td>Must NOT be there (in the backup folder)</td><td>None (comes in Phase 4)</td></tr></table>
+<h3>Other files this phase uses</h3>
+<table><tr><th>File</th><th>Before you record</th><th>On camera</th></tr><tr><td><code>Scenes/menu.tscn</code></td><td>There, no change</td><td>None</td></tr></table>
+<h3>Check the files</h3>
+<p>Run this in Terminal from the project folder <b>after</b> the commands in "Before you press record", and before the checkpoint commit:</p>
+<pre><code>for f in net_sim net_inputs net_authority net_link net_telemetry net_view netcode_controller netcode_hud wan_emulator match_codec menu state_codec replay_harness; do
+  [ -f Scripts/Net/$f.gd ] &amp;&amp; echo &quot;ok       $f.gd&quot; || echo &quot;MISSING  $f.gd&quot;
+done
+for f in packet_codec ack_tracker transport_bench netcode_bench wire_bench; do
+  [ -f Scripts/Net/$f.gd ] &amp;&amp; echo &quot;REMOVE   $f.gd  (run the commands below)&quot;
+done
+echo &quot;check done&quot;</code></pre>
+<p>You should see 13 <code>ok</code> lines and then <code>check done</code>. If a line says <code>MISSING</code>, the project copy is incomplete, so copy it again from the PC (see "Mac setup"). If a line says <code>REMOVE</code>, run the commands in "Before you press record" again.</p>
+<h2>Before you press record</h2><p><b>The three new scripts must not be in the project yet.</b> If you did the Phase 1 reset, they are already in <code>../PenguinBird_backup</code>. If not, move them out before the checkpoint:</p><pre><code>mkdir -p ../PenguinBird_backup
+for f in packet_codec ack_tracker transport_bench; do
+  mv -f Scripts/Net/$f.gd Scripts/Net/$f.gd.uid ../PenguinBird_backup/ 2&gt;/dev/null
+done
+ls ../PenguinBird_backup</code></pre><p><b>Finish Phase 1 first.</b> This phase builds on its files. Then save a checkpoint so you can retake the video:</p><pre><code>git add -A
+git commit -m &quot;Phase 1 complete&quot;</code></pre><p>You will add three new scripts on camera. The code here was tested on a separate copy with Godot 4.7.2.</p><p>To retake, run <code>git restore .</code> and then <code>git clean -fd Scripts/Net</code>. This discards everything done since the checkpoint.</p>
+<!-- scene-section --><h2>Scenes and where each script is called</h2><p><b>You do not create a new scene in this phase.</b> The three new scripts run from the terminal. The live network node, <code>WanEmulator</code>, already sits in <code>Scenes/menu.tscn</code>.</p><h3>Where the existing network node lives</h3><pre><code>Menu (Node)                       menu.gd
+└─ NetcodeController (Node)       netcode_controller.gd
+   └─ WanEmulator (Node)          wan_emulator.gd</code></pre><h3>How to attach a script to a node</h3><ol><li>Select the node in the <b>Scene</b> panel.</li><li>Drag the <code>.gd</code> file from the <b>FileSystem</b> panel onto the node. You can also right-click the node and choose <b>Attach Script</b> to create a new one.</li><li>Press <code>Cmd+S</code> to save the scene.</li></ol><h3>Where each script is called</h3><table><tr><th>Script</th><th>Attached to</th><th>How it gets called</th></tr><tr><td><code>Scripts/Net/wan_emulator.gd</code></td><td>WanEmulator in menu.tscn</td><td>menu.gd calls host(), join(), and send(); Godot calls _physics_process</td></tr><tr><td><code>Scripts/Net/packet_codec.gd</code></td><td>No node</td><td>Called by name, such as PacketCodec.encode(), from transport_bench.gd</td></tr><tr><td><code>Scripts/Net/ack_tracker.gd</code></td><td>No node</td><td>Created with AckTracker.new() in transport_bench.gd</td></tr><tr><td><code>Scripts/Net/transport_bench.gd</code></td><td>No node</td><td>Started from the terminal with -s</td></tr></table><p>The live match does not call <code>PacketCodec</code> or <code>AckTracker</code> yet.</p><h3>Call flow</h3><pre><code>Terminal: godot --headless -s res://Scripts/Net/transport_bench.gd
+└─ transport_bench.gd  _initialize()
+   ├─ _unit_tests() and _udp_loopback()
+   └─ _bench() → _run()
+      ├─ _build()   → PacketCodec.encode()
+      └─ _deliver() → PacketCodec.decode() → AckTracker.receive()</code></pre><!-- code-walkthrough --><h2>How the code works</h2>
+<p>This is what the phase builds, in the order you build it: the scene, then the scripts, then every function in the order the chain calls it. Use it to explain the code on camera in your own words.</p>
+<h3>Part 1. The scene</h3>
+<p>No new scene. The benchmark runs headless from the terminal. The live network node, <code>WanEmulator</code>, already sits in <code>Scenes/menu.tscn</code> (the tree above), and you show its code in Step 2.</p>
+<p>The three new scripts are not attached to any node. <code>packet_codec.gd</code> is static functions called by name. <code>ack_tracker.gd</code> is a small object, created with <code>AckTracker.new()</code>. <code>transport_bench.gd</code> extends <code>SceneTree</code> and runs as the whole program.</p>
+<h3>Part 2. The scripts</h3>
+<table><tr><th>Script</th><th>In this phase</th><th>Its job</th></tr>
+<tr><td><code>Scripts/Net/wan_emulator.gd</code></td><td>Reused (Step 2)</td><td>The live game's UDP socket. It adds delay, jitter, reordering and loss on one computer.</td></tr>
+<tr><td><code>Scripts/Net/packet_codec.gd</code></td><td>New (Step 3)</td><td>A 9-byte binary header, followed by one byte per input.</td></tr>
+<tr><td><code>Scripts/Net/ack_tracker.gd</code></td><td>New (Step 4)</td><td>Tracks which packets arrived, even when the 16-bit counter wraps from 65535 to 0.</td></tr>
+<tr><td><code>Scripts/Net/transport_bench.gd</code></td><td>New (Step 5)</td><td>Compares 4 sending policies on a seeded virtual network.</td></tr>
+</table>
+<h3>Part 3. Function by function, in chain order</h3>
+<p>When you run the benchmark, the code runs in this order:</p>
+<ol><li><code>transport_bench._initialize()</code> runs <code>_unit_tests()</code> and <code>_udp_loopback()</code>.</li><li>For each policy, on both the normal and the burst network, <code>_bench()</code> runs 20 seeded matches through <code>_run()</code>.</li><li>Every tick, <code>_run()</code> first calls <code>_deliver()</code> for packets that have arrived. That decodes them with <code>PacketCodec.decode()</code>, updates the policy with <code>_adapt()</code> and <code>_mark_covered()</code>, and accepts or rejects each one with <code>AckTracker.receive()</code>.</li><li>Then each side calls <code>_build()</code>, which picks the inputs to send and packs them with <code>PacketCodec.encode()</code>. The virtual network loses the packet or schedules its arrival.</li><li>The first policy that passes both networks is printed as the winner, and the exit code reports pass or fail.</li></ol>
+<h4>0. wan_emulator.gd: the network you show first</h4><p>The live game sends every packet through this node. It makes one computer behave like a bad internet connection.</p>
+<table class=fn><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>host(port) and join(ip, port)</code></td><td>Open the UDP socket. The host listens on a port. The joiner opens any free port and points at the host.</td></tr>
+<tr><td><code>send(packet)</code></td><td>Counts the packet and may drop it (<code>_should_drop()</code>). Otherwise it encodes it as a binary <code>MatchCodec</code> frame and queues it to leave after half the round trip, plus or minus random jitter.</td></tr>
+<tr><td><code>_physics_process()</code></td><td>Runs before the controller each tick (priority -10). It sends packets that are due, then reads incoming ones. The host locks onto the first player that contacts it and ignores everyone else.</td></tr>
+<tr><td><code>_flush_due_packets()</code></td><td>Each packet leaves at its own time, so jitter makes later packets overtake earlier ones. This is real reordering.</td></tr>
+<tr><td><code>_should_drop()</code></td><td>Two-state burst model: once in a burst, every packet is lost until the burst ends. Normal random loss is added on top.</td></tr>
+</table>
+<h4>1. transport_bench.gd: the test you run</h4><p>A virtual network driven by a fixed seed, so every run gives the same numbers. Each run starts its sequence numbers at 65000, so every run crosses the 65535 to 0 wrap.</p>
+<table class=fn><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>_initialize()</code></td><td>Runs the unit tests and the UDP loopback, then each of the 4 policies on the normal and burst networks. A policy passes a network at 15 KB/s or less, under 0.5% missing inputs, and 0 stale packets. The first policy that passes both wins. It exits with 0 only if the tests passed and a winner exists.</td></tr>
+<tr><td><code>_unit_tests()</code></td><td>Checks that 0 is newer than 65535, that <code>receive()</code> orders packets correctly across the wrap, that <code>confirms()</code> works, that a packet survives encode then decode, and that a 3-byte packet is rejected.</td></tr>
+<tr><td><code>_udp_loopback()</code></td><td>Sends one real packet through <code>PacketPeerUDP</code> on 127.0.0.1 and checks the bytes come back unchanged.</td></tr>
+<tr><td><code>_bench(policy, burst)</code></td><td>Runs 20 matches, each seeded with <code>hash([policy, burst, run])</code>. It converts the totals into KB/s per player, percentage of inputs never delivered, and stale packets accepted.</td></tr>
+<tr><td><code>_run(policy, burst)</code></td><td>One 60-second match plus 1 second for late packets to arrive. Every tick it delivers arrived packets, then both sides send. Adaptive30Hz only sends every other tick. Each packet is lost 3% of the time, or always during a burst. Otherwise it arrives after 60 ms, plus or minus 17.5 ms. At the end it counts the ticks whose input never arrived.</td></tr>
+<tr><td><code>_endpoint()</code></td><td>One player's records: which inputs arrived, an AckTracker, the newest packet seen, the adaptive history size, the sequence numbers sent, and which inputs the other player has confirmed.</td></tr>
+<tr><td><code>_build(me, peer, t, policy)</code></td><td>Chooses how many inputs to carry: BareSingleTick 1, SlidingWindow4 4, Adaptive30Hz 2 to 8, AckedWindow32 everything from the oldest unconfirmed input, up to 32. Encodes them with sequence number 65000 + t.</td></tr>
+<tr><td><code>_deliver(flight, now, ends)</code></td><td>Delivers packets whose arrival time has passed. Each is decoded, then <code>_adapt()</code> and <code>_mark_covered()</code> read its acks. A packet older than the newest one is rejected, which is why BareSingleTick loses inputs when packets arrive out of order. An accepted packet marks every input it carries as received.</td></tr>
+<tr><td><code>_adapt(me, p)</code></td><td>Used by Adaptive30Hz. When a packet at least 8 behind the other player's ack was never confirmed, history grows by 2, up to 8. After 120 clean packets it shrinks by 2, down to 2.</td></tr>
+<tr><td><code>_mark_covered(me, p)</code></td><td>For each of the 33 packets the other player's ack can confirm, marks the inputs that packet carried as delivered. AckedWindow32 uses this to stop resending them.</td></tr>
+</table>
+<h4>2. packet_codec.gd: the packet format</h4><p>Bytes 0 to 1 are seq (the newest input tick), 2 to 3 are ack, 4 to 7 are ack_bits, byte 8 is the input count, then one byte per input, newest first.</p>
+<table class=fn><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>encode(seq, ack, ack_bits, masks)</code></td><td>Writes the 9-byte header, then appends the input bytes.</td></tr>
+<tr><td><code>decode(bytes)</code></td><td>Rejects a packet that is shorter than 9 bytes, carries 0 or more than 32 inputs, or whose length doesn't match its count. A bad packet returns an empty Dictionary, so it never reaches the game.</td></tr>
+</table>
+<h4>3. ack_tracker.gd: wrap-safe acknowledgements</h4><p>One ack number plus 32 bits confirms up to 33 packets in every packet sent.</p>
+<table class=fn><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>is_newer(a, b)</code></td><td>Takes the difference modulo 65536. If it is between 1 and 32767, a is newer. That makes 0 newer than 65535.</td></tr>
+<tr><td><code>receive(seq)</code></td><td>The first packet sets <code>ack</code>. A newer packet shifts <code>ack_bits</code> by the gap, sets the bit for the old ack, becomes the new ack, and returns true. An older packet within 32 sets its own bit and returns false, so the caller ignores it.</td></tr>
+<tr><td><code>confirms(peer_ack, peer_bits, seq)</code></td><td>True when seq equals the other player's ack, or its bit is set in their ack_bits.</td></tr>
+</table>
+<h2>Timeline</h2><table><tr><th>Time</th><th>Step</th></tr><tr><td>0:00</td><td>1. Goal</td></tr><tr><td>3:00</td><td>2. Current network layer</td></tr><tr><td>9:00</td><td>3. Binary packets</td></tr><tr><td>16:00</td><td>4. Acknowledgements</td></tr><tr><td>24:00</td><td>5. Policy benchmark</td></tr><tr><td>36:00</td><td>6. Results</td></tr><tr><td>46:00</td><td>7. Zip and verify</td></tr><tr><td>49:00</td><td>8. Close</td></tr></table>
+<h2>Step 1. Open with the goal</h2><p class=t><b>0:00 to 3:00</b></p><h3>Do</h3><ol><li>Recap Phase 1 in one sentence.</li><li>Show the three targets below.</li></ol><table><tr><th>Target</th><th>Limit</th></tr><tr><td>Upload per player</td><td>15 KB/s or less</td></tr><tr><td>Inputs never delivered</td><td>Under 0.5%</td></tr><tr><td>Stale packets accepted</td><td>0</td></tr></table><h3>Say</h3><blockquote>The simulation is now exact, but it only stays exact if both players get the same inputs. Today I'm building a compact packet format and testing how to deliver inputs across a bad connection.</blockquote><h3>Check before moving on</h3><p>The viewer knows the three targets.</p><h2>Step 2. Show the current network layer</h2><p class=t><b>3:00 to 9:00</b></p><h3>Do</h3><ol><li>Open <code>Scripts/Net/wan_emulator.gd</code>.</li><li>Lines 10 to 12: show 120 ms round trip, 35 ms jitter, and 3% loss.</li><li>Lines 98 to 107: explain that each packet leaves on its own timer, so packets can arrive out of order.</li><li>Lines 110 to 118: explain the burst loss model.</li><li>Line 60: point at <code>MatchCodec.encode()</code>. The live game already sends compact binary frames. Phase 4 explains that format, so only mention it here.</li></ol><h3>Say</h3><blockquote>UDP can lose packets, duplicate them, or deliver them out of order. This emulator recreates that on one computer by giving every outgoing packet its own randomized delay timer, so 35 milliseconds of jitter produces real packet reordering. Right now packets use Godot's general serializer, which is convenient but larger than it needs to be.</blockquote><h3>Explain why</h3><p>Without artificial RTT, jitter, and burst loss, localhost sockets look artificially perfect and hide bugs that break real internet play.</p><h3>Check before moving on</h3><p>The viewer understands loss, jitter, and reordering.</p><h2>Step 3. Add the binary packet format</h2><p class=t><b>9:00 to 16:00</b></p><h3>Do</h3><ol><li>Create <code>Scripts/Net/packet_codec.gd</code>.</li><li>Paste the code below.</li><li>Walk through the byte layout.</li><li>Press Cmd+S.</li></ol><table><tr><th>Bytes</th><th>Field</th></tr><tr><td>0 to 1</td><td>seq, the newest input tick</td></tr><tr><td>2 to 3</td><td>ack, the newest packet received</td></tr><tr><td>4 to 7</td><td>ack_bits, the 32 packets before it</td></tr><tr><td>8</td><td>history_count</td></tr><tr><td>9 onward</td><td>One input mask per tick</td></tr></table><details open><summary>packet_codec.gd</summary><pre><code>class_name PacketCodec extends RefCounted
+## Explicit binary packet: seq, ack, ack_bits, history_count, then input masks.
+
+const HEADER := 9
+const MAX_HISTORY := 32
+const UDP_IP_OVERHEAD := 28
+
+static func encode(seq: int, ack: int, ack_bits: int, masks: PackedByteArray) -&gt; PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(HEADER + masks.size())
+	out.encode_u16(0, seq &amp; 0xFFFF)
+	out.encode_u16(2, ack &amp; 0xFFFF)
+	out.encode_u32(4, ack_bits &amp; 0xFFFFFFFF)
+	out[8] = masks.size()
+	for i in masks.size():
+		out[HEADER + i] = masks[i]
+	return out
+
+## Returns an empty Dictionary for a malformed packet.
+static func decode(bytes: PackedByteArray) -&gt; Dictionary:
+	if bytes.size() &lt; HEADER:
+		return {}
+	var count := bytes[8]
+	if count &lt; 1 or count &gt; MAX_HISTORY or bytes.size() != HEADER + count:
+		return {}
+	return {
+		seq = bytes.decode_u16(0),
+		ack = bytes.decode_u16(2),
+		ack_bits = bytes.decode_u32(4),
+		masks = bytes.slice(HEADER),
+	}</code></pre></details><h3>Say</h3><blockquote>Every byte now has a job: 2 bytes for sequence, 2 bytes for ack, 4 bytes for the 32-bit ack bitfield, and 1 byte for history count. The header is nine bytes total, and malformed, truncated, or oversized packets get rejected before they can touch the game.</blockquote><h3>Check before moving on</h3><p>The script saves with no errors.</p><h2>Step 4. Add wrap-safe acknowledgements</h2><p class=t><b>16:00 to 24:00</b></p><h3>Do</h3><ol><li>Create <code>Scripts/Net/ack_tracker.gd</code>.</li><li>Paste the code below.</li><li>Explain <code>is_newer()</code> with this example: after 65535 comes 0, so 0 is newer.</li><li>Explain how one <code>ack</code> and 32 bits confirm up to 33 packets.</li><li>Press Cmd+S.</li></ol><details open><summary>ack_tracker.gd</summary><pre><code>class_name AckTracker extends RefCounted
+## Wrap-safe uint16 sequence tracking with a 32-bit history of received packets.
+
+var ack := 0
+var ack_bits := 0
+var _started := false
+
+## True when a is newer than b, including across the 65535 to 0 wrap.
+static func is_newer(a: int, b: int) -&gt; bool:
+	var diff := (a - b) &amp; 0xFFFF
+	return diff != 0 and diff &lt; 0x8000
+
+## Records a packet. Returns true only when it is the newest seen so far.
+func receive(seq: int) -&gt; bool:
+	if not _started:
+		_started = true
+		ack = seq
+		return true
+	if is_newer(seq, ack):
+		var shift := (seq - ack) &amp; 0xFFFF
+		ack_bits = 0 if shift &gt; 32 else ((ack_bits &lt;&lt; shift) | (1 &lt;&lt; (shift - 1))) &amp; 0xFFFFFFFF
+		ack = seq
+		return true
+	var behind := (ack - seq) &amp; 0xFFFF
+	if behind &gt;= 1 and behind &lt;= 32:
+		ack_bits |= 1 &lt;&lt; (behind - 1)
+	return false
+
+## True when a peer&#x27;s ack and ack_bits confirm that seq arrived.
+static func confirms(peer_ack: int, peer_bits: int, seq: int) -&gt; bool:
+	var behind := (peer_ack - seq) &amp; 0xFFFF
+	if behind == 0:
+		return true
+	return behind &lt;= 32 and (peer_bits &gt;&gt; (behind - 1)) &amp; 1 == 1</code></pre></details><h3>Say</h3><blockquote>A 16-bit counter wraps after 65,535. At 60 ticks a second, that's about 18 minutes, so a normal greater-than comparison would eventually treat new packets as ancient and freeze the match. By masking the difference to 16 bits and checking less than 0x8000, zero cleanly counts as newer than 65,535.</blockquote><h3>Check before moving on</h3><p>The viewer can explain why 0 is newer than 65535.</p><h2>Step 5. Add the policy benchmark</h2><p class=t><b>24:00 to 36:00</b></p><h3>Do</h3><ol><li>Create <code>Scripts/Net/transport_bench.gd</code>.</li><li>Paste the code below.</li><li>Explain the four policies using the table.</li><li>Explain <code>_run()</code>: a seeded virtual network, so results repeat exactly.</li><li>Point at <code>FIRST_SEQ</code>: every run crosses the 16-bit wrap.</li><li>Press Cmd+S.</li></ol><table><tr><th>Policy</th><th>How it sends</th></tr><tr><td>BareSingleTick</td><td>60Hz, only the newest input</td></tr><tr><td>SlidingWindow4</td><td>60Hz, the last 4 inputs</td></tr><tr><td>Adaptive30Hz</td><td>30Hz, 2 to 8 inputs based on loss</td></tr><tr><td>AckedWindow32</td><td>60Hz, every unconfirmed input, up to 32</td></tr></table><details open><summary>transport_bench.gd</summary><pre><code>extends SceneTree
+## Headless benchmark of 3 packet policies on a seeded virtual WAN.
+
+enum { BARE, SLIDING, ADAPTIVE, ACKED }
+const POLICIES := [&quot;BareSingleTick&quot;, &quot;SlidingWindow4&quot;, &quot;Adaptive30Hz&quot;, &quot;AckedWindow32&quot;]
+const SEEDS := 20
+const TICKS := 3600
+const DRAIN := 60
+const ADAPTIVE_MAX := 8
+const FIRST_SEQ := 65000 ## Forces the uint16 wrap during every run.
+const RTT_MS := 120.0
+const JITTER_MS := 35.0
+const BASE_LOSS := 0.03
+const BURST_LOSS := 0.10
+const BURST_MEAN_TICKS := 5.0
+const MAX_KBPS := 15.0
+const MAX_DROP_PCT := 0.5
+
+var rng := RandomNumberGenerator.new()
+
+func _initialize() -&gt; void:
+	var units := _unit_tests()
+	print(&quot;Wrap and codec tests: &quot;, &quot;PASS&quot; if units else &quot;FAIL&quot;)
+	var udp := _udp_loopback()
+	print(&quot;Real UDP loopback: &quot;, &quot;PASS&quot; if udp else &quot;FAIL&quot;)
+	print(&quot;policy           network  KB/s   drop%   stale  result&quot;)
+	var winner := -1
+	for policy in POLICIES.size():
+		var clean := true
+		for burst in [false, true]:
+			var r := _bench(policy, burst)
+			var ok: bool = r.kbps &lt;= MAX_KBPS and r.drop &lt; MAX_DROP_PCT and r.stale == 0
+			clean = clean and ok
+			print(&quot;%-16s %-8s %5.2f  %6.3f  %5d  %s&quot; % [POLICIES[policy], &quot;burst&quot; if burst else &quot;normal&quot;,
+					r.kbps, r.drop, r.stale, &quot;PASS&quot; if ok else &quot;FAIL&quot;])
+		if clean and winner &lt; 0:
+			winner = policy
+	print(&quot;WINNER: &quot;, POLICIES[winner] if winner &gt;= 0 else &quot;none&quot;)
+	quit(0 if units and udp and winner &gt;= 0 else 1)
+
+func _bench(policy: int, burst: bool) -&gt; Dictionary:
+	var bytes := 0
+	var missing := 0
+	var stale := 0
+	for run in SEEDS:
+		rng.seed = hash([policy, burst, run])
+		var r := _run(policy, burst)
+		bytes += r.bytes
+		missing += r.missing
+		stale += r.stale
+	return {
+		kbps = bytes / 2.0 / (SEEDS * (TICKS + DRAIN) / 60.0) / 1000.0,
+		drop = 100.0 * missing / (2.0 * SEEDS * TICKS),
+		stale = stale,
+	}
+
+func _run(policy: int, burst: bool) -&gt; Dictionary:
+	var ends := [_endpoint(), _endpoint()]
+	var flight: Array[Dictionary] = []
+	var in_burst := false
+	var bytes := 0
+	for t in TICKS + DRAIN:
+		if burst:
+			var enter := BURST_LOSS / (BURST_MEAN_TICKS * (1.0 - BURST_LOSS))
+			in_burst = rng.randf() &gt;= 1.0 / BURST_MEAN_TICKS if in_burst else rng.randf() &lt; enter
+		var now := t * 1000.0 / 60.0
+		_deliver(flight, now, ends)
+		if policy == ADAPTIVE and t % 2 == 0:
+			continue
+		for side in 2:
+			var packet := _build(ends[side], ends[1 - side], t, policy)
+			bytes += packet.size() + PacketCodec.UDP_IP_OVERHEAD
+			if not in_burst and rng.randf() &gt;= BASE_LOSS:
+				var delay := RTT_MS * 0.5 + rng.randf_range(-JITTER_MS, JITTER_MS) * 0.5
+				flight.append({due = now + delay, to = 1 - side, bytes = packet})
+	_deliver(flight, INF, ends)
+	var missing := 0
+	for e: Dictionary in ends:
+		for t in TICKS:
+			missing += 1 if e.got[t] == 0 else 0
+	return {bytes = bytes, missing = missing, stale = ends[0].stale + ends[1].stale}
+
+func _endpoint() -&gt; Dictionary:
+	var got := PackedByteArray()
+	got.resize(TICKS + DRAIN)
+	var counts := got.duplicate()
+	var covered := got.duplicate()
+	var acks := AckTracker.new()
+	acks.ack = (FIRST_SEQ - 1) &amp; 0xFFFF # Never a real packet, so it confirms nothing.
+	return {acks = acks, got = got, newest = -1, stale = 0, history = 2, clean = 0, sent = [],
+			counts = counts, covered = covered, oldest = 0}
+
+func _build(me: Dictionary, _peer: Dictionary, t: int, policy: int) -&gt; PackedByteArray:
+	var count := 1
+	match policy:
+		SLIDING: count = 4
+		ADAPTIVE: count = me.history
+		ACKED:
+			while me.oldest &lt; t and me.covered[me.oldest] == 1:
+				me.oldest += 1
+			count = clampi(t - me.oldest + 1, 1, PacketCodec.MAX_HISTORY)
+	var masks := PackedByteArray()
+	for i in mini(count, t + 1):
+		masks.append((t - i) &amp; 1) # Newest input first.
+	me.counts[t] = masks.size()
+	me.sent.append((FIRST_SEQ + t) &amp; 0xFFFF)
+	return PacketCodec.encode(FIRST_SEQ + t, me.acks.ack, me.acks.ack_bits, masks)
+
+func _deliver(flight: Array[Dictionary], now: float, ends: Array) -&gt; void:
+	var waiting: Array[Dictionary] = []
+	for item in flight:
+		if item.due &gt; now:
+			waiting.append(item)
+			continue
+		var me: Dictionary = ends[item.to]
+		var p := PacketCodec.decode(item.bytes)
+		_adapt(me, p)
+		_mark_covered(me, p)
+		var tick: int = (p.seq - FIRST_SEQ) &amp; 0xFFFF
+		if not me.acks.receive(p.seq):
+			continue
+		if tick &lt;= me.newest:
+			me.stale += 1 # A packet older than the newest must never be accepted.
+		me.newest = tick
+		for i in p.masks.size():
+			if tick - i &gt;= 0:
+				me.got[tick - i] = 1
+	flight.assign(waiting)
+
+## Grows history by 2 when an old packet went unconfirmed, shrinks after a clean period.
+func _adapt(me: Dictionary, p: Dictionary) -&gt; void:
+	var lost := false
+	while me.sent.size() &gt; 0 and ((p.ack - int(me.sent[0])) &amp; 0xFFFF) &lt; 0x8000 and ((p.ack - int(me.sent[0])) &amp; 0xFFFF) &gt;= 8:
+		lost = lost or not AckTracker.confirms(p.ack, p.ack_bits, me.sent[0])
+		me.sent.pop_front()
+	me.clean = 0 if lost else me.clean + 1
+	if lost:
+		me.history = mini(me.history + 2, ADAPTIVE_MAX)
+	elif me.clean &gt;= 120:
+		me.clean = 0
+		me.history = maxi(me.history - 2, 2)
+
+## Marks every input carried by a packet the peer has confirmed.
+func _mark_covered(me: Dictionary, p: Dictionary) -&gt; void:
+	for behind in 33:
+		var seq: int = (p.ack - behind) &amp; 0xFFFF
+		var tick := (seq - FIRST_SEQ) &amp; 0xFFFF
+		if tick &lt; me.counts.size() and me.counts[tick] &gt; 0 and AckTracker.confirms(p.ack, p.ack_bits, seq):
+			for i in me.counts[tick]:
+				me.covered[tick - i] = 1
+
+func _unit_tests() -&gt; bool:
+	var ok := AckTracker.is_newer(0, 65535) and not AckTracker.is_newer(65535, 0)
+	var a := AckTracker.new()
+	ok = ok and a.receive(65534) and a.receive(1) and not a.receive(65535) and not a.receive(1)
+	ok = ok and AckTracker.confirms(a.ack, a.ack_bits, 65535) and not AckTracker.confirms(a.ack, a.ack_bits, 0)
+	var p := PacketCodec.decode(PacketCodec.encode(65535, 7, 0xF0000001, PackedByteArray([1, 0, 1])))
+	ok = ok and p.seq == 65535 and p.ack == 7 and p.ack_bits == 0xF0000001 and p.masks.size() == 3
+	return ok and PacketCodec.decode(PackedByteArray([1, 2, 3])).is_empty()
+
+func _udp_loopback() -&gt; bool:
+	var rx := PacketPeerUDP.new()
+	var tx := PacketPeerUDP.new()
+	if rx.bind(17891, &quot;127.0.0.1&quot;) != OK:
+		return false
+	tx.set_dest_address(&quot;127.0.0.1&quot;, 17891)
+	var sent := PacketCodec.encode(65535, 12, 3, PackedByteArray([1, 0, 1, 1]))
+	tx.put_packet(sent)
+	for _try in 100:
+		if rx.get_available_packet_count() &gt; 0:
+			break
+		OS.delay_msec(5)
+	var got := rx.get_packet() if rx.get_available_packet_count() &gt; 0 else PackedByteArray()
+	rx.close()
+	tx.close()
+	return got == sent</code></pre></details><h3>Say</h3><blockquote>The first three are the policies I planned to compare. I'm adding a fourth that uses acknowledgements to resend exactly what the other player hasn't confirmed.</blockquote><h3>Check before moving on</h3><p>The script saves with no errors.</p><h2>Step 6. Run it and read the results</h2><p class=t><b>36:00 to 46:00</b></p><h3>Do</h3><ol><li>Run the commands below. The benchmark takes about 4 seconds.</li><li>Read the normal rows first, then the burst rows.</li></ol><pre><code>godot=&quot;/Applications/Godot.app/Contents/MacOS/Godot&quot;
+&quot;$godot&quot; --headless --path . --import
+&quot;$godot&quot; --headless --path . -s res://Scripts/Net/transport_bench.gd
+echo $?</code></pre><p>Expected output. Every number should match because the network is seeded. The last command should print <code>0</code>.</p><pre><code>Wrap and codec tests: PASS
+Real UDP loopback: PASS
+policy           network  KB/s   drop%   stale  result
+BareSingleTick   normal    2.28   9.284      0  FAIL
+BareSingleTick   burst     2.28  18.573      0  FAIL
+SlidingWindow4   normal    2.46   0.000      0  PASS
+SlidingWindow4   burst     2.46   5.196      0  FAIL
+Adaptive30Hz     normal    1.34   0.074      0  PASS
+Adaptive30Hz     burst     1.35   2.511      0  FAIL
+AckedWindow32    normal    2.71   0.000      0  PASS
+AckedWindow32    burst     2.76   0.000      0  PASS
+WINNER: AckedWindow32</code></pre><h3>Say</h3><blockquote>Sending one input loses over 9 percent, mostly because late packets arrive out of order and get rejected as stale. A sliding window of four fixes normal play, but a 10 percent burst outage lasts longer than four ticks, so it fails. Adaptive 30Hz fails for the same reason at its cap of eight. Resending only what's unconfirmed passes both tests with zero percent drops at under 3 kilobytes per second, far below the 15 kilobyte budget.</blockquote><h3>Explain why</h3><p>Explicitly starting every benchmark run at <code>FIRST_SEQ = 65000</code> forces every policy to cross the 16-bit wrap boundary under load.</p><h3>Check before moving on</h3><p>AckedWindow32 is the winner, with 0.000% drops on both networks.</p><h2>Step 7. Package the zip and prove it works</h2><p class=t><b>46:00 to 49:00</b></p><h3>Do</h3><ol><li>Run the commands below.</li><li>Confirm the extracted copy prints the same winner.</li></ol><pre><code>godot=&quot;/Applications/Godot.app/Contents/MacOS/Godot&quot;
+rm -f PenguinBird_Step2_WANHarness.zip
+COPYFILE_DISABLE=1 tar -a -c -f PenguinBird_Step2_WANHarness.zip --exclude=.git --exclude=.godot --exclude=&quot;*.html&quot; --exclude=&quot;*.zip&quot; --exclude=.DS_Store .
+
+check=&quot;${TMPDIR}PenguinBird_Step2_WANHarness_Check&quot;
+rm -rf &quot;$check&quot;
+mkdir -p &quot;$check&quot;
+tar -x -f PenguinBird_Step2_WANHarness.zip -C &quot;$check&quot;
+&quot;$godot&quot; --headless --path &quot;$check&quot; --import
+&quot;$godot&quot; --headless --path &quot;$check&quot; -s res://Scripts/Net/transport_bench.gd
+echo $?</code></pre><h3>Say</h3><blockquote>As before, it only counts if it works from a clean copy of the zip.</blockquote><h3>Check before moving on</h3><p>The extracted copy prints <code>WINNER: AckedWindow32</code>.</p><h2>Step 8. Close the video</h2><p class=t><b>49:00 to 50:00</b></p><h3>Do</h3><ol><li>Show the zip file.</li><li>Recap the winner.</li></ol><h3>Say</h3><blockquote>We now have a nine-byte packet header, wrap-safe acknowledgements, and a delivery policy that survives burst loss. Next, I'll compare the netcode models that use those inputs.</blockquote><h3>Check before moving on</h3><p><code>PenguinBird_Step2_WANHarness.zip</code> is visible on screen.</p>
+<h2>Keep your claims accurate</h2><ul><li>Say the policies were compared on a <b>simulated network</b>. Real UDP was only used for a one-packet loopback check.</li><li>Say the live match uses <b>its own binary frame</b>, <code>MatchCodec</code>, covered in Phase 4. It does not use this exact packet format.</li><li>Say <b>AckedWindow32 was added</b> because none of the three planned policies passed the burst test.</li></ul></body></html>

@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PenguinBird · Project Dawn Chain Explainer (Godot 4.7)</title>
+<style>
+:root{
+  --bg:#0b1115;--panel:#121b22;--raised:#19252e;--line:#273845;
+  --fg:#e7f0f4;--muted:#93a9b5;--green:#4ad27d;--blue:#6cb6ff;
+  --amber:#f0c36d;--red:#ff7b72;--purple:#c297ff;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 72px;display:grid;gap:24px}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+h1{font-size:clamp(1.65rem,3.4vw,2.45rem)}
+h2{font-size:1.3rem}
+h3{font-size:1.02rem}
+p{margin:0}
+code{font-family:var(--mono);font-size:.86em;color:var(--blue);background:#0d151b;padding:1px 5px;border-radius:4px;border:1px solid #1e2d38}
+pre{margin:0;background:#080d11;border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;font:12.5px/1.5 var(--mono);color:#d7e7ee;tab-size:4}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.header{display:grid;gap:10px;padding:20px 22px;background:linear-gradient(135deg,#121d26,#0e161c);border:1px solid var(--line);border-radius:10px}
+.header-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.meta-pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--raised);color:var(--fg);white-space:nowrap}
+.pill.pass{background:#123422;border-color:#266d46;color:var(--green)}
+.pill.warn{background:#382a10;border-color:#70531b;color:var(--amber)}
+.pill.fail{background:#3d1818;border-color:#7d2c2a;color:var(--red)}
+.pill.info{background:#132a3e;border-color:#285880;color:var(--blue)}
+
+/* 4-Task Chain Roadmap Stepper */
+.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.step-card{position:relative;text-align:left;display:grid;gap:6px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--fg);transition:border-color .15s,transform .12s}
+.step-card:hover{border-color:var(--blue);transform:translateY(-1px)}
+.step-card.active{border-color:var(--green);background:#12241d;box-shadow:0 0 0 1px rgba(74,210,125,.3)}
+.step-num{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green)}
+.step-title{font-weight:700;font-size:.98rem}
+.step-io{font-size:.76rem;color:var(--muted);font-family:var(--mono);word-break:break-all}
+.step-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px;font-size:.76rem}
+
+/* Navigation Tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tab-btn{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font:600 .88rem var(--sans);cursor:pointer}
+.tab-btn:hover{color:var(--fg);border-color:var(--blue)}
+.tab-btn[aria-selected="true"]{background:var(--blue);color:#06131f;border-color:var(--blue)}
+
+/* Panels & Grid */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:grid;gap:12px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi{background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:3px}
+.kpi .label{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.kpi .val{font-size:1.12rem;font-weight:700;font-family:var(--mono);color:var(--green)}
+
+/* Accordion */
+.acc-list{display:grid;gap:10px}
+.acc{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.acc-head{width:100%;background:var(--raised);border:0;color:var(--fg);padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;text-align:left;font:600 .94rem var(--sans)}
+.acc-head:hover{background:#20303b}
+.acc-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.time-badge{font-family:var(--mono);font-size:.78rem;padding:2px 7px;border-radius:4px;background:#0d161d;border:1px solid var(--line);color:var(--amber)}
+.acc-body{padding:16px;display:grid;gap:12px;border-top:1px solid var(--line)}
+.acc[data-open="false"] .acc-body{display:none}
+
+/* Spoken script & Do boxes */
+.say-box{border-left:3px solid var(--green);background:#0d1a14;padding:11px 14px;border-radius:0 6px 6px 0;display:grid;gap:6px}
+.say-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green)}
+.do-box{border-left:3px solid var(--blue);background:#0d1722;padding:11px 14px;border-radius:0 6px 6px 0;display:grid;gap:6px}
+.do-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
+.why-box{border-left:3px solid var(--purple);background:#171324;padding:11px 14px;border-radius:0 6px 6px 0;display:grid;gap:6px}
+.why-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--purple)}
+
+/* Pass/Fail Toggle Button */
+.gate-toggle{font-family:var(--mono);font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);cursor:pointer;background:var(--bg);color:var(--muted)}
+.gate-toggle[data-state="pass"]{background:#123422;border-color:#266d46;color:var(--green)}
+.gate-toggle[data-state="fail"]{background:#3d1818;border-color:#7d2c2a;color:var(--red)}
+
+/* Copyable Markdown Block */
+.md-wrap{display:grid;gap:8px}
+.md-bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{background:var(--raised);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:5px 11px;font:600 .8rem var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--green);color:var(--green)}
+
+/* Tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:.86rem;background:var(--panel)}
+th,td{padding:8px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--raised)}
+tr:last-child td{border-bottom:0}
+
+ul,ol{margin:0;padding-left:1.3em;display:grid;gap:4px}
+@media(max-width:860px){
+  .stepper,.grid-2,.grid-3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <div class="header-top">
+      <div>
+        <div class="eyebrow">Project Dawn · Godot 4.7.2 · Offline Camera &amp; Architecture Explainer</div>
+        <h1>PenguinBird: 4-Phase Deterministic Multiplayer Chain</h1>
+      </div>
+      <div class="meta-pills">
+        <span class="pill info">Engine: Godot 4.7.2</span>
+        <span class="pill pass" id="overall-score">Gates Passed: 0 / 0</span>
+        <button class="btn" id="expand-all-btn" type="button">Expand All Steps</button>
+        <button class="btn" id="collapse-all-btn" type="button">Collapse All</button>
+      </div>
+    </div>
+    <p class="muted">1-to-1 workspace walkthrough built from your actual <code>PenguinBird</code> scenes, fixed-point simulation, raw <code>PacketPeerUDP</code> transport, and empirical telemetry benchmarks. Click any task in the roadmap below to jump straight to its slide deck and spoken narration script.</p>
+  </header>
+
+  <section aria-label="4-Task Chain Roadmap">
+    <div class="stepper" id="stepper"></div>
+  </section>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+
+  <main id="view" role="tabpanel"></main>
+
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = "penguinbird_chain_explainer_v1";
+  var gateStates = {};
+  try { gateStates = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+
+  function saveGates() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(gateStates)); } catch (e) {}
+    updateOverallScore();
+  }
+
+  var TASKS = [
+    {
+      id: "p1",
+      num: "Task 1 · Phase 1",
+      title: "Deterministic 60Hz Core",
+      inputZip: "Base FlappyBird (Godot 4.7)",
+      outputZip: "PenguinBird_Step1_Deterministic.zip",
+      duration: "40–50 min",
+      goal: "Guarantee bit-identical replay after mid-run rewinds using fixed 60Hz ticks, integer math, and a 128-tick snapshot ring buffer.",
+      kpis: [
+        { label: "Tick Rate", val: "60 Hz fixed" },
+        { label: "Snapshot Budget", val: "≤ 64 B (PACK32 = 32 B)" },
+        { label: "CRC32 Drift Gate", val: "0 mismatches / 20 seeds" }
+      ],
+      gates: [
+        { id: "g1_tick", label: "Solo nodes on _physics_process + physics Timer", target: "Done" },
+        { id: "g1_ring", label: "128-tick ring buffer (NetSim.RING = 128)", target: "0 allocations/tick" },
+        { id: "g1_crc", label: "replay_harness.gd WINNER: PACK32 (32 B)", target: "0 / 20 diverged" }
+      ],
+      steps: [
+        {
+          id: "p1s1",
+          time: "0:00 – 4:00",
+          title: "Goal & Non-Determinism Audit",
+          files: "Scenes/main.tscn · Scripts/ground.gd · Scripts/Pipe_Pair.gd · Scenes/pipe_spawner.gd · Scripts/bird.gd",
+          doText: "Run the game from Scenes/menu.tscn, then open ground.gd (line 18), Pipe_Pair.gd (line 15), pipe_spawner.gd (line 13 & 31), and bird.gd (lines 34–40). Show where frame delta, frame-timed timers, and unseeded randf_range break replay.",
+          whyText: "Rollback netcode replays past ticks locally. If physics depend on variable frame delta or unseeded RNG, two machines with identical inputs drift apart within seconds.",
+          sayText: "Today I'm turning PenguinBird into a deterministic 60 hertz simulation. Right now, three things break determinism: ground.gd and Pipe_Pair.gd move inside _process(delta), SpawnTimer runs on rendered frames, and pipe gaps come from an unseeded randf_range. Even if both players press Space on the exact same tick, uneven frame times cause a 192-pixel drift after one minute."
+        },
+        {
+          id: "p1s2",
+          time: "4:00 – 14:00",
+          title: "Lock Solo Scene to 60Hz Physics",
+          files: "project.godot · Scripts/ground.gd · Scripts/Pipe_Pair.gd · Scenes/pipe_spawner.gd",
+          doText: "Confirm Physics Ticks per Second = 60. Switch ground.gd and Pipe_Pair.gd from _process(delta) to _physics_process(delta), remove print(position.x) from Pipe_Pair.gd, and set spawn_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS in pipe_spawner.gd.",
+          whyText: "Aligns all solo scene nodes to Godot's fixed 60Hz physics step and cleans up stdout noise before running headless benchmarks.",
+          sayText: "Step one is moving the solo scene onto Godot's fixed 60Hz clock. Now ground scrolling, pipe movement, and the spawn timer all step together. That fixes timing, but Godot nodes still store 32-bit floats—so for rollback, we need an integer simulation core."
+        },
+        {
+          id: "p1s3",
+          time: "14:00 – 25:00",
+          title: "Integer Simulation & 128-Tick Ring Buffer",
+          files: "Scripts/Net/net_sim.gd",
+          doText: "Walk through NetSim: 8-field PackedInt64Array state (TICK, P1_Y, P1_VY, P2_Y, P2_VY, PIPE_PHASE, PRNG, STATUS), FP = 256 fixed-point scale, step_tick(), and the 128-slot ring buffer using tick_index & RING_MASK.",
+          whyText: "Packing the entire world into 8 integers eliminates floating-point rounding differences across CPUs and lets us snapshot/restore in O(1) without heap churn.",
+          sayText: "The entire 2-player match fits in eight 64-bit integers. One pixel equals 256 units, so gravity, flap impulse, and pipe speed are pure integer arithmetic. Even our LCG random state lives inside the array, so rewinding the state rewinds the pipe RNG too. Because RING is 128—a power of two—tick 130 wraps cleanly to slot 2 via bitwise AND."
+        },
+        {
+          id: "p1s4",
+          time: "25:00 – 36:00",
+          title: "Snapshot Serializers (RAW64 / PACK32 / QUANT16) & CRC32",
+          files: "Scripts/Net/state_codec.gd",
+          doText: "Create Scripts/Net/state_codec.gd. Explain WIDTHS ([64, 32, 22] bytes), SHIFTS (QUANT16 drops 4 bits of motion), and the IEEE 802.3 CRC32 table.",
+          whyText: "We want the smallest snapshot format that remains lossless across arbitrary physics tunings.",
+          sayText: "I'm comparing three snapshot formats: RAW64 at 64 bytes, PACK32 at 32 bytes, and QUANT16 at 22 bytes which shifts off 4 bits of precision. CRC32 turns the entire 8-integer state into one 32-bit checksum so we can detect even a single-bit divergence."
+        },
+        {
+          id: "p1s5",
+          time: "36:00 – 50:00",
+          title: "Headless Replay Benchmark & Clean-Zip Gate",
+          files: "Scripts/Net/replay_harness.gd · PenguinBird_Step1_Deterministic.zip",
+          doText: "Run godot --headless --path . -s res://Scripts/Net/replay_harness.gd. Show Float control drift (192.636 px), QUANT16 passing default tuning but failing retuned (20/20 seeds diverge), and PACK32 winning at 32 bytes with 0 bad CRCs. Package and re-test from extracted zip.",
+          whyText: "Proves both lossless determinism and clean-room reproducibility outside the working folder.",
+          sayText: "Look at QUANT16: it passes on default numbers only because they happen to be multiples of 16 units. Nudge the tuning by 5 pixels per second and all 20 seeds diverge. PACK32 stays at zero bad checksums on both tunings at 32 bytes—half our 64-byte budget—so PACK32 wins."
+        }
+      ],
+      cmd: "godot --headless --path . --import\ngodot --headless --path . -s res://Scripts/Net/replay_harness.gd"
+    },
+    {
+      id: "p2",
+      num: "Task 2 · Phase 2",
+      title: "UDP Packets & WAN Harness",
+      inputZip: "PenguinBird_Step1_Deterministic.zip",
+      outputZip: "PenguinBird_Step2_WANHarness.zip",
+      duration: "40–50 min",
+      goal: "Deliver 60Hz player inputs across a lossy, jittery WAN with < 0.5% unrecovered drops, ≤ 15 KB/s upload, and 0 stale packets accepted.",
+      kpis: [
+        { label: "Upload Target", val: "≤ 15 KB/s (AckedWindow32 = 2.76)" },
+        { label: "Unrecovered Drops", val: "< 0.5% (0.000%)" },
+        { label: "Stale Packets", val: "0 accepted" }
+      ],
+      gates: [
+        { id: "g2_codec", label: "9-byte binary header (seq, ack, ack_bits, count)", target: "PASS" },
+        { id: "g2_wrap", label: "uint16 wrap-safe comparison (65535 -> 0)", target: "0 stale" },
+        { id: "g2_bench", label: "transport_bench.gd WINNER: AckedWindow32", target: "≤ 15 KB/s, 0.000% drop" }
+      ],
+      steps: [
+        {
+          id: "p2s1",
+          time: "0:00 – 8:00",
+          title: "WAN Emulator & Lobby Walkthrough",
+          files: "Scripts/Net/wan_emulator.gd · Scripts/Net/menu.gd",
+          doText: "Open wan_emulator.gd (120ms RTT, ±35ms jitter, 3% random loss, 10% two-state burst loss) and menu.gd (HELLO/WELCOME/START/ACK UDP lobby).",
+          whyText: "Localhost sockets have <1ms RTT and zero loss. WanEmulator reproduces real internet jitter, packet reordering, and burst outages.",
+          sayText: "UDP gives us speed, not guarantees—packets drop, duplicate, and arrive out of order. In wan_emulator.gd, each outgoing packet gets its own randomized delay timer, so 35 milliseconds of jitter causes real packet reordering on localhost."
+        },
+        {
+          id: "p2s2",
+          time: "8:00 – 18:00",
+          title: "9-Byte Binary PacketCodec",
+          files: "Scripts/Net/packet_codec.gd",
+          doText: "Create Scripts/Net/packet_codec.gd. Walk through the layout: bytes 0–1 seq (u16), 2–3 ack (u16), 4–7 ack_bits (u32), byte 8 history_count (1..32), followed by 1 byte per tick input mask.",
+          whyText: "Explicit binary framing eliminates serializer overhead and rejects truncated or oversized frames immediately.",
+          sayText: "Every byte in PacketCodec has a job: 9 bytes of header plus one byte per input tick. If a packet is shorter than 9 bytes or its length doesn't match history_count, decode() returns an empty dictionary before it can touch game state."
+        },
+        {
+          id: "p2s3",
+          time: "18:00 – 27:00",
+          title: "Wrap-Safe uint16 AckTracker",
+          files: "Scripts/Net/ack_tracker.gd",
+          doText: "Create Scripts/Net/ack_tracker.gd. Explain is_newer(a, b) using ((a - b) & 0xFFFF) < 0x8000 and how ack + 32-bit ack_bits confirm up to 33 packets.",
+          whyText: "At 60Hz, a 16-bit sequence number wraps every ~18.2 minutes. Signed wrap arithmetic prevents late packets from freezing the connection.",
+          sayText: "After packet 65,535 comes packet 0. A naive greater-than check would throw away every packet after 18 minutes. By masking the difference to 16 bits and checking less-than 0x8000, 0 is correctly treated as newer than 65,535."
+        },
+        {
+          id: "p2s4",
+          time: "27:00 – 40:00",
+          title: "4-Policy Framing Benchmark",
+          files: "Scripts/Net/transport_bench.gd",
+          doText: "Create Scripts/Net/transport_bench.gd comparing BareSingleTick, SlidingWindow4, Adaptive30Hz, and AckedWindow32 across 20 seeds starting at FIRST_SEQ = 65000, plus a real PacketPeerUDP loopback check.",
+          whyText: "Tests whether fixed redundancy or adaptive 30Hz can survive a 10% burst outage—and proves why acknowledgement-driven retransmission is required.",
+          sayText: "We test three planned policies plus a fourth—AckedWindow32—which resends every unconfirmed tick up to 32 ticks back. Starting at sequence 65,000 forces every single run across the 16-bit wrap boundary."
+        },
+        {
+          id: "p2s5",
+          time: "40:00 – 50:00",
+          title: "Read Benchmark Results & Verify Clean Zip",
+          files: "PenguinBird_Step2_WANHarness.zip",
+          doText: "Run transport_bench.gd. Show BareSingleTick failing (9.28% / 18.57% drop), SlidingWindow4 & Adaptive30Hz passing normal but failing burst (5.20% / 2.51% drop), and AckedWindow32 passing both at 2.71–2.76 KB/s and 0.000% drop.",
+          whyText: "Empirical proof that AckedWindow32 meets all three targets well under the 15 KB/s cap.",
+          sayText: "A 10% burst lasts longer than 4 ticks—and even longer than Adaptive30Hz's 8-tick cap—so both fail under burst loss. AckedWindow32 only resends what the peer hasn't acknowledged, achieving zero percent drops at 2.76 KB/s."
+        }
+      ],
+      cmd: "godot --headless --path . --import\ngodot --headless --path . -s res://Scripts/Net/transport_bench.gd"
+    },
+    {
+      id: "p3",
+      num: "Task 3 · Phase 3",
+      title: "Netcode Winner Benchmark",
+      inputZip: "PenguinBird_Step2_WANHarness.zip",
+      outputZip: "PenguinBird_Step3_NetcodeWinner.zip",
+      duration: "40–50 min",
+      goal: "Benchmark InputDelayLockstep, PredictionRollback, and LagCompensatedHitbox over real localhost UDP + WAN emulation and pick the winner.",
+      kpis: [
+        { label: "Input Delay Gate", val: "≤ 50 ms (Rollback = ~0.5 ms)" },
+        { label: "On-Screen Snap", val: "≤ 12 px (smoothed 4 px/tick)" },
+        { label: "Phantom / Desync", val: "0 / 0" }
+      ],
+      gates: [
+        { id: "g3_modes", label: "Hotkeys 1/2/3 switch modes live via NetAuthority", target: "PASS" },
+        { id: "g3_hud", label: "NetcodeHud shows delay, snap, raw error, phantom, desync", target: "PASS" },
+        { id: "g3_bench", label: "netcode_bench.gd WINNER: PredictionRollback", target: "0 phantoms, 0 desyncs" }
+      ],
+      steps: [
+        {
+          id: "p3s1",
+          time: "0:00 – 10:00",
+          title: "Model 1: InputDelayLockstep",
+          files: "Scripts/Net/netcode_controller.gd (lines 87–93)",
+          doText: "Show target = tick + input_delay_ticks (3 ticks) and the gate tick < inputs.confirmed. Explain why lockstep never mispredicts but stalls on the slowest packet.",
+          whyText: "Establishes the baseline: zero visual error, zero phantoms, but ~92–113 ms input delay and ~35–40 ticks/s throughput.",
+          sayText: "Lockstep is the simplest model: nobody advances a tick until both players' inputs are confirmed. It can never show a wrong frame, but under 120ms RTT and jitter, input delay climbs past 90 milliseconds and the sim drops below 40 ticks per second."
+        },
+        {
+          id: "p3s2",
+          time: "10:00 – 20:00",
+          title: "Model 2: PredictionRollback & Ring Rewind",
+          files: "Scripts/Net/netcode_controller.gd (lines 99–117) · Scripts/Net/net_inputs.gd",
+          doText: "Walk through _advance() predicting 0 (no flap) for unknown remote inputs, and _apply_rewind() calling sim.load_tick(_rewind_to) and re-simulating to tick.",
+          whyText: "Decouples local responsiveness from network RTT while keeping both peers bit-identical.",
+          sayText: "Rollback never waits. It assumes the remote bird didn't flap and keeps running at 60 ticks per second. When a late packet arrives with a flap, _apply_rewind() restores the saved snapshot from NetSim's ring buffer and replays up to the present tick."
+        },
+        {
+          id: "p3s3",
+          time: "20:00 – 29:00",
+          title: "Model 3: LagCompensatedHitbox & Telemetry Smoothing",
+          files: "Scripts/Net/net_authority.gd · Scripts/Net/net_telemetry.gd",
+          doText: "Show NetAuthority.judge_hits() checking collisions on confirmed ticks and NetTelemetry.ease_error() smoothing raw error at 4 px/tick.",
+          whyText: "Shows why raw rollback error (46–153 px) must be reported alongside smoothed on-screen snap (4 px/tick).",
+          sayText: "In LagCompensatedHitbox, local collision checks are disabled and the host issues authoritative kill verdicts on confirmed ticks. Notice NetTelemetry tracks both raw error—how far off the prediction was—and on-screen snap after our 4-pixel-per-tick smoothing."
+        },
+        {
+          id: "p3s4",
+          time: "29:00 – 42:00",
+          title: "Headless 2-Peer Bot Benchmark",
+          files: "Scripts/Net/netcode_bench.gd",
+          doText: "Create and run netcode_bench.gd. Show Lockstep failing delay (~92–113ms), Rollback passing normal & burst (0.2–0.5ms sim delay, 4.0px snap, 46.5–57.5px raw, 0 phantom, 0 desync, CRC match), and LagComp having higher raw error (153.8px burst).",
+          whyText: "Provides reproducible numbers across all 3 models over real localhost UDP sockets.",
+          sayText: "Two autopilot bots play 20 seconds per mode over real localhost UDP through WanEmulator. Lockstep fails the 50ms delay gate. Both Rollback and LagComp pass, and PredictionRollback wins because its worst-case raw correction under burst loss is nearly 3x smaller."
+        },
+        {
+          id: "p3s5",
+          time: "42:00 – 50:00",
+          title: "Live 2-Window Demo & Zip Gate",
+          files: "Scenes/menu.tscn · PenguinBird_Step3_NetcodeWinner.zip",
+          doText: "Launch 2 Godot instances, Host -> Join -> Start Match, toggle modes 1/2/3 and Burst Loss on the HUD. Package and verify clean zip.",
+          whyText: "Lets viewers feel the difference between Lockstep and Rollback in the actual game.",
+          sayText: "Pressing 1 puts us in Lockstep—you can immediately feel the sluggish response. Pressing 2 switches to PredictionRollback: instant flaps, 60 ticks per second, and zero desyncs even with 10% burst loss enabled."
+        }
+      ],
+      cmd: "godot --headless --path . --import\ngodot --headless --path . -s res://Scripts/Net/netcode_bench.gd"
+    },
+    {
+      id: "p4",
+      num: "Task 4 · Phase 4",
+      title: "Binary Wire & Release Build",
+      inputZip: "PenguinBird_Step3_NetcodeWinner.zip",
+      outputZip: "PenguinBird_Step4_Release.zip",
+      duration: "40–45 min",
+      goal: "Replace var_to_bytes on the live match path with MatchCodec zigzag-varint binary frames, add the debug_tools release switch, and ship a clean build.",
+      kpis: [
+        { label: "TICK Frame Size", val: "112 B -> 20 B" },
+        { label: "SNAP Frame Size", val: "144 B -> 31 B" },
+        { label: "Release Upload", val: "3.40 KB/s · 0 desync" }
+      ],
+      gates: [
+        { id: "g4_codec", label: "MatchCodec canonical decode + 20,000 fuzz frames", target: "PASS" },
+        { id: "g4_wire", label: "wire_bench.gd passes normal, burst, release", target: "RESULT: PASS" },
+        { id: "g4_rel", label: "debug_tools = false in menu.tscn, no test scripts in zip", target: "Exit 0" }
+      ],
+      steps: [
+        {
+          id: "p4s1",
+          time: "0:00 – 8:00",
+          title: "Live 2-Window Match & Telemetry",
+          files: "Scenes/menu.tscn · Scripts/Net/netcode_hud.gd",
+          doText: "Run 2 instances with debug_tools = true. Play a full round, toggle Burst Loss, show Up KB/s (~3.4 KB/s), Desync 0, and the Rematch flow.",
+          whyText: "Hooks viewers with the finished 2-player game before diving into the final wire optimization.",
+          sayText: "Before we look at the final binary wire format, here's the finished 2-player game running over UDP. Even with burst loss on, desyncs stay at zero and upload sits around 3.4 kilobytes per second."
+        },
+        {
+          id: "p4s2",
+          time: "8:00 – 21:00",
+          title: "Lobby & Match Loop Walkthrough",
+          files: "Scripts/Net/menu.gd · Scripts/Net/netcode_controller.gd",
+          doText: "Walk through menu.gd (HELLO/WELCOME/START/ACK + RTT-aligned countdown) and netcode_controller.gd (_physics_process tick order).",
+          whyText: "Connects all earlier pieces into one readable end-to-end execution story.",
+          sayText: "The host packs the game rules and random seed into PKT_START, and uses the ACK round-trip time so both windows start on the exact same millisecond. From there, _physics_process runs our 60Hz loop: rewind if needed, write local input, step NetSim, and transmit."
+        },
+        {
+          id: "p4s3",
+          time: "21:00 – 28:00",
+          title: "MatchCodec Binary Wire & Debug Switch",
+          files: "Scripts/Net/match_codec.gd · Scripts/Net/wan_emulator.gd · Scripts/Net/netcode_controller.gd",
+          doText: "Show MatchCodec (0x50 'P' magic, u16 seq, u8 count, zigzag varints) dropping TICK from 112 B to 20 B and SNAP from 144 B to 31 B. Show WanEmulator rejecting malformed/stale frames, and debug_tools turning off HUD, emulation, and hotkeys.",
+          whyText: "Eliminates var_to_bytes completely from live traffic and gives a single Inspector toggle for release builds.",
+          sayText: "MatchCodec writes a 4-byte header and encodes every integer as a zigzag varint, shrinking a live TICK packet from 112 bytes down to 20 bytes. One re-encode check in decode() rejects non-canonical or trailing-byte junk in a single comparison. Flipping debug_tools off locks the game to PredictionRollback with zero HUD and zero fake lag."
+        },
+        {
+          id: "p4s4",
+          time: "28:00 – 36:00",
+          title: "Wire Benchmark & Release Playtest",
+          files: "Scripts/Net/wire_bench.gd · Scenes/menu.tscn",
+          doText: "Run wire_bench.gd (20,000 fuzz frames + normal/burst/release UDP matches). Then set debug_tools = false in Scenes/menu.tscn, save, and play a clean match with no HUD.",
+          whyText: "Verifies wire safety, canonical decoding, and that the release configuration behaves properly.",
+          sayText: "wire_bench.gd throws 20,000 fuzzed frames at MatchCodec, asserts var_to_bytes is gone from wan_emulator.gd, and runs full 20-second matches on normal, burst, and release networks—all passing with matching checksums."
+        },
+        {
+          id: "p4s5",
+          time: "36:00 – 45:00",
+          title: "Package Clean Release Zip & Verify",
+          files: "PenguinBird_Step4_Release.zip",
+          doText: "Verify debug_tools = false in Scenes/menu.tscn, exclude *bench.gd* and replay_harness.gd* from PenguinBird_Step4_Release.zip, extract to temp, and boot headless for 300 frames.",
+          whyText: "Proves the deliverable zip boots cleanly with zero test scripts or debug artifacts.",
+          sayText: "Exact simulation, a tested UDP transport, rollback chosen by telemetry, and a 20-byte binary wire protocol in a clean release zip. That completes the PenguinBird Project Dawn chain."
+        }
+      ],
+      cmd: "godot --headless --path . --import\ngodot --headless --path . -s res://Scripts/Net/wire_bench.gd"
+    }
+  ];
+
+  var WORKSPACE_ROWS = [
+    ["Project Entry", "project.godot", "Sets run/main_scene = \"res://Scenes/menu.tscn\", viewport 288x512, Space -> jump."],
+    ["Solo Scene", "Scenes/main.tscn", "Instances Background, BirdCharacter (Scripts/bird.gd), Ground (Scripts/ground.gd), PipeSpawner (Scenes/pipe_spawner.gd)."],
+    ["Bird Visuals", "assets/bird1.png .. bird3.png", "3-frame wing flap sprites. Reused in NetView for P1 and P2; P2 gets a runtime hue-shift ShaderMaterial (p2_hue_shift = 0.58)."],
+    ["Multiplayer Scene", "Scenes/menu.tscn", "Menu (menu.gd), NetcodeController (netcode_controller.gd) -> WanEmulator (wan_emulator.gd), NetView (net_view.gd), UI + NetcodeHud."],
+    ["60Hz Sim Core", "Scripts/Net/net_sim.gd", "8-int PackedInt64Array state, FP = 256, 128-tick ring buffer, deterministic LCG PRNG."],
+    ["Input & Rollback", "Scripts/Net/net_inputs.gd", "128-tick input ring for both peers, 62-tick redundant window, triggers earliest rewind tick."],
+    ["Host Authority", "Scripts/Net/net_authority.gd", "Synchronized 1/2/3 mode switches (30-tick lead) and lag-compensated kill verdicts."],
+    ["Wire & Transport", "Scripts/Net/match_codec.gd + wan_emulator.gd", "4-byte header + zigzag varints (20 B TICK), PacketPeerUDP socket, RTT/jitter/burst emulation."],
+    ["Benchmarks", "replay_harness.gd, transport_bench.gd, netcode_bench.gd, wire_bench.gd", "Headless SceneTree verification scripts for Phases 1–4 (excluded from Step 4 release zip)."]
+  ];
+
+  var activeTab = "p1";
+
+  function renderStepper() {
+    var el = document.getElementById("stepper");
+    el.innerHTML = TASKS.map(function (t) {
+      var passed = t.gates.filter(function (g) { return gateStates[g.id] === "pass"; }).length;
+      return '<button type="button" class="step-card' + (activeTab === t.id ? " active" : "") + '" data-tab="' + t.id + '">' +
+        '<div class="step-num">' + t.num + ' · ' + t.duration + '</div>' +
+        '<div class="step-title">' + t.title + '</div>' +
+        '<div class="step-io">In: ' + t.inputZip + '<br>Out: ' + t.outputZip + '</div>' +
+        '<div class="step-foot"><span class="pill ' + (passed === t.gates.length ? "pass" : "info") + '">' + passed + '/' + t.gates.length + ' gates</span><span class="muted">Open →</span></div>' +
+      '</button>';
+    }).join("");
+    el.querySelectorAll(".step-card").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeTab = btn.getAttribute("data-tab");
+        renderAll();
+      });
+    });
+  }
+
+  function renderTabs() {
+    var tabs = [
+      { id: "overview", label: "Workspace Map" },
+      { id: "p1", label: "Phase 1 · Core" },
+      { id: "p2", label: "Phase 2 · WAN" },
+      { id: "p3", label: "Phase 3 · Netcode" },
+      { id: "p4", label: "Phase 4 · Release" },
+      { id: "markdown", label: "Copyable Markdown" }
+    ];
+    var el = document.getElementById("tabs");
+    el.innerHTML = tabs.map(function (t) {
+      return '<button type="button" class="tab-btn" role="tab" aria-selected="' + (activeTab === t.id) + '" data-tab="' + t.id + '">' + t.label + '</button>';
+    }).join("");
+    el.querySelectorAll(".tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeTab = btn.getAttribute("data-tab");
+        renderAll();
+      });
+    });
+  }
+
+  function buildMarkdown() {
+    var lines = [
+      "# PenguinBird · Project Dawn 4-Phase Netcode Chain",
+      "",
+      "- **Engine:** Godot 4.7.2 (`288x512` viewport, `60Hz` physics tick)",
+      "- **Transport:** Raw `PacketPeerUDP` with explicit binary framing (`PacketCodec` / `MatchCodec`)",
+      "- **Simulation:** Fixed-point integer `NetSim` (`FP = 256`, 8-int state, 128-tick ring buffer)",
+      ""
+    ];
+    TASKS.forEach(function (t) {
+      lines.push("## " + t.num + ": " + t.title + " (" + t.duration + ")");
+      lines.push("- **Input:** `" + t.inputZip + "` → **Deliverable:** `" + t.outputZip + "`");
+      lines.push("- **Goal:** " + t.goal);
+      lines.push("");
+      t.steps.forEach(function (s, idx) {
+        lines.push("### " + (idx + 1) + ". " + s.title + " (`" + s.time + "`)");
+        lines.push("- **Files:** `" + s.files + "`");
+        lines.push("- **Action:** " + s.doText);
+        lines.push("- **Why:** " + s.whyText);
+        lines.push("> **Say:** " + s.sayText);
+        lines.push("");
+      });
+      lines.push("```powershell");
+      lines.push(t.cmd);
+      lines.push("```");
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+
+  function renderView() {
+    var view = document.getElementById("view");
+    if (activeTab === "overview") {
+      view.innerHTML =
+        '<div class="panel">' +
+          '<h2>Real Workspace 1-to-1 Architecture Map</h2>' +
+          '<p class="muted">Every file referenced in this walkthrough exists in your <code>PenguinBird</code> directory. P1 and P2 share <code>assets/bird1.png</code>–<code>bird3.png</code>, with P2 tinted at runtime via <code>NetView</code>\'s hue-shift shader (<code>p2_hue_shift := 0.58</code>).</p>' +
+          '<div class="table-wrap"><table><thead><tr><th>Role</th><th>Workspace Path</th><th>Details</th></tr></thead><tbody>' +
+          WORKSPACE_ROWS.map(function (r) {
+            return '<tr><td><b>' + r[0] + '</b></td><td><code>' + r[1] + '</code></td><td>' + r[2] + '</td></tr>';
+          }).join("") +
+          '</tbody></table></div>' +
+        '</div>';
+      return;
+    }
+
+    if (activeTab === "markdown") {
+      var md = buildMarkdown();
+      view.innerHTML =
+        '<div class="panel md-wrap">' +
+          '<div class="md-bar"><div><h2>Copyable Markdown Narration &amp; Slide Deck</h2><p class="muted">Paste directly into Notion, Obsidian, or a teleprompter app.</p></div>' +
+          '<button class="btn" id="copy-md-btn" type="button">Copy Markdown</button></div>' +
+          '<pre id="md-source"></pre>' +
+        '</div>';
+      document.getElementById("md-source").textContent = md;
+      document.getElementById("copy-md-btn").addEventListener("click", function () {
+        navigator.clipboard.writeText(md);
+        this.textContent = "Copied!";
+        var b = this;
+        setTimeout(function () { b.textContent = "Copy Markdown"; }, 1400);
+      });
+      return;
+    }
+
+    var task = TASKS.filter(function (t) { return t.id === activeTab; })[0];
+    var html =
+      '<div class="panel">' +
+        '<div class="header-top"><div><div class="eyebrow">' + task.num + ' · ' + task.duration + '</div><h2>' + task.title + '</h2></div>' +
+        '<span class="pill info">Deliverable: ' + task.outputZip + '</span></div>' +
+        '<p>' + task.goal + '</p>' +
+        '<div class="grid-3">' + task.kpis.map(function (k) {
+          return '<div class="kpi"><span class="label">' + k.label + '</span><span class="val">' + k.val + '</span></div>';
+        }).join("") + '</div>' +
+        '<div class="panel" style="background:var(--raised)"><h3>Pass / Fail Gate Checklist (Click badges to toggle)</h3><div style="display:flex;flex-wrap:wrap;gap:8px">' +
+        task.gates.map(function (g) {
+          var st = gateStates[g.id] || "pending";
+          var txt = st === "pass" ? "PASS" : st === "fail" ? "FAIL" : "PENDING";
+          return '<button type="button" class="gate-toggle" data-gate="' + g.id + '" data-state="' + st + '">' + txt + ' · ' + g.label + ' (' + g.target + ')</button>';
+        }).join("") +
+        '</div></div>' +
+        '<div class="md-bar"><h3>Headless Verification Command</h3><button class="btn" id="copy-cmd-btn" type="button">Copy Command</button></div>' +
+        '<pre id="cmd-block"></pre>' +
+      '</div>' +
+      '<div class="acc-list">' +
+      task.steps.map(function (s, idx) {
+        return '<article class="acc" data-open="' + (idx === 0 ? "true" : "false") + '">' +
+          '<button type="button" class="acc-head">' +
+            '<span class="acc-left"><span class="time-badge">' + s.time + '</span><span>' + (idx + 1) + '. ' + s.title + '</span></span>' +
+            '<span class="muted" style="font-size:.8rem">' + s.files + '</span>' +
+          '</button>' +
+          '<div class="acc-body">' +
+            '<div class="do-box"><div class="do-label">What to Show on Camera</div><p>' + s.doText + '</p></div>' +
+            '<div class="why-box"><div class="why-label">Engineering Why</div><p>' + s.whyText + '</p></div>' +
+            '<div class="say-box"><div class="say-label">Spoken Script (Say)</div><p>' + s.sayText + '</p></div>' +
+          '</div>' +
+        '</article>';
+      }).join("") +
+      '</div>';
+
+    view.innerHTML = html;
+    document.getElementById("cmd-block").textContent = task.cmd;
+    document.getElementById("copy-cmd-btn").addEventListener("click", function () {
+      navigator.clipboard.writeText(task.cmd);
+      this.textContent = "Copied!";
+      var b = this;
+      setTimeout(function () { b.textContent = "Copy Command"; }, 1400);
+    });
+
+    view.querySelectorAll(".acc-head").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var acc = btn.parentElement;
+        acc.setAttribute("data-open", acc.getAttribute("data-open") === "true" ? "false" : "true");
+      });
+    });
+
+    view.querySelectorAll(".gate-toggle").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-gate");
+        var cur = gateStates[id] || "pending";
+        gateStates[id] = cur === "pending" ? "pass" : cur === "pass" ? "fail" : "pending";
+        saveGates();
+        renderAll();
+      });
+    });
+  }
+
+  function updateOverallScore() {
+    var total = 0, passed = 0;
+    TASKS.forEach(function (t) {
+      t.gates.forEach(function (g) {
+        total += 1;
+        if (gateStates[g.id] === "pass") passed += 1;
+      });
+    });
+    document.getElementById("overall-score").textContent = "Gates Passed: " + passed + " / " + total;
+  }
+
+  function renderAll() {
+    renderStepper();
+    renderTabs();
+    renderView();
+    updateOverallScore();
+  }
+
+  document.getElementById("expand-all-btn").addEventListener("click", function () {
+    document.querySelectorAll(".acc").forEach(function (a) { a.setAttribute("data-open", "true"); });
+  });
+  document.getElementById("collapse-all-btn").addEventListener("click", function () {
+    document.querySelectorAll(".acc").forEach(function (a) { a.setAttribute("data-open", "false"); });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

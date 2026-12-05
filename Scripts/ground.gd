@@ -15,7 +15,7 @@ signal bird_crashed
 func _ready():
 	sprite2.global_position.x = sprite1.global_position.x + sprite1.texture.get_width()
 	
-func _process(delta):
+func _physics_process(delta):
 	sprite1.global_position.x += speed * delta
 	sprite2.global_position.x += speed * delta
 	

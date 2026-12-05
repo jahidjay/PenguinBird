@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PenguinBird Chain Guide</title>
+<style>
+:root{--bg:#0d1518;--panel:#152227;--raised:#1e3036;--line:#2f464d;--fg:#e9f2f1;--muted:#a0b5b6;--green:#70d48b;--blue:#79baff;--amber:#f2c76e;--red:#ff8b7d;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans)}main{max-width:1120px;margin:auto;padding:38px 20px 72px;display:grid;gap:44px}section{display:grid;gap:15px;min-width:0}h1,h2,h3{line-height:1.2;margin:0}h1{font-size:clamp(2rem,5vw,3rem)}h2{font-size:1.55rem}h3{font-size:1.08rem}p{margin:0;max-width:74ch}ul,ol{margin:0;padding-left:1.25em}li{max-width:70ch}li+li{margin-top:5px}a{color:var(--blue)}code{font-family:var(--mono);font-size:.88em;color:var(--blue);overflow-wrap:anywhere}.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--green)}.muted{color:var(--muted)}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.chain button{min-height:112px;text-align:left;display:grid;align-content:start;gap:4px;padding:13px}.chain small{font-weight:400;color:var(--muted);line-height:1.35}.chain button[aria-selected="true"] small{color:#12301d}button{font:600 .9rem var(--sans);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer}button:hover{border-color:var(--green)}button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#07150c}
+.pill{display:inline-block;width:max-content;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:3px;white-space:nowrap}.built{background:#1e4a30;color:var(--green)}.partial{background:#4b3b16;color:var(--amber)}.todo{background:#20405f;color:var(--blue)}.blocked{background:#512822;color:var(--red)}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px;display:grid;gap:12px;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.notice{border-left:4px solid var(--amber);background:var(--panel);padding:13px 16px;display:grid;gap:5px}.notice.red{border-left-color:var(--red)}pre{margin:0;background:#091114;border:1px solid var(--line);padding:13px;overflow-x:auto;font:13px/1.55 var(--mono);color:#dcebe8;tab-size:4}.tablewrap{overflow-x:auto;border:1px solid var(--line)}table{border-collapse:collapse;width:100%;min-width:680px;background:var(--panel);font-size:.9rem;font-variant-numeric:tabular-nums}th,td{padding:9px 11px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}th{font-size:.73rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.check{display:flex;gap:9px;align-items:flex-start;cursor:pointer}.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--green);flex:none}.check:has(input:checked) span{color:var(--muted);text-decoration:line-through}.steps{display:grid;gap:7px}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green)}
+@media(max-width:800px){.chain,.grid{grid-template-columns:minmax(0,1fr)}.chain button{min-height:0}}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <p class="eyebrow">Project Dawn · PenguinBird · Godot 4.7</p>
+  <h1>PenguinBird Chain Guide</h1>
+  <p class="muted">An overview of the recording series: what each phase builds, which scenes and files it uses, and how to prove it works. Each phase has its own step-by-step recording guide.</p>
+  <div class="notice"><b>All 4 phases are built and verified.</b><p>All four tests pass with Godot 4.7.2 and exit with code 0. The full brief is in <code>brief.md</code>. The original brief was cut off, so Phase 3 was rebuilt from the code and Phase 4 is newly defined there.</p></div>
+</section>
+
+<section>
+  <h2>Choose a phase</h2>
+  <div class="chain" role="tablist" id="tabs"></div>
+  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+  <small class="muted" id="progress"></small>
+</section>
+
+<section id="phase" role="tabpanel"></section>
+
+<section>
+  <h2>What exists today</h2>
+  <div class="tablewrap"><table><thead><tr><th>Requirement</th><th>Current project</th><th>Status</th></tr></thead><tbody id="audit"></tbody></table></div>
+</section>
+
+<section>
+  <h2>Rules for every phase</h2>
+  <div class="grid">
+    <div class="panel"><h3>Must follow</h3><ul><li>Use raw <code>PacketPeerUDP</code> with explicit binary framing.</li><li>No <code>MultiplayerSpawner</code>, <code>MultiplayerSynchronizer</code>, <code>ENetMultiplayerPeer</code> or <code>set_multiplayer_authority()</code>. The current project has none.</li><li>Keep each script around 100–130 lines.</li><li>Use <code>@export</code> values and hotkeys <code>1 / 2 / 3</code>.</li><li>Finish each phase with zero Godot warnings.</li></ul></div>
+    <div class="panel"><h3>Working order</h3><ol><li>Open the phase's recording guide and do its <b>Before you press record</b> steps.</li><li>Commit the checkpoint, so you can retake the video.</li><li>Record, following the guide's steps and timings.</li><li>Pass every gate: the benchmark prints the expected winner and exits with code 0.</li><li>Zip the project and rerun the benchmark from a clean copy.</li></ol></div>
+  </div>
+</section>
+</main>
+<script>
+(function () {
+  var PHASES = [
+    { tab: "Phase 1", title: "Deterministic 60Hz Core", short: "Integer sim, ring buffer, CRC32 replay", status: ["built", "Built and verified"], checkpoint: "PenguinBird_Step1_Deterministic", time: "50 min", guide: "Phase1_Recording_Guide.html",
+      goal: "Prove the same inputs always produce the exact same game state, even after rewinding mid-run.",
+      did: ["net_sim.gd: 8 integer fields (1 px = 256 units), step_tick(), and a 128-tick ring with save() and load_tick().", "The random generator is an integer PRNG stored inside the state, so rewinding the state rewinds the randomness too.", "state_codec.gd and replay_harness.gd are written and pass. The recording guide has you type them on camera.", "The solo scene runs on the 60Hz physics tick, but its nodes still use float physics."],
+      scene: "No new scene. The proof runs headless.\n\nScenes/main.tscn  (solo game, edited in Step 3)\nmain (Node)\n├─ Background (Sprite2D)\n├─ BirdCharacter (instance)   Scripts/bird.gd\n├─ Ground (instance)          Scripts/ground.gd\n├─ PipeSpawner (instance)     Scenes/pipe_spawner.gd\n│  └─ SpawnTimer (Timer)\n└─ Camera2D\n\nTerminal: godot --headless -s res://Scripts/Net/replay_harness.gd",
+      files: [["Change", "Scripts/ground.gd", "_process becomes _physics_process"], ["Change", "Scripts/Pipe_Pair.gd", "_physics_process, and remove the print"], ["Change", "Scenes/pipe_spawner.gd", "Run SpawnTimer on the physics tick"], ["Reuse", "Scripts/Net/net_sim.gd", "Integer simulation, PRNG in the state, 128-tick ring"], ["New", "Scripts/Net/state_codec.gd", "RAW64, PACK32 and QUANT16 serializers, plus CRC32"], ["New", "Scripts/Net/replay_harness.gd", "20 seeds, rewinds 120 ticks every 30 ticks, compares CRC32"]],
+      steps: ["Do the reset in the guide's \"Before you press record\" section, then commit the checkpoint.", "Show the three causes of non-determinism.", "Move the solo game onto the 60Hz physics tick.", "Walk through NetSim and the 128-tick ring buffer.", "Add state_codec.gd.", "Add replay_harness.gd.", "Run it and confirm WINNER: PACK32 with exit code 0.", "Zip, extract, and rerun from the clean copy."],
+      controls: ["Headless only: replay_harness.gd", "No hotkeys in this phase"],
+      gates: [["Snapshot size", "32 bytes (PACK32), within the 64-byte budget"], ["Bad CRCs", "0 on both tunings"], ["Ring buffer", "128 ticks"], ["Exit code", "0"]],
+      demo: "Float control drifts 192.636 px after 60 seconds. QUANT16 passes the default tuning only because its values are multiples of 16, and diverges on 20 of 20 seeds once retuned. PACK32 wins at 32 bytes with 0 bad CRCs. Verified with Godot 4.7.2." },
+    { tab: "Phase 2", title: "UDP Packets and WAN Benchmark", short: "Binary packets, wrap-safe acks, 4 policies", status: ["built", "Built and verified"], checkpoint: "PenguinBird_Step2_WANHarness", time: "50 min", guide: "Phase2_Recording_Guide.html",
+      goal: "Deliver inputs across a bad connection with under 0.5% unrecovered drops, no more than 15 KB/s upload, and 0 stale packets accepted.",
+      did: ["The menu, lobby and HELLO / WELCOME flow work in menu.gd.", "wan_emulator.gd adds delay, jitter, reordering, random loss and burst loss.", "packet_codec.gd, ack_tracker.gd and transport_bench.gd are written and pass. The recording guide has you type them on camera."],
+      scene: "No new scene. The benchmark runs headless.\n\nThe existing network node, in Scenes/menu.tscn:\nMenu (Node)                       menu.gd\n└─ NetcodeController (Node)       netcode_controller.gd\n   └─ WanEmulator (Node)          wan_emulator.gd\n\nTerminal: godot --headless -s res://Scripts/Net/transport_bench.gd",
+      files: [["Reuse", "Scripts/Net/wan_emulator.gd", "Delay, jitter, reordering and burst loss"], ["New", "Scripts/Net/packet_codec.gd", "9-byte header: seq, ack, ack_bits, history_count, then input masks"], ["New", "Scripts/Net/ack_tracker.gd", "Wrap-safe uint16 sequence and 32-bit ack_bits"], ["New", "Scripts/Net/transport_bench.gd", "4 policies × 2 networks × 20 seeds on a seeded virtual WAN"]],
+      steps: ["Commit the Phase 1 checkpoint.", "Show loss, jitter and reordering in wan_emulator.gd.", "Add packet_codec.gd.", "Add ack_tracker.gd.", "Add transport_bench.gd.", "Run it and confirm WINNER: AckedWindow32 with exit code 0.", "Zip, extract, and rerun from the clean copy."],
+      controls: ["Headless only: transport_bench.gd", "No hotkeys in this phase"],
+      gates: [["Upload", "≤ 15 KB/s (winner: 2.76 KB/s)"], ["Unrecovered input drops", "< 0.5% (winner: 0.000%)"], ["Stale packets accepted", "0"]],
+      demo: "BareSingleTick loses 9.3% of inputs. SlidingWindow4 and Adaptive30Hz pass normal play but fail under burst loss (5.2% and 2.5%). AckedWindow32 passes both networks at 2.76 KB/s. These numbers repeat exactly because the network is seeded.",
+      lessons: ["AckedWindow32 was added because none of the three planned policies passed the burst test. Say so on camera.", "The policies were compared on a simulated network. Real UDP is only used for a one-packet loopback check.", "The live match uses its own binary frame, MatchCodec (Phase 4), not this exact packet format."] },
+    { tab: "Phase 3", title: "Netcode Winner Benchmark", short: "Lockstep, rollback, lag compensation", status: ["built", "Built and verified"], checkpoint: "PenguinBird_Step3_NetcodeWinner", time: "50 min", guide: "Phase3_Recording_Guide.html",
+      goal: "Compare three netcode models on delay, visible correction, phantom deaths and desyncs, then let the numbers choose a winner.",
+      did: ["All three modes and their hotkeys work in Scenes/menu.tscn.", "The HUD shows delay, snap, raw correction, phantom deaths and desyncs, with a Burst Loss toggle.", "netcode_bench.gd is written and passes. The recording guide has you type it on camera."],
+      scene: "Scenes/menu.tscn  (exists)\nMenu (Node)                       menu.gd\n├─ NetcodeController (Node)       netcode_controller.gd\n│  └─ WanEmulator (Node)          wan_emulator.gd\n├─ NetView (Node2D)               net_view.gd\n│  ├─ P1 (Sprite2D) / Tag (Label)\n│  ├─ P2 (Sprite2D) / Tag (Label)\n│  └─ Score (Label)\n└─ UI (CanvasLayer)\n   ├─ MainPanel: Start, Multiplayer\n   ├─ LobbyPanel: Status, Ip, Host, Join, StartMatch, Back\n   └─ NetcodeHud (instance)       netcode_hud.gd\n\nTerminal: godot --headless -s res://Scripts/Net/netcode_bench.gd",
+      files: [["Reuse", "Scripts/Net/netcode_controller.gd", "Tick loop, three modes, rollback on late inputs"], ["Reuse", "Scripts/Net/net_inputs.gd", "Input history and confirmation"], ["Reuse", "Scripts/Net/net_authority.gd", "Synchronized mode switches and host hit verdicts"], ["Reuse", "Scripts/Net/net_telemetry.gd", "Delay, snap, raw error, phantoms, desyncs"], ["Reuse", "Scripts/Net/net_link.gd", "Sends inputs and snapshots each tick"], ["Reuse", "Scripts/Net/net_view.gd", "Draws the match"], ["Reuse", "Scripts/Net/netcode_hud.gd", "Telemetry overlay"], ["New", "Scripts/Net/netcode_bench.gd", "Two bots over real localhost UDP through the WAN emulator"]],
+      steps: ["Commit the Phase 2 checkpoint.", "Explain lockstep, rollback and lag compensation.", "Explain raw error versus on-screen snap.", "Add netcode_bench.gd.", "Run it and confirm WINNER: PredictionRollback with exit code 0.", "Show the live match in two windows.", "Zip, extract, and rerun from the clean copy."],
+      controls: ["1: InputDelayLockstep", "2: PredictionRollback", "3: LagCompensatedHitbox", "Space: flap", "HUD checkbox: Burst Loss"],
+      gates: [["Input delay", "≤ 50 ms"], ["On-screen snap", "≤ 12 px per tick"], ["Phantom deaths / desyncs", "0"], ["Final CRC", "Both players match"]],
+      demo: "Lockstep fails: about 90 to 115 ms delay at 35 to 40 ticks per second. Rollback and lag compensation both pass: under 1 ms simulation delay, 60 ticks per second, 4 px snap, 0 phantoms, 0 desyncs. Raw correction before smoothing varies a lot between runs, so show both numbers. Rollback wins because it is the first mode to pass both networks.",
+      lessons: ["The near-zero delay measures simulation response only, not total latency.", "These are bots on one computer with an emulated connection, not two real players over the internet.", "Matches send MatchCodec binary frames (Phase 4). Debug Tools must be on for the HUD and hotkeys."] },
+    { tab: "Phase 4", title: "Multiplayer Release", short: "Binary live frames, debug switch, clean zip", status: ["built", "Built and verified"], checkpoint: "PenguinBird_Step4_Release", time: "45 min", guide: "Phase4_Recording_Guide.html",
+      goal: "Play the finished two-player game on camera, explain its code, and ship a clean build with all debug tools off.",
+      did: ["match_codec.gd: explicit binary frames (magic, uint16 seq, count, zigzag varints) replace var_to_bytes in the live match.", "wan_emulator.gd ignores broken frames and frames older than the last one, and measures upload KB/s.", "NetcodeController.debug_tools: on for the video (HUD, fake lag, hotkeys 1/2/3), off for the zip (rollback only, real network).", "wire_bench.gd is written and passes. Nothing is typed on camera in this phase."],
+      scene: "No new scene. One new Inspector setting.\n\nScenes/menu.tscn\nMenu (Node)                       menu.gd\n├─ NetcodeController (Node)       netcode_controller.gd  ← Debug Tools\n│  └─ WanEmulator (Node)          wan_emulator.gd → match_codec.gd\n├─ NetView (Node2D)               net_view.gd\n└─ UI (CanvasLayer)\n   └─ NetcodeHud (instance)       netcode_hud.gd (debug only)\n\nTerminal: godot --headless -s res://Scripts/Net/wire_bench.gd",
+      files: [["New", "Scripts/Net/match_codec.gd", "Binary frame encode / decode, rejects malformed frames"], ["Change", "Scripts/Net/wan_emulator.gd", "Sends MatchCodec frames, rejects stale ones, upload meter"], ["Change", "Scripts/Net/netcode_controller.gd", "debug_tools switch"], ["Change", "Scripts/Net/netcode_hud.gd", "Upload KB/s, hidden without debug tools"], ["New", "Scripts/Net/wire_bench.gd", "Codec tests, fuzz, live rollback on 3 networks. Not in the zip"]],
+      steps: ["Commit the Phase 3 checkpoint, with Debug Tools on.", "Play a full match in two windows.", "Explain the lobby code in menu.gd.", "Explain the match loop in netcode_controller.gd.", "Briefly show the packet path and MatchCodec.", "Show the Debug Tools switch.", "Run wire_bench.gd and confirm RESULT: PASS with exit code 0.", "Turn Debug Tools off and play the release build.", "Zip without tests, extract, and confirm it runs cleanly."],
+      controls: ["Debug Tools on: 1 / 2 / 3 switch modes, HUD, Burst Loss toggle", "Debug Tools off: Space only", "Headless: wire_bench.gd"],
+      gates: [["Upload", "≤ 15 KB/s (measured 3.4 KB/s)"], ["Malformed frames / desyncs / phantoms", "0"], ["Final CRC", "Both players match on normal, burst and release"], ["Zip", "No test scripts, debug_tools = false, exit code 0"]],
+      demo: "A TICK packet shrinks from 112 bytes (var_to_bytes) to 20, and a SNAP packet from 144 to 31. Upload is about 3.4 KB/s including UDP and IP headers. All three networks pass with 0 desyncs and matching checksums. The zip is about 106 KB and starts cleanly from an extracted copy.",
+      lessons: ["The zip is a project folder with debug off, not an exported .exe.", "Bots on one computer over localhost, not players on different networks.", "netcode_controller.gd is 139 lines, above the 130-line guideline."] }
+  ];
+  var AUDIT = [
+    ["60Hz fixed tick", "NetSim.step_tick(), driven by _physics_process at 60 ticks per second", "built", "Built"], ["128-tick snapshot ring", "net_sim.gd save() and load_tick()", "built", "Built"], ["Deterministic randomness", "Integer PRNG stored in the state", "built", "Built"], ["Serializers and CRC32", "state_codec.gd, PACK32 wins at 32 bytes", "built", "Built"], ["Rewind and replay test", "replay_harness.gd, 0 bad CRCs", "built", "Built"], ["Solo scene determinism", "Runs at 60Hz, but its nodes still use float physics", "partial", "Floats by design"],
+    ["Start and Multiplayer lobby", "menu.gd and menu.tscn, HELLO / WELCOME", "built", "Built"], ["WAN delay, jitter, loss", "wan_emulator.gd", "built", "Built"], ["Binary packets, uint16 seq, ack_bits", "packet_codec.gd and ack_tracker.gd", "built", "Built"], ["Packet policy benchmark", "transport_bench.gd, AckedWindow32 wins", "built", "Built"], ["Live match uses binary packets", "match_codec.gd via wan_emulator.gd, checked by wire_bench.gd", "built", "Built"],
+    ["3 netcode modes and hotkeys", "netcode_controller.gd", "built", "Built"], ["Telemetry HUD", "netcode_hud.gd", "built", "Built"], ["Netcode benchmark", "netcode_bench.gd, PredictionRollback wins", "built", "Built"], ["Scripts around 100–130 lines", "transport_bench.gd is 172 lines, netcode_controller.gd is 139", "partial", "2 over"], ["Debug off for release", "NetcodeController.debug_tools", "built", "Built"], ["Clean release zip", "No test scripts, verified from an extracted copy", "built", "Built"]
+  ];
+  var KEY = "penguinbird-chain-guide-v3", saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function list(items) { return items.length ? "<ul>" + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : '<p class="muted">Not defined yet.</p>'; }
+  function total() { return PHASES.reduce(function (n, p) { return n + p.steps.length; }, 0); }
+  function progress() {
+    var done = Object.keys(saved).filter(function (k) { return saved[k]; }).length, pct = Math.round(done / total() * 100);
+    document.getElementById("fill").style.width = pct + "%";
+    document.getElementById("progress").textContent = done + " of " + total() + " build steps checked";
+  }
+  function show(i) {
+    var p = PHASES[i];
+    [].forEach.call(document.getElementById("tabs").children, function (b, n) { b.setAttribute("aria-selected", String(n === i)); });
+    var files = p.files.length ? '<div class="tablewrap"><table><thead><tr><th>Action</th><th>File</th><th>Purpose</th></tr></thead><tbody>' + p.files.map(function (f) { return '<tr><td><span class="pill ' + (f[0] === "New" ? "todo" : f[0] === "Change" ? "partial" : "built") + '">' + f[0] + "</span></td><td><code>" + esc(f[1]) + "</code></td><td>" + esc(f[2]) + "</td></tr>"; }).join("") + "</tbody></table></div>" : "";
+    var steps = p.steps.map(function (s, n) { var id = "p" + i + "s" + n; return '<label class="check"><input type="checkbox" id="' + id + '"' + (saved[id] ? " checked" : "") + "><span>" + (n + 1) + ". " + esc(s) + "</span></label>"; }).join("");
+    var gates = p.gates.length ? "<ul>" + p.gates.map(function (g) { return "<li><b>" + esc(g[0]) + ":</b> " + esc(g[1]) + "</li>"; }).join("") + "</ul>" : '<p class="muted">Not defined yet.</p>';
+    document.getElementById("phase").innerHTML = '<div class="panel"><span class="pill ' + p.status[0] + '">' + p.status[1] + '</span><h2>' + p.tab + ": " + esc(p.title) + "</h2><p>" + esc(p.goal) + '</p><p class="muted">Checkpoint: <code>' + esc(p.checkpoint) + "</code> · Recording time: " + esc(p.time) + '</p>' + (p.guide ? '<p><a href="' + esc(p.guide) + '">Open the ' + p.tab + ' recording guide</a></p>' : '') + '</div><div class="grid"><div class="panel"><h3>What is already done</h3>' + list(p.did) + '</div><div class="panel"><h3>Scene</h3><pre tabindex="0">' + esc(p.scene) + "</pre></div></div>" + (files ? "<h3>Files</h3>" + files : "") + '<div class="grid"><div class="panel"><h3>Build steps</h3><div class="steps">' + steps + '</div></div><div class="panel"><h3>Controls</h3>' + list(p.controls) + "<h3>Pass gates</h3>" + gates + '</div></div><div class="notice"><b>On camera</b><p>' + esc(p.demo) + "</p></div>" + (p.lessons ? '<div class="panel"><h3>Keep your claims accurate</h3>' + list(p.lessons) + "</div>" : "");
+    document.querySelectorAll("#phase input").forEach(function (box) {
+      box.addEventListener("change", function () { saved[box.id] = box.checked; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} progress(); });
+    });
+  }
+  PHASES.forEach(function (p, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "tab");
+    b.innerHTML = "<span>" + p.tab + "</span><span>" + esc(p.title) + "</span><small>" + esc(p.short) + "</small>";
+    b.addEventListener("click", function () { show(i); });
+    document.getElementById("tabs").appendChild(b);
+  });
+  document.getElementById("audit").innerHTML = AUDIT.map(function (a) { return "<tr><td>" + esc(a[0]) + "</td><td>" + esc(a[1]) + '</td><td><span class="pill ' + a[2] + '">' + a[3] + "</span></td></tr>"; }).join("");
+  show(0); progress();
+})();
+</script>
+</body>
+</html>
