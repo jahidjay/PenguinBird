@@ -12,9 +12,8 @@ var speed = 0
 func set_speed(new_speed):
 	speed = new_speed
 	
-func _process(delta):
+func _physics_process(delta):
 	position.x += speed * delta
-	print(position.x)
 
 func _on_body_entered(body):
 	bird_crashed.emit()
