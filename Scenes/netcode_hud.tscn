@@ -1,0 +1,30 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Net/netcode_hud.gd" id="1_hud"]
+
+[node name="NetcodeHud" type="PanelContainer"]
+offset_left = 4.0
+offset_top = 438.0
+offset_right = 284.0
+offset_bottom = 508.0
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Stats" type="RichTextLabel" parent="Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 10
+theme_override_font_sizes/bold_font_size = 10
+bbcode_enabled = true
+scroll_active = false
+
+[node name="Burst" type="CheckButton" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 10
+text = "Burst Loss (10%)"
