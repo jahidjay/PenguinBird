@@ -3,129 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PenguinBird Phase 1 · Re-Record Guide (Compact Live Tests)</title>
+<title>PenguinBird Phase 1 · QC-Compliant Recording Guide (35 min)</title>
 <style>
-:root{color-scheme:dark;--bg:#0c1216;--panel:#131c22;--raised:#19252d;--line:#293a46;--fg:#e8f1f5;--muted:#97adb9;--green:#4ad27d;--blue:#6cb6ff;--amber:#f0c36d;--purple:#c297ff;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,sans-serif}
+:root{color-scheme:dark;--bg:#0c1216;--panel:#131c22;--raised:#19252d;--line:#293a46;--fg:#e8f1f5;--muted:#97adb9;--green:#4ad27d;--blue:#6cb6ff;--amber:#f0c36d;--purple:#c297ff;--red:#ff7b72;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
-body{max-width:900px;margin:0 auto;padding:28px 18px 72px;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans)}
+body{max-width:920px;margin:0 auto;padding:28px 18px 72px;background:var(--bg);color:var(--fg);font:15.5px/1.55 var(--sans)}
 h1{line-height:1.2;margin:0 0 8px}
-h2{margin-top:2.2em;border-bottom:1px solid var(--line);padding-bottom:.3em;color:var(--blue)}
-p{margin:.4em 0 .8em}
-code{font-family:var(--mono);font-size:.87em;color:var(--blue);background:#0a0f13;padding:1px 5px;border-radius:4px;border:1px solid #1f2e38}
-pre{overflow-x:auto;padding:13px;border:1px solid var(--line);border-radius:6px;background:#080d10;font:13px/1.48 var(--mono);color:#dcebf0;tab-size:4}
-table{border-collapse:collapse;width:100%;margin:.8em 0;font-size:.92rem}
-td,th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-th{background:var(--raised);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
-.box{padding:12px 15px;border-radius:0 6px 6px 0;margin:10px 0}
-.click{border-left:4px solid var(--blue);background:#0d1822}
-.say{border-left:4px solid var(--green);background:#0d1a14}
-.expert{border-left:4px solid var(--purple);background:#171324}
-.warn{border-left:4px solid var(--amber);background:#211a0d}
+h2{margin-top:2.1em;border-bottom:1px solid var(--line);padding-bottom:.3em;color:var(--blue)}
+p{margin:.35em 0 .7em}
+code{font-family:var(--mono);font-size:.86em;color:var(--blue);background:#0a0f13;padding:1px 5px;border-radius:4px;border:1px solid #1f2e38}
+pre{overflow-x:auto;padding:12px;border:1px solid var(--line);border-radius:6px;background:#080d10;font:12.5px/1.45 var(--mono);color:#dcebf0;tab-size:4}
+table{border-collapse:collapse;width:100%;margin:.8em 0;font-size:.9rem}
+td,th{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--raised);color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.04em}
+.box{padding:11px 14px;border-radius:0 6px 6px 0;margin:9px 0}
+.where{border-left:4px solid var(--blue);background:#0d1822}
+.type{border-left:4px solid var(--red);background:#211113}
+.why{border-left:4px solid var(--purple);background:#171324}
+.qc{border-left:4px solid var(--amber);background:#211a0d}
 .tag{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
-.click .tag{color:var(--blue)}
-.say .tag{color:var(--green)}
-.expert .tag{color:var(--purple)}
-.warn .tag{color:var(--amber)}
-.t{color:var(--amber);font-family:var(--mono);font-size:.88rem;margin-top:-6px}
-ul,ol{margin:.4em 0 .8em;padding-left:1.35em}
+.where .tag{color:var(--blue)}
+.type .tag{color:var(--red)}
+.why .tag{color:var(--purple)}
+.qc .tag{color:var(--amber)}
+.t{color:var(--amber);font-family:var(--mono);font-size:.86rem;margin-top:-6px}
+ul,ol{margin:.35em 0 .75em;padding-left:1.3em}
 li+li{margin-top:4px}
-summary{cursor:pointer;font-weight:700;color:var(--blue);padding:4px 0}
 </style>
 </head>
 <body>
 
-<h1>PenguinBird Phase 1: Deterministic 60Hz Core (Re-Record Guide)</h1>
-<p><strong>Target length:</strong> 30–35 minutes · <strong>Deliverable:</strong> <code>PenguinBird_Step1_Deterministic.zip</code></p>
+<h1>PenguinBird Phase 1 · QC-Compliant Guide (35 min, One Take)</h1>
+<p><strong>Length:</strong> 32–38 min (target <code>15:00–55:59</code>, zero trimming) · <strong>Typing Share:</strong> ~19% (~6.5 min total) · <strong>Deliverable:</strong> <code>PenguinBird_Step1_Deterministic.zip</code></p>
 
-<div class="box warn">
-  <div class="tag">Pre-Phase 1 Workspace State</div>
+<div class="box qc">
+  <div class="tag">Strict AutoQC &amp; Narration Rules</div>
   <ul>
-    <li><strong>Core <code>Scripts/Net/</code> files are already in place</strong> (including <code>net_sim.gd</code>), so you don't spend 50 minutes retyping them.</li>
-    <li><strong>You type two small scripts live on camera:</strong> <code>state_codec.gd</code> (~38 lines) and <code>replay_harness.gd</code> (~45 lines), plus the 3 solo 60Hz edits.</li>
-    <li><strong>Every click says WHERE + WHAT</strong> and includes <strong>6 Expert Reasoning callouts</strong>. Stay in <code>Scenes/main.tscn</code> (no multiplayer windows).</li>
+    <li><strong>≤ 45s Continuous Typing Rule:</strong> Every red <code>TYPE (≤ 40s)</code> block below is a tiny chunk. Stop typing after each chunk to <strong>explain why</strong>, review, or run a check.</li>
+    <li><strong>Keep Typing ≤ 25% Total:</strong> Do not read characters aloud. Summarize what the block does and why while/after typing.</li>
+    <li><strong>Short Talking Points (Not a Script):</strong> Use the bullets below naturally in your own words. Always name <strong>what</strong> you click and <strong>where</strong> it is on screen.</li>
+    <li><strong>Prepared Code Rule:</strong> <code>Scripts/Net/net_sim.gd</code> and the prepared <code>Scripts/Net/</code> inputs are already in the project and included in the deliverable zip.</li>
   </ul>
 </div>
 
-<h2>Before You Press Record (Mac Setup)</h2>
+<h2>Pre-Flight (Before Pressing Record)</h2>
 <ol>
-  <li>Pull the repo: <code>git pull origin main</code> inside <code>/Users/Shared/penguinbird</code>.</li>
-  <li>Open Godot 4.7.2 with <code>Scenes/main.tscn</code> loaded, and open Terminal on the right half of your screen.</li>
-  <li>Save a checkpoint so you can retake cleanly:
-    <pre><code>cd /Users/Shared/penguinbird
-git switch -c phase1-deterministic
-git add -A &amp;&amp; git commit -m "Checkpoint before Phase 1 recording"</code></pre>
-  </li>
+  <li>Pull latest: <code>git pull origin main</code> in <code>/Users/Shared/penguinbird</code>.</li>
+  <li>Open Godot 4.7.2 with <code>Scenes/main.tscn</code> visible, and Terminal on the right half of the screen.</li>
+  <li>Checkpoint branch: <code>git switch -c phase1-deterministic &amp;&amp; git add -A &amp;&amp; git commit -m "Checkpoint"</code>.</li>
 </ol>
 
-<h2>Step 1 · Open with Goal &amp; Baseline Run</h2>
-<p class="t">0:00 – 3:00</p>
-<div class="box click">
-  <div class="tag">Where + What (Read aloud as you act)</div>
+<h2>Timeline &amp; Typing Budget (~35 min total · ~6.5 min typing = 18.5%)</h2>
+<table>
+  <tr><th>Time</th><th>Segment</th><th>Typing</th><th>Review / Explain / Verify</th></tr>
+  <tr><td>0:00 – 4:00</td><td>1. Goal &amp; Baseline Run</td><td>0s</td><td>4m (Run <code>main.tscn</code>, explain gates)</td></tr>
+  <tr><td>4:00 – 10:00</td><td>2. Audit &amp; 60Hz Refactor</td><td>~90s (3 × 30s)</td><td>4m 30s (Expert #1, test solo run)</td></tr>
+  <tr><td>10:00 – 17:00</td><td>3. Walk <code>net_sim.gd</code></td><td>0s</td><td>7m (Expert #2, #3, #4)</td></tr>
+  <tr><td>17:00 – 24:00</td><td>4. Build <code>state_codec.gd</code></td><td>~120s (3 × 40s)</td><td>5m (Expert #5, save &amp; inspect)</td></tr>
+  <tr><td>24:00 – 31:00</td><td>5. Build &amp; Run <code>replay_harness.gd</code></td><td>~150s (4 × 35s)</td><td>4m 30s (Live run + Expert #6)</td></tr>
+  <tr><td>31:00 – 35:00</td><td>6. Package Zip &amp; Clean Verify</td><td>~30s</td><td>3m 30s (Extract, re-run, recap)</td></tr>
+</table>
+
+<h2>Step 1 · Goal &amp; Baseline Run</h2>
+<p class="t">0:00 – 4:00 · Typing: 0s</p>
+<div class="box where">
+  <div class="tag">Where + What</div>
   <ul>
-    <li><em>"In the top-left Scene dock, I verify <code>main</code> (<code>Scenes/main.tscn</code>) is open, then I click the Play Project button in the top-right toolbar."</em></li>
+    <li>Top-left <strong>Scene</strong> dock → confirm <code>main</code> (<code>Scenes/main.tscn</code>).</li>
+    <li>Top-right toolbar → click <strong>Play Project</strong> (or <code>Cmd+B</code>), fly 3s, close window.</li>
   </ul>
 </div>
-<div class="box say">
-  <div class="tag">Say</div>
-  <p>"Today I'm turning PenguinBird into a deterministic 60-hertz simulation. Identical inputs and seeds must produce the exact same state on every run—even after rewinding mid-game. To pass, we need a snapshot under 64 bytes with zero trajectory drift and zero CRC32 mismatches."</p>
+<div class="box why">
+  <div class="tag">Talking Points (Say in your own words)</div>
+  <ul>
+    <li>Goal: deterministic <code>60Hz</code> simulation—identical inputs + seed must replay bit-identically after a rewind.</li>
+    <li>Pass gates: snapshot <code>≤ 64 bytes</code>, <code>0</code> trajectory drift, <code>0</code> CRC32 mismatches.</li>
+  </ul>
 </div>
 
 <h2>Step 2 · Audit &amp; Lock Solo Nodes to 60Hz</h2>
-<p class="t">3:00 – 9:00</p>
-<div class="box click">
-  <div class="tag">Where + What (Read aloud as you act)</div>
+<p class="t">4:00 – 10:00 · 3 tiny bursts (≤ 30s each)</p>
+<div class="box where">
+  <div class="tag">Where + What</div>
   <ul>
-    <li><em>"In the FileSystem dock on the bottom-left, I double-click <code>ground.gd</code> inside <code>Scripts</code>."</em></li>
-    <li><em>"In the center script editor, I click at the start of <code>func _process(delta):</code> on line 18, type <code>physics_</code>, and press Cmd+S to save."</em></li>
-    <li><em>"In the FileSystem dock on the bottom-left, I double-click <code>Pipe_Pair.gd</code> right above <code>ground.gd</code>."</em></li>
-    <li><em>"In the center script editor, I change <code>_process(delta)</code> on line 15 to <code>_physics_process(delta)</code>, delete <code>print(position.x)</code> on line 17, and press Cmd+S."</em></li>
-    <li><em>"In the FileSystem dock on the bottom-left, I expand <code>Scenes</code> and double-click <code>pipe_spawner.gd</code>."</em></li>
-    <li><em>"At line 16 inside <code>_ready()</code>, I add <code>spawn_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS</code> and press Cmd+S."</em></li>
-    <li><em>"In the top-left menu bar, I click Project → Project Settings → Physics → Common, confirm Physics Ticks per Second is 60, and click Close."</em></li>
+    <li>Bottom-left <strong>FileSystem</strong> dock → double-click <code>Scripts/ground.gd</code> → point at <code>_process(delta)</code> (line 18).</li>
+    <li>Bottom-left <strong>FileSystem</strong> dock → double-click <code>Scripts/Pipe_Pair.gd</code> → point at <code>_process(delta)</code> (line 15) &amp; <code>print</code> (line 17).</li>
+    <li>Bottom-left <strong>FileSystem</strong> dock → double-click <code>Scenes/pipe_spawner.gd</code> → point at <code>SpawnTimer</code> (line 13) &amp; <code>randf_range</code> (line 31).</li>
   </ul>
 </div>
-<div class="box expert">
-  <div class="tag">Expert Reasoning #1 — Why Variable _process(delta) Breaks Determinism</div>
-  <p>"We could just clamp <code>delta</code> inside <code>_process()</code>, but impulse flaps integrate velocity every rendered frame—so a 60Hz monitor and a 120Hz ProMotion MacBook accumulate different float rounding on every jump. Moving to <code>_physics_process</code> locks timing to 60Hz, while our integer <code>NetSim</code> core removes float rounding altogether."</p>
+<div class="box why">
+  <div class="tag">Expert Decision #1 (Why before editing)</div>
+  <ul>
+    <li>Clamping <code>delta</code> in <code>_process()</code> isn't enough: impulse jumps integrate velocity per render frame, so 60Hz vs 120Hz displays accumulate different float rounding.</li>
+    <li>Moving to <code>_physics_process</code> + <code>TIMER_PROCESS_PHYSICS</code> locks timing to 60Hz (verify in <strong>Project → Project Settings → Physics → Common</strong>).</li>
+  </ul>
+</div>
+<div class="box type">
+  <div class="tag">TYPE Burst 1, 2, 3 (≤ 25s each — pause &amp; explain between files)</div>
+  <ul>
+    <li><strong>Burst 1 (<code>ground.gd</code> line 18):</strong> click start of <code>_process</code> → type <code>physics_</code> → <code>Cmd+S</code>.</li>
+    <li><strong>Burst 2 (<code>Pipe_Pair.gd</code> lines 15–17):</strong> change <code>_process</code> → <code>_physics_process</code>, delete <code>print(position.x)</code> → <code>Cmd+S</code>.</li>
+    <li><strong>Burst 3 (<code>pipe_spawner.gd</code> line 16):</strong> add <code>spawn_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS</code> → <code>Cmd+S</code>.</li>
+  </ul>
 </div>
 
-<h2>Step 3 · Inspect Fixed-Point Core &amp; Ring Buffer (<code>Scripts/Net/net_sim.gd</code>)</h2>
-<p class="t">9:00 – 15:00</p>
-<div class="box click">
-  <div class="tag">Where + What (Read aloud as you act)</div>
+<h2>Step 3 · Review Prepared <code>Scripts/Net/net_sim.gd</code></h2>
+<p class="t">10:00 – 17:00 · Typing: 0s (Read &amp; Explain)</p>
+<div class="box where">
+  <div class="tag">Where + What</div>
   <ul>
-    <li><em>"In the FileSystem dock on the bottom-left, I expand <code>Scripts/Net</code> and double-click <code>net_sim.gd</code>."</em></li>
-    <li><em>"In the center script editor, I scroll to lines 5–9 (state enum, <code>FP = 256</code>, <code>RING = 128</code>), lines 50–62 (<code>step_tick</code>, <code>save</code>, <code>load_tick</code>), and line 126 (<code>_next_random</code>)."</em></li>
+    <li>Bottom-left <strong>FileSystem</strong> dock → expand <code>Scripts/Net</code> → double-click <code>net_sim.gd</code>.</li>
+    <li>Scroll in center editor: lines 5–9 (enum, <code>FP</code>, <code>RING</code>), 50–62 (<code>step_tick</code>, <code>save</code>, <code>load_tick</code>), 126 (<code>_next_random</code>).</li>
   </ul>
 </div>
-<div class="box expert">
-  <div class="tag">Expert Reasoning #2 — Fixed-Point FP = 256 vs. Floats</div>
-  <p>"Why use <code>FP = 256</code> instead of floats? Because 256 is <code>2^8</code>—giving 1/256th pixel sub-pixel precision using pure 64-bit integer arithmetic, so ARM and x86 CPUs produce bit-identical results."</p>
-</div>
-<div class="box expert">
-  <div class="tag">Expert Reasoning #3 — Storing PRNG Inside State</div>
-  <p>"If we only snapshot bird Y and velocity, rewinding 120 ticks and replaying from a global RNG rolls different pipe gaps—causing an instant desync. Keeping the integer LCG inside <code>state[PRNG]</code> means rewinding the state rewinds randomness too."</p>
-</div>
-<div class="box expert">
-  <div class="tag">Expert Reasoning #4 — 128-Tick Power-of-Two Ring Buffer</div>
-  <p>"Pre-allocating <code>RING = 128</code> slots gives ~2.13 seconds of rollback history with zero per-tick allocations. Because 128 is a power of two, <code>tick &amp; 127</code> wraps tick 130 cleanly into slot 2."</p>
+<div class="box why">
+  <div class="tag">Expert Decisions #2, #3, #4 (Key Talking Points)</div>
+  <ul>
+    <li><strong>#2 Fixed-point <code>FP = 256</code> (`2^8`):</strong> gives 1/256th px precision in pure 64-bit integers—eliminates float/FMA differences across ARM &amp; x86 CPUs.</li>
+    <li><strong>#3 <code>PRNG</code> inside <code>state</code>:</strong> if we only snapshot Y/VY, replaying rolls different pipe gaps from global RNG. Storing LCG state in <code>state[PRNG]</code> rewinds randomness too.</li>
+    <li><strong>#4 <code>128</code>-tick ring buffer:</strong> pre-allocated array (2.13s at 60Hz) indexed by <code>tick &amp; 127</code>—O(1) lookup, zero per-tick allocations.</li>
+  </ul>
 </div>
 
-<h2>Step 4 · Type Compact <code>Scripts/Net/state_codec.gd</code> (~38 lines)</h2>
-<p class="t">15:00 – 22:00</p>
-<div class="box click">
-  <div class="tag">Where + What (Read aloud as you act)</div>
+<h2>Step 4 · Build <code>Scripts/Net/state_codec.gd</code> in 3 Short Bursts</h2>
+<p class="t">17:00 – 24:00 · 3 bursts (≤ 40s each, pause to explain after each)</p>
+<div class="box where">
+  <div class="tag">Where + What</div>
   <ul>
-    <li><em>"In the FileSystem dock on the bottom-left, I right-click <code>Scripts/Net</code> → Create New → Script, name it <code>state_codec.gd</code>, and click Create."</em></li>
-    <li>Type the compact script below in the center editor and press <strong>Cmd+S</strong>.</li>
+    <li>Bottom-left <strong>FileSystem</strong> dock → right-click <code>Scripts/Net</code> → <strong>Create New → Script</strong> → <code>state_codec.gd</code>.</li>
   </ul>
 </div>
-<div class="box expert">
-  <div class="tag">Expert Reasoning #5 — Weighing RAW64 vs. PACK32 vs. QUANT16</div>
-  <p>"<code>RAW64</code> is 64 bytes—right on our budget limit. <code>PACK32</code> halves it to 32 bytes using 32-bit ints. <code>QUANT16</code> drops to 22 bytes by shifting motion fields right by 4 bits (1/16th pixel). I also include an 8-line IEEE 802.3 <code>crc32()</code> hash so any 1-bit divergence fails immediately."</p>
-</div>
-<details open>
-  <summary>Scripts/Net/state_codec.gd (compact, 38 lines)</summary>
+<div class="box type">
+  <div class="tag">TYPE Burst 4 (≤ 35s) — Header, Modes &amp; Sizes, then STOP &amp; explain Expert #5</div>
 <pre><code>class_name StateCodec extends RefCounted
 enum { RAW64, PACK32, QUANT16 }
 const NAMES := ["RAW64", "PACK32", "QUANT16"]
@@ -134,9 +143,17 @@ const SHIFTS := [0, 0, 4]
 static var _crc_table := PackedInt64Array()
 
 static func size_of(mode: int) -&gt; int:
-	return [64, 32, 22][mode]
-
-static func encode(s: PackedInt64Array, mode: int) -&gt; PackedByteArray:
+	return [64, 32, 22][mode]</code></pre>
+</div>
+<div class="box why">
+  <div class="tag">Expert Decision #5 (Explain before Burst 5)</div>
+  <ul>
+    <li>Weighing <code>RAW64</code> (64 B, at budget limit) vs. <code>PACK32</code> (32 B, 32-bit ints) vs. <code>QUANT16</code> (22 B, shifts off 4 bits = 1/16 px).</li>
+  </ul>
+</div>
+<div class="box type">
+  <div class="tag">TYPE Burst 5 (≤ 40s) — Encode &amp; Decode, then STOP &amp; review bit-shift logic</div>
+<pre><code>static func encode(s: PackedInt64Array, mode: int) -&gt; PackedByteArray:
 	var out := PackedByteArray(); out.resize(size_of(mode)); var at := 0
 	for i in NetSim.SIZE:
 		var w: int = WIDTHS[mode][i]
@@ -154,9 +171,11 @@ static func decode(b: PackedByteArray, mode: int) -&gt; PackedInt64Array:
 		var v: int = b.decode_s64(at) if w == 8 else (b.decode_s32(at) if w == 4 else b.decode_s16(at))
 		s[i] = v &lt;&lt; SHIFTS[mode] if (i &gt;= NetSim.P1_Y and i &lt;= NetSim.PIPE_PHASE) else v
 		at += w
-	return s
-
-static func checksum(s: PackedInt64Array) -&gt; int:
+	return s</code></pre>
+</div>
+<div class="box type">
+  <div class="tag">TYPE Burst 6 (≤ 30s) — IEEE 802.3 CRC32 &amp; Save (Cmd+S), then explain why</div>
+<pre><code>static func checksum(s: PackedInt64Array) -&gt; int:
 	return crc32(encode(s, RAW64))
 
 static func crc32(bytes: PackedByteArray) -&gt; int:
@@ -169,20 +188,18 @@ static func crc32(bytes: PackedByteArray) -&gt; int:
 	var crc := 0xFFFFFFFF
 	for x in bytes: crc = _crc_table[(crc ^ x) &amp; 0xFF] ^ (crc &gt;&gt; 8)
 	return crc ^ 0xFFFFFFFF</code></pre>
-</details>
+</div>
 
-<h2>Step 5 · Type &amp; Run Compact <code>Scripts/Net/replay_harness.gd</code> (~45 lines)</h2>
-<p class="t">22:00 – 30:00</p>
-<div class="box click">
-  <div class="tag">Where + What (Read aloud as you act)</div>
+<h2>Step 5 · Build &amp; Run <code>Scripts/Net/replay_harness.gd</code> in Short Bursts</h2>
+<p class="t">24:00 – 31:00 · 4 tiny bursts (≤ 35s each) + Live Run</p>
+<div class="box where">
+  <div class="tag">Where + What</div>
   <ul>
-    <li><em>"In the FileSystem dock on the bottom-left, I right-click <code>Scripts/Net</code> → Create New → Script, set Inherits to <code>SceneTree</code>, name it <code>replay_harness.gd</code>, and click Create."</em></li>
-    <li>Type the compact script below in the center editor and press <strong>Cmd+S</strong>.</li>
-    <li><em>"Now I click the Terminal window on the right half of the screen and run the headless replay benchmark."</em></li>
+    <li>Bottom-left <strong>FileSystem</strong> dock → right-click <code>Scripts/Net</code> → <strong>Create New → Script</strong> → Inherits <code>SceneTree</code> → <code>replay_harness.gd</code>.</li>
   </ul>
 </div>
-<details open>
-  <summary>Scripts/Net/replay_harness.gd (compact, 45 lines)</summary>
+<div class="box type">
+  <div class="tag">TYPE Burst 7 (≤ 35s) — Tunings &amp; _initialize(), then STOP &amp; explain default vs retuned</div>
 <pre><code>extends SceneTree
 const SEEDS := 20; const TICKS := 3600; const DEPTH := 120; const EVERY := 30
 const TUNINGS := { "default": [900, 420, 300, 150, 300, 152], "retuned": [910, 425, 305, 155, 300, 152] }
@@ -199,9 +216,11 @@ func _initialize() -&gt; void:
 			print("%-7s %-7s %2dB  bad_crc=%d" % [name_t, StateCodec.NAMES[mode], StateCodec.size_of(mode), bad])
 		if clean and (winner &lt; 0 or StateCodec.size_of(mode) &lt; StateCodec.size_of(winner)): winner = mode
 	print("WINNER: ", StateCodec.NAMES[winner] if winner &gt;= 0 else "none")
-	quit(0 if crc_ok and winner &gt;= 0 else 1)
-
-func _bench(mode: int, cfg_base: Array) -&gt; int:
+	quit(0 if crc_ok and winner &gt;= 0 else 1)</code></pre>
+</div>
+<div class="box type">
+  <div class="tag">TYPE Burst 8 (≤ 40s) — _bench() record + rewind loop, then STOP &amp; explain 120-tick rewind</div>
+<pre><code>func _bench(mode: int, cfg_base: Array) -&gt; int:
 	var bad := 0
 	for run in SEEDS:
 		var cfg := PackedInt64Array(cfg_base); cfg.append((run + 1) * 7919)
@@ -221,9 +240,11 @@ func _bench(mode: int, cfg_base: Array) -&gt; int:
 				sim.state = StateCodec.decode(StateCodec.encode(sim.saved(from), mode), mode)
 				for i in range(from, t + 1): sim.save(); sim.step_tick(i, inputs[i] &amp; 0xFF, inputs[i] &gt;&gt; 8, 0)
 				if StateCodec.checksum(sim.state) != crcs[t]: bad += 1
-	return bad
-
-func _float_drift() -&gt; float:
+	return bad</code></pre>
+</div>
+<div class="box type">
+  <div class="tag">TYPE Burst 9 (≤ 30s) — Float drift control + Save (Cmd+S)</div>
+<pre><code>func _float_drift() -&gt; float:
 	var rng := RandomNumberGenerator.new(); rng.seed = 42
 	return absf(_frun(func(): return 1.0 / 60.0) - _frun(func(): return rng.randf_range(0.008, 0.034)))
 
@@ -234,20 +255,27 @@ func _frun(dt_fn: Callable) -&gt; float:
 		if clk &gt;= nxt: nxt += 0.5; vy = -420.0
 		vy = minf(vy + 900.0 * dt, 300.0); y += vy * dt
 	return y</code></pre>
-</details>
-
+</div>
+<div class="box where">
+  <div class="tag">Where + What — Run Live in Terminal (Right Half of Screen)</div>
 <pre><code>cd /Users/Shared/penguinbird
 godot="/Users/Shared/Godot.app/Contents/MacOS/Godot"
 "$godot" --headless --path . --import
 "$godot" --headless --path . -s res://Scripts/Net/replay_harness.gd &amp;&amp; echo "EXIT_CODE: 0 (PASS)" || echo "EXIT_CODE: $? (FAIL)"</code></pre>
-
-<div class="box expert">
-  <div class="tag">Expert Reasoning #6 — Diagnosing the Live Benchmark Output</div>
-  <p>"Look at Terminal: float control drifted by <code>192.636 px</code>. <code>QUANT16</code> passes on <code>default</code> only because those values are multiples of 16 units, then fails on <code>retuned</code> with <code>bad_crc=2320</code>. <code>PACK32</code> stays at <code>bad_crc=0</code> on both tunings at 32 bytes—half our 64-byte budget—so <code>PACK32</code> wins."</p>
+</div>
+<div class="box why">
+  <div class="tag">Expert Decision #6 — Diagnose Output Live</div>
+  <ul>
+    <li>Float control drifts <code>192.636 px</code> in 60s.</li>
+    <li><code>QUANT16</code> passes <code>default</code> only because values are multiples of 16 units; fails <code>retuned</code> on all 20 seeds (<code>bad_crc=2320</code>).</li>
+    <li><code>PACK32</code> hits <code>bad_crc=0</code> on both tunings at <code>32 B</code> (half our 64 B cap) → <code>WINNER: PACK32</code>.</li>
+  </ul>
 </div>
 
-<h2>Step 6 · Package &amp; Verify Clean Zip + Epilogue</h2>
-<p class="t">30:00 – 35:00</p>
+<h2>Step 6 · Package Deliverable Zip &amp; Verify Clean Copy</h2>
+<p class="t">31:00 – 35:00 · Typing: ~30s</p>
+<div class="box where">
+  <div class="tag">Where + What — Terminal on Right Half of Screen</div>
 <pre><code>rm -f PenguinBird_Step1_Deterministic.zip
 COPYFILE_DISABLE=1 tar -a -c -f PenguinBird_Step1_Deterministic.zip --exclude=.git --exclude=.godot --exclude="*.html" --exclude="*.md" --exclude="*.zip" --exclude=.DS_Store .
 
@@ -256,10 +284,14 @@ rm -rf "$check" &amp;&amp; mkdir -p "$check"
 tar -x -f PenguinBird_Step1_Deterministic.zip -C "$check"
 "$godot" --headless --path "$check" --import
 "$godot" --headless --path "$check" -s res://Scripts/Net/replay_harness.gd &amp;&amp; echo "EXIT_CODE: 0 (PASS)" || echo "EXIT_CODE: $? (FAIL)"</code></pre>
-
-<div class="box say">
-  <div class="tag">Epilogue (Say)</div>
-  <p>"<code>WINNER: PACK32</code>, zero bad CRC32 checksums across 20 seeds and 2,320 rollbacks, and <code>EXIT_CODE: 0 (PASS)</code> from a clean zip. In Phase 2, we'll send these deterministic inputs over raw <code>PacketPeerUDP</code>."</p>
+</div>
+<div class="box why">
+  <div class="tag">Epilogue Talking Points</div>
+  <ul>
+    <li>Verified from clean zip: <code>WINNER: PACK32</code>, 0 bad CRCs, <code>EXIT_CODE: 0 (PASS)</code>.</li>
+    <li>All prepared <code>Scripts/Net/</code> inputs are included in <code>PenguinBird_Step1_Deterministic.zip</code>.</li>
+    <li>Next (Phase 2): send these deterministic inputs over raw <code>PacketPeerUDP</code>.</li>
+  </ul>
 </div>
 
 </body>
