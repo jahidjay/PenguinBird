@@ -1,4 +1,5 @@
 class_name NetLink extends RefCounted
+## Support file for Phase 3 (prepared before recording, used from Phase 3 on).
 ## Builds and reads match packets. Every packet repeats unacknowledged inputs.
 
 enum { PKT_TICK = 10, PKT_SNAP = 11 }
@@ -23,7 +24,7 @@ func send(match_id: int, judged: int, snapshot_every: int) -> void:
 
 ## Applies a packet's header and inputs. Returns the earliest tick to re-simulate.
 func read(p: PackedInt64Array) -> int:
-	var h := NetAuthority.HEADER
+	var h := AuthorityBase.HEADER
 	var rewind := _c.rules.read_header(p, _c.is_host)
 	if not _c.is_host:
 		_c.wan.burst_enabled = p[8] == 1
@@ -33,16 +34,16 @@ func read(p: PackedInt64Array) -> int:
 
 
 func is_snapshot(p: PackedInt64Array) -> bool:
-	return p[0] == PKT_SNAP and p.size() == NetAuthority.HEADER + NetSim.SIZE and not _c.is_host
+	return p[0] == PKT_SNAP and p.size() == AuthorityBase.HEADER + NetSim.SIZE and not _c.is_host
 
 
 ## Client only: a confirmed tick that differs from the host is a real desync.
 func check_snapshot(snapshot: PackedInt64Array) -> int:
 	var t: int = snapshot[NetSim.TICK]
 	if t < 0 or t >= _c.inputs.confirmed or t >= _c.tick or _c.tick - t >= NetSim.RING - 1:
-		return NetInputs.NEVER
+		return InputLog.NEVER
 	if _c.sim.saved(t) == snapshot:
-		return NetInputs.NEVER
+		return InputLog.NEVER
 	_c.stats.desyncs += 1
 	_c.sim.ring[t & NetSim.RING_MASK] = snapshot
 	return t

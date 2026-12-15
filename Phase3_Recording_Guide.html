@@ -1,279 +1,346 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>PenguinBird Phase 3</title><style>:root{color-scheme:light dark}body{max-width:820px;margin:0 auto;padding:24px 16px 64px;font:17px/1.6 system-ui,sans-serif}h1{line-height:1.2}h2{margin-top:2.4em;border-bottom:1px solid #8886;padding-bottom:.25em}h3{margin-bottom:.2em;font-size:1em}.t{margin-top:0}blockquote{margin:.5em 0;padding-left:1em;border-left:3px solid #8888}pre{overflow-x:auto;padding:12px;border:1px solid #8886;font-size:13.5px;line-height:1.45;tab-size:4}code{font-family:ui-monospace,Menlo,Consolas,monospace}table{border-collapse:collapse;width:100%}td,th{border:1px solid #8886;padding:6px 8px;text-align:left}summary{cursor:pointer;font-weight:600}h4{margin:1.6em 0 .2em;font-size:1em}.fn td:first-child{width:34%}</style></head><body>
-<h1>PenguinBird Phase 3: Netcode Winner Benchmark</h1>
-<p>A 50-minute recording script. Each step tells you what to do, what to say, and what to check.</p>
-<p><b>Final deliverable:</b> <code>PenguinBird_Step3_NetcodeWinner.zip</code></p>
-<h2>Mac setup (do this once)</h2>
-<p>All commands in this guide are for the macOS <b>Terminal</b> app (zsh). Paste each block as it is. Every block is safe to run again.</p>
-<ol><li>Put Godot 4.7.2 in <code>/Applications</code> as <code>Godot.app</code>. Then let macOS run it from Terminal:</li></ol>
-<pre><code>xattr -dr com.apple.quarantine /Applications/Godot.app
-/Applications/Godot.app/Contents/MacOS/Godot --version</code></pre>
-<p>The second line should print a version that starts with <code>4.7.2</code>.</p>
-<ol start=2><li>Get the complete project onto the Mac. The network code in <code>Scripts/Net</code> is not on GitHub yet, so a copy pulled from GitHub fails with <code>Identifier "NetSim" not declared</code>. On the PC, open PowerShell in the project folder and run:</li></ol>
-<pre><code>tar.exe -a -c -f ..\PenguinBird_for_mac.zip --exclude=.godot .</code></pre>
-<p>This makes <code>PenguinBird_for_mac.zip</code> next to the project folder. It includes the hidden <code>.git</code> folder, which the reset in Phase 1 needs. Copy the zip to the Mac (AirDrop or USB), double-click it, and use the folder it makes as your project folder. Delete or rename the old copy on the Mac so you don't mix them up.</p>
-<ol start=3><li>Open Terminal in the project folder: type <code>cd </code> (with a space), drag the <code>PenguinBird</code> folder onto the Terminal window, and press Return.</li></ol>
-<ol start=4><li>If git has never been used on this Mac, set your name once (replace the text in quotes):</li></ol>
-<pre><code>git config --global user.name &quot;Your Name&quot;
-git config --global user.email &quot;you@example.com&quot;</code></pre>
-<p>In Godot on a Mac, save with <code>Cmd+S</code> and run the project with <code>Cmd+B</code>.</p>
-<h2>Files for this phase</h2>
-<p>Every file in <code>Scripts/Net</code> also has a <code>.gd.uid</code> file next to it. It moves with its <code>.gd</code> file. You never edit it.</p>
-<h3>Files in <code>Scripts/Net</code></h3>
-<table><tr><th>File</th><th>What it is</th><th>Before you record</th><th>On camera</th></tr><tr><td><code>net_sim.gd</code></td><td>Integer 60Hz game simulation and 128-tick history</td><td>Must be there</td><td>None</td></tr><tr><td><code>net_inputs.gd</code></td><td>Stores each player's flap input per tick</td><td>Must be there</td><td>Open in Step 3</td></tr><tr><td><code>net_authority.gd</code></td><td>Host-side hit and death judging</td><td>Must be there</td><td>Open in Step 4</td></tr><tr><td><code>net_link.gd</code></td><td>Sends and receives match packets</td><td>Must be there</td><td>None</td></tr><tr><td><code>net_telemetry.gd</code></td><td>Measures delay, snaps and rollbacks</td><td>Must be there</td><td>Open in Step 5</td></tr><tr><td><code>net_view.gd</code></td><td>Draws the network match</td><td>Must be there</td><td>None</td></tr><tr><td><code>netcode_controller.gd</code></td><td>Runs the match loop</td><td>Must be there</td><td>Open in Step 2</td></tr><tr><td><code>netcode_hud.gd</code></td><td>Debug overlay</td><td>Must be there</td><td>None</td></tr><tr><td><code>wan_emulator.gd</code></td><td>UDP socket plus fake lag and loss</td><td>Must be there</td><td>None</td></tr><tr><td><code>match_codec.gd</code></td><td>Packet format the live game uses</td><td>Must be there</td><td>None</td></tr><tr><td><code>menu.gd</code></td><td>Main menu and lobby</td><td>Must be there</td><td>None</td></tr><tr><td><code>state_codec.gd</code></td><td>Snapshot formats and CRC32</td><td>Must be there (you made it in Phase 1)</td><td>None</td></tr><tr><td><code>replay_harness.gd</code></td><td>Phase 1 test</td><td>Must be there (you made it in Phase 1)</td><td>None</td></tr><tr><td><code>packet_codec.gd</code></td><td>Binary packet format</td><td>Must be there (you made it in Phase 2)</td><td>None</td></tr><tr><td><code>ack_tracker.gd</code></td><td>Wrap-safe acknowledgements</td><td>Must be there (you made it in Phase 2)</td><td>None</td></tr><tr><td><code>transport_bench.gd</code></td><td>Phase 2 test</td><td>Must be there (you made it in Phase 2)</td><td>None</td></tr><tr><td><code>netcode_bench.gd</code></td><td>Phase 3 test</td><td><b>Must NOT be there</b> (in the backup folder)</td><td><b>You create it in Step 6</b></td></tr><tr><td><code>wire_bench.gd</code></td><td>Phase 4 test</td><td>Must NOT be there (in the backup folder)</td><td>None (comes in Phase 4)</td></tr></table>
-<h3>Other files this phase uses</h3>
-<table><tr><th>File</th><th>Before you record</th><th>On camera</th></tr><tr><td><code>Scenes/menu.tscn</code></td><td>There, no change</td><td>Run two windows in Step 8</td></tr><tr><td><code>Scenes/netcode_hud.tscn</code></td><td>There, no change</td><td>Shown in Step 8</td></tr></table>
-<h3>Check the files</h3>
-<p>Run this in Terminal from the project folder <b>after</b> the commands in "Before you press record", and before the checkpoint commit:</p>
-<pre><code>for f in net_sim net_inputs net_authority net_link net_telemetry net_view netcode_controller netcode_hud wan_emulator match_codec menu state_codec replay_harness packet_codec ack_tracker transport_bench; do
-  [ -f Scripts/Net/$f.gd ] &amp;&amp; echo &quot;ok       $f.gd&quot; || echo &quot;MISSING  $f.gd&quot;
-done
-for f in netcode_bench wire_bench; do
-  [ -f Scripts/Net/$f.gd ] &amp;&amp; echo &quot;REMOVE   $f.gd  (run the commands below)&quot;
-done
-echo &quot;check done&quot;</code></pre>
-<p>You should see 16 <code>ok</code> lines and then <code>check done</code>. If a line says <code>MISSING</code>, the project copy is incomplete, so copy it again from the PC (see "Mac setup"). If a line says <code>REMOVE</code>, run the commands in "Before you press record" again.</p>
-<h2>Before you press record</h2><p><b>The new script must not be in the project yet.</b> If you did the Phase 1 reset, it is already in <code>../PenguinBird_backup</code>. If not, move it out before the checkpoint:</p><pre><code>mkdir -p ../PenguinBird_backup
-for f in netcode_bench; do
-  mv -f Scripts/Net/$f.gd Scripts/Net/$f.gd.uid ../PenguinBird_backup/ 2&gt;/dev/null
-done
-ls ../PenguinBird_backup</code></pre><p><b>Finish Phase 2 first.</b> This phase builds on its files. Then save a checkpoint so you can retake the video:</p><pre><code>git add -A
-git commit -m &quot;Phase 2 complete&quot;</code></pre><p>You will add one new script on camera. The code here was tested on a separate copy with Godot 4.7.2.</p><p>To retake, run <code>git restore .</code> and then <code>git clean -fd Scripts/Net</code>. This discards everything done since the checkpoint.</p>
-<!-- scene-section --><h2>Scenes and where each script is called</h2><p><b>You do not create a new scene in this phase.</b> You use the existing <code>menu.tscn</code> and <code>netcode_hud.tscn</code>. These are the steps to build them if you want to show that on camera.</p><h3>How the HUD is built: <code>Scenes/netcode_hud.tscn</code></h3><ol><li>Create a new scene with a <code>PanelContainer</code> root named <code>NetcodeHud</code>. Attach <code>netcode_hud.gd</code>.</li><li>Add a <code>VBoxContainer</code> child named <code>Rows</code>.</li><li>Under <code>Rows</code>, add a <code>RichTextLabel</code> named <code>Stats</code> and turn on <b>BBCode Enabled</b>.</li><li>Under <code>Rows</code>, add a <code>CheckButton</code> named <code>Burst</code>.</li><li>Save as <code>Scenes/netcode_hud.tscn</code>.</li></ol><h3>How the match scene is built: <code>Scenes/menu.tscn</code></h3><ol><li>Create a new scene with a <code>Node</code> root named <code>Menu</code>. Attach <code>Scripts/Net/menu.gd</code>.</li><li>Add a child <code>Node</code> named <code>NetcodeController</code>. Attach <code>netcode_controller.gd</code>.</li><li>Under it, add a <code>Node</code> named <code>WanEmulator</code>. Attach <code>wan_emulator.gd</code>. The name must match, because the controller finds it with <code>$WanEmulator</code>.</li><li>Under <code>Menu</code>, add a <code>Node2D</code> named <code>NetView</code>. Attach <code>net_view.gd</code>.</li><li>Select <code>NetView</code>. In the Inspector, set Background, Ground Texture, Pipe Texture, and the 3 Bird Frames, then assign <b>Controller</b> to <code>NetcodeController</code>.</li><li>Under <code>NetView</code>, add <code>P1</code> and <code>P2</code> as <code>Sprite2D</code>, give each a <code>Label</code> child named <code>Tag</code>, and add a <code>Label</code> named <code>Score</code>.</li><li>Under <code>Menu</code>, add a <code>CanvasLayer</code> named <code>UI</code>.</li><li>Under <code>UI</code>, add a <code>VBoxContainer</code> named <code>MainPanel</code> with Buttons <code>Start</code> and <code>Multiplayer</code>.</li><li>Under <code>UI</code>, add a <code>VBoxContainer</code> named <code>LobbyPanel</code> with a Label <code>Status</code>, a LineEdit <code>Ip</code>, and Buttons <code>Host</code>, <code>Join</code>, <code>StartMatch</code>, and <code>Back</code>.</li><li>Drag <code>netcode_hud.tscn</code> onto <code>UI</code>, then assign its <b>Controller</b> to <code>NetcodeController</code>.</li><li>Save as <code>Scenes/menu.tscn</code>. In <b>Project Settings &gt; Application &gt; Run</b>, set it as the <b>Main Scene</b>.</li></ol><p>Keep these node names exactly, because <code>menu.gd</code> and <code>net_view.gd</code> look them up by path.</p><pre><code>Menu (Node)                       menu.gd
-├─ NetcodeController (Node)       netcode_controller.gd
-│  └─ WanEmulator (Node)          wan_emulator.gd
-├─ NetView (Node2D)               net_view.gd
-│  ├─ P1 (Sprite2D)
-│  │  └─ Tag (Label)
-│  ├─ P2 (Sprite2D)
-│  │  └─ Tag (Label)
-│  └─ Score (Label)
-└─ UI (CanvasLayer)
-   ├─ MainPanel (VBoxContainer)
-   │  ├─ Start (Button)
-   │  └─ Multiplayer (Button)
-   ├─ LobbyPanel (VBoxContainer)
-   │  ├─ Status (Label)
-   │  ├─ Ip (LineEdit)
-   │  ├─ Host (Button)
-   │  ├─ Join (Button)
-   │  ├─ StartMatch (Button)
-   │  └─ Back (Button)
-   └─ NetcodeHud (instance)       netcode_hud.gd</code></pre><h3>How to attach a script to a node</h3><ol><li>Select the node in the <b>Scene</b> panel.</li><li>Drag the <code>.gd</code> file from the <b>FileSystem</b> panel onto the node. You can also right-click the node and choose <b>Attach Script</b> to create a new one.</li><li>Press <code>Cmd+S</code> to save the scene.</li></ol><h3>Where each script is called</h3><table><tr><th>Script</th><th>Attached to</th><th>How it gets called</th></tr><tr><td><code>Scripts/Net/menu.gd</code></td><td>Menu</td><td>Runs when the main scene loads; buttons call host_match(), join_match(), start_match()</td></tr><tr><td><code>Scripts/Net/netcode_controller.gd</code></td><td>NetcodeController</td><td>menu.gd calls begin(); Godot calls _physics_process every tick</td></tr><tr><td><code>Scripts/Net/wan_emulator.gd</code></td><td>WanEmulator</td><td>Controller and menu send through it; packet_received calls _on_packet()</td></tr><tr><td><code>Scripts/Net/net_view.gd</code></td><td>NetView</td><td>Godot calls _process and _draw; reads controller.sim</td></tr><tr><td><code>Scripts/Net/netcode_hud.gd</code></td><td>NetcodeHud</td><td>Godot calls _process; reads controller.stats</td></tr><tr><td><code>Scripts/Net/net_sim.gd</code></td><td>No node</td><td>Created in controller begin()</td></tr><tr><td><code>Scripts/Net/net_inputs.gd</code></td><td>No node</td><td>Created in controller begin()</td></tr><tr><td><code>Scripts/Net/net_authority.gd</code></td><td>No node</td><td>Created in controller begin()</td></tr><tr><td><code>Scripts/Net/net_telemetry.gd</code></td><td>No node</td><td>Created in controller begin()</td></tr><tr><td><code>Scripts/Net/net_link.gd</code></td><td>No node</td><td>Created by the controller; send() runs every tick</td></tr><tr><td><code>Scripts/Net/netcode_bench.gd</code></td><td>No node</td><td>Started from the terminal with -s; builds its own controllers</td></tr></table><h3>Call flow in a live match</h3><pre><code>Start Match button → menu.gd start_match()
-└─ menu.gd _process() → NetcodeController.begin()
-   └─ creates NetSim, NetInputs, NetAuthority, NetTelemetry
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PenguinBird Phase 3 · Netcode Model Benchmark (Lockstep vs Rollback vs Lag Compensation)</title><style>
+:root{color-scheme:dark;--bg:#0c1216;--panel:#131c22;--raised:#19252d;--line:#293a46;--fg:#e8f1f5;--muted:#97adb9;--green:#4ad27d;--blue:#6cb6ff;--amber:#f0c36d;--purple:#c297ff;--red:#ff7b72;--teal:#5fd3c6;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{max-width:980px;margin:0 auto;padding:28px 18px 80px;background:var(--bg);color:var(--fg);font:15.5px/1.55 var(--sans)}
+h1{line-height:1.2;margin:0 0 8px}
+h2{margin-top:2.2em;border-bottom:1px solid var(--line);padding-bottom:.3em;color:var(--blue)}
+h3{margin:1.4em 0 .4em;color:var(--fg)}
+p{margin:.35em 0 .7em}
+code{font-family:var(--mono);font-size:.86em;color:var(--blue);background:#0a0f13;padding:1px 5px;border-radius:4px;border:1px solid #1f2e38}
+pre{overflow-x:auto;padding:12px;border:1px solid var(--line);border-radius:6px;background:#080d10;font:12.5px/1.45 var(--mono);color:#dcebf0;tab-size:4;margin:.4em 0}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+table{border-collapse:collapse;width:100%;margin:.8em 0;font-size:.88rem}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--raised);color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.04em}
+table.acts td:first-child{color:var(--muted);width:28px}
+table.acts td:nth-child(3){color:var(--teal)}
+.box{padding:10px 14px;border-radius:0 6px 6px 0;margin:9px 0}
+.box ul{margin:.2em 0 .2em}
+.where{border-left:4px solid var(--blue);background:#0d1822}
+.type{border-left:4px solid var(--red);background:#1a1012}
+.why{border-left:4px solid var(--purple);background:#171324}
+.logic{border-left:4px solid var(--teal);background:#0e1c1b}
+.qc{border-left:4px solid var(--amber);background:#211a0d}
+.test{border-left:4px solid var(--green);background:#0f1d14}
+.epi{border:1px solid #4b3c78;border-radius:8px;background:#141024;padding:6px 16px 12px;margin:16px 0}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.where .tag{color:var(--blue)}.type .tag{color:var(--red)}.why .tag{color:var(--purple)}.logic .tag{color:var(--teal)}.qc .tag{color:var(--amber)}.test .tag{color:var(--green)}
+.t{color:var(--amber);font-family:var(--mono);font-size:.86rem;margin-top:-6px}
+.pill{font-size:.72rem;font-weight:600;color:var(--amber);border:1px solid #5a4a22;border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.burst{border:1px solid var(--line);border-radius:8px;padding:4px 14px 8px;margin:14px 0;background:var(--panel)}
+ul,ol{margin:.35em 0 .75em;padding-left:1.3em}
+li+li{margin-top:4px}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+</style></head><body>
+<h1>PenguinBird Phase 3 · Netcode Model Benchmark (Lockstep vs Rollback vs Lag Compensation)</h1>
+<p><strong>Length:</strong> ~40 min, one take · <strong>Typing:</strong> ~5 min (~13%) · <strong>Apps:</strong> Godot 4.7.2 (left half) + VS Code with its terminal (right half) · <strong>Builds on:</strong> Phase 1 + Phase 2 live files · <strong>Deliverable:</strong> <code>PenguinBird_Step3_NetcodeWinner.zip</code> · <strong>Gate:</strong> delay ≤ 50 ms, snap ≤ 12 px per tick, 0 phantom deaths, 0 desyncs, matching final CRC, <code>WINNER: PredictionRollback</code>, exit code 0</p>
+<h2>0 · What you write live and what's prepared</h2>
+<table><tr><th>File</th><th>Status</th><th>What it does</th></tr>
+<tr><td><code>Scripts/Net/net_inputs.gd</code></td><td><span class="bad">Live, 14 lines</span></td><td><code>decode()</code>: merges the peer's redundant input window, advances <code>confirmed</code>, and returns the earliest tick to re-simulate.</td></tr>
+<tr><td><code>Scripts/Net/net_authority.gd</code></td><td><span class="bad">Live, 16 lines</span></td><td>Host authority: which mode is active on a tick, synchronized mode switches, and lag-compensated kill verdicts.</td></tr>
+<tr><td><code>Scripts/Net/net_rollback.gd</code></td><td><span class="bad">Live, 17 lines</span></td><td>The rollback core: how far to run ahead, predict and step one tick, rewind and re-simulate.</td></tr>
+<tr><td><code>netcode_controller.gd</code></td><td>Prepared</td><td>The 60 Hz loop that calls the three live files (it loads them by path, so it has no errors before they exist), plus input, packets and match end.</td></tr>
+<tr><td><code>input_log.gd</code>, <code>authority_base.gd</code></td><td>Prepared</td><td>Storage and the packet header for the live subclasses.</td></tr>
+<tr><td><code>net_link.gd</code>, <code>net_telemetry.gd</code>, <code>net_view.gd</code>, <code>netcode_hud.gd</code>, <code>menu.gd</code>, <code>Scenes/menu.tscn</code>, <code>Scenes/netcode_hud.tscn</code></td><td>Prepared</td><td>Packets, measurements, drawing, HUD and lobby.</td></tr>
+<tr><td><code>netcode_bench.gd</code>, <code>phase3_checks.gd</code></td><td>Prepared, <strong>run live</strong></td><td>Two bots over real localhost UDP through the emulator, for 3 modes × 2 networks, and the quick checks.</td></tr></table>
+<div class="box qc"><div class="tag">Recording rules (they apply to every phase, so read them once before you start)</div><ul>
+<li><strong>What + Where on every action</strong> (Review #2 item 3): name the item and its screen area, for example: &ldquo;I click <em>New File</em> in the VS Code Explorer on the right half&rdquo; or &ldquo;I press Command-S to save in VS Code on the right&rdquo;. That includes switching windows, minimizing and closing.</li>
+<li><strong>Window overlap</strong> (Review #2 item 8): no window may cover more than 25% of another for over 30 s. Keep Godot on the left half and VS Code on the right half, and don't open Finder. A game window (288×512) is about 23% of one half. Put one game window over each half, keep each demo under 30 s, and close the windows while you say so.</li>
+<li><strong>Typing:</strong> each red TYPE block is one burst of 45 s or less. Stop after each burst, then explain the Logic and the Why. Total typing stays near 20% of the video.</li>
+<li><strong>Live vs prepared</strong> (Review #2 item 1): the project already contains the prepared support code for all four phases. The only files missing are the ones you write on camera. In this phase that's <code>net_inputs.gd</code>, <code>net_authority.gd</code>, <code>net_rollback.gd</code>. Say this at the start.</li>
+<li><strong>Run the gate on camera</strong> (Review #2 item 5): the headless benchmark runs live in the VS Code terminal, and you read its output out loud.</li>
+<li><strong>VS Code is used</strong> (Review #2 item 1b): you write all the code in VS Code and run every command in its built-in terminal.</li></ul></div>
+<h2>1 · Pre-flight on the Mac (before you press record)</h2><ol>
+<li>Open Terminal and update the project. Your own live files from earlier phases are not tracked by git, so pulling keeps them:
+<pre><code>cd /Users/Shared/penguinbird
+git pull origin main</code></pre></li>
+<li>Check that the files you wrote in earlier phases are still there and that the last gate still passes (off camera):
+<pre><code>ls Scripts/Net/net_sim.gd Scripts/Net/state_codec.gd Scripts/Net/replay_harness.gd Scripts/Net/ack_tracker.gd Scripts/Net/packet_codec.gd Scripts/Net/transport_bench.gd
+sh tools/run_godot.sh transport_bench      # must end with  EXIT_CODE: 0 (PASS)</code></pre></li>
+<li>This phase's live files must <strong>not</strong> exist yet. This should print &ldquo;No such file&rdquo; for each one:
+<pre><code>ls Scripts/Net/net_inputs.gd Scripts/Net/net_authority.gd Scripts/Net/net_rollback.gd</code></pre>
+If one is there from a practice run, move it out: <code>mkdir -p ../practice &amp;&amp; mv Scripts/Net/net_inputs.gd Scripts/Net/net_authority.gd Scripts/Net/net_rollback.gd ../practice/ 2&gt;/dev/null</code>.</li>
 
-Every 60Hz tick: NetcodeController._physics_process()
-├─ _apply_rewind() → NetSim.load_tick() → _advance()
-├─ NetInputs.write_local()
-├─ _advance() → NetSim.save() → NetSim.step_tick()
-└─ NetLink.send() → WanEmulator.send()
-
-Packet arrives: WanEmulator.packet_received → NetcodeController._on_packet()
-└─ NetLink.read() → NetInputs.decode() → rollback if needed</code></pre><!-- code-walkthrough --><h2>How the code works</h2>
-<p>This is what the phase builds, in the order you build it: the scene, then the scripts, then every function in the order the chain calls it. Use it to explain the code on camera in your own words.</p>
-<h3>Part 1. The scene</h3>
-<p>Two scenes, both already in the project: <code>Scenes/netcode_hud.tscn</code>, the telemetry panel, and <code>Scenes/menu.tscn</code>, the menu, lobby and match. The build steps and trees are above.</p>
-<p>In the Inspector, NetView gets the background, ground, pipe and 3 bird frame textures, and its Controller is set to NetcodeController. The NetcodeHud instance also gets its Controller set to NetcodeController. <code>WanEmulator</code> must keep that exact name, because the controller finds it with <code>$WanEmulator</code>.</p>
-<p>Only the nodes have scripts. NetSim, NetInputs, NetAuthority, NetTelemetry and NetLink are plain objects that the controller creates in code. The new <code>netcode_bench.gd</code> builds its own controllers without any scene.</p>
-<h3>Part 2. The scripts</h3>
-<table><tr><th>Script</th><th>In this phase</th><th>Its job</th></tr>
-<tr><td><code>Scripts/Net/menu.gd</code></td><td>Reused</td><td>Buttons, the UDP lobby, and starting both players at the same moment.</td></tr>
-<tr><td><code>Scripts/Net/netcode_controller.gd</code></td><td>Reused (Steps 2 to 4)</td><td>The 60Hz match loop and the three netcode modes.</td></tr>
-<tr><td><code>Scripts/Net/net_inputs.gd</code></td><td>Reused (Step 3)</td><td>Both players' input history, and which ticks are confirmed.</td></tr>
-<tr><td><code>Scripts/Net/net_authority.gd</code></td><td>Reused (Step 4)</td><td>Host-owned rules: synchronized mode switches and lag-compensated kills.</td></tr>
-<tr><td><code>Scripts/Net/net_link.gd</code></td><td>Reused</td><td>Builds and reads match packets, and catches desyncs.</td></tr>
-<tr><td><code>Scripts/Net/net_telemetry.gd</code></td><td>Reused (Step 5)</td><td>Measures delay, on-screen snap, raw error, phantom deaths and desyncs.</td></tr>
-<tr><td><code>Scripts/Net/net_view.gd</code></td><td>Reused</td><td>Draws the match from the simulation state.</td></tr>
-<tr><td><code>Scripts/Net/netcode_hud.gd</code></td><td>Reused</td><td>The telemetry overlay and the Burst Loss toggle.</td></tr>
-<tr><td><code>Scripts/Net/net_sim.gd and wan_emulator.gd</code></td><td>Reused</td><td>Explained in Phases 1 and 2.</td></tr>
-<tr><td><code>Scripts/Net/netcode_bench.gd</code></td><td>New (Step 6)</td><td>Two bots play every mode over real localhost UDP, and the numbers pick the winner.</td></tr>
+<li>If Godot isn't in <code>/Applications</code> or <code>/Users/Shared</code>, set its path: <code>export GODOT="/path/to/Godot.app/Contents/MacOS/Godot"</code>.</li>
+<li>Godot: open the project. Check that <strong>Editor → Editor Settings → Text Editor → Behavior → Auto Reload Scripts on External Change</strong> is on.</li>
+<li>VS Code: run <code>code .</code> in the project folder. In the status bar (bottom right), click <em>Spaces</em> and choose <em>Indent Using Tabs</em>. GDScript needs tabs. Don't install the godot-tools extension: its language server shows red errors in support files that use classes you haven't written yet.</li>
+<li>Layout: hover the green button on Godot and choose <em>Move &amp; Resize → Left</em>. Do the same for VS Code with <em>Right</em>. Open the VS Code terminal (<code>Ctrl+`</code>) and run <code>cd /Users/Shared/penguinbird</code> in it. Quit Terminal.app and close all Finder windows. Turn on Do Not Disturb.</li>
+<li>Save a retake point: <code>git stash list</code> should be empty. If a take goes wrong, delete this phase's live files and start again.</li></ol>
+<h2>2 · Timeline</h2>
+<table><tr><th>Time</th><th>Segment</th><th>Typing</th><th>Expert moments</th></tr>
+<tr><td>0:00–3:00</td><td>A. Goal, gates, re-run the Phase 2 gate</td><td>0</td><td>—</td></tr>
+<tr><td>3:00–8:00</td><td>B. Show the prepared controller loop and input log</td><td>0</td><td>#1 #2</td></tr>
+<tr><td>8:00–14:00</td><td>C. Write <code>net_inputs.gd</code> + check</td><td>~1.3 min</td><td>#3</td></tr>
+<tr><td>14:00–20:00</td><td>D. Write <code>net_authority.gd</code> + check</td><td>~1.5 min</td><td>#4 #5</td></tr>
+<tr><td>20:00–26:00</td><td>E. Write <code>net_rollback.gd</code> + check</td><td>~1.6 min</td><td>#6 #7</td></tr>
+<tr><td>26:00–30:00</td><td>F. Play: 2 instances, HUD, hotkeys 1/2/3, Burst Loss</td><td>0</td><td>—</td></tr>
+<tr><td>30:00–34:00</td><td>G. <strong>Run the netcode benchmark</strong>, read it out loud</td><td>0</td><td>#8</td></tr>
+<tr><td>34:00–36:30</td><td>H. Plant a bug (prediction without rollback), diagnose, revert</td><td>~10 s</td><td>#9</td></tr>
+<tr><td>36:30–40:00</td><td>I. Zip, verify, epilogue</td><td>~40 s</td><td>Epilogue</td></tr></table>
+<h2>A · Goal and gates</h2><p class="t">0:00–3:00 · Typing 0</p>
+<table class="acts"><tr><th>#</th><th>Action</th><th>Where on screen</th><th>Say (your own words)</th></tr>
+<tr><td>1</td><td>Run the Phase 2 gate</td><td>VS Code terminal, bottom right: <code>sh tools/run_godot.sh transport_bench</code></td><td>&ldquo;First I re-run the Phase 2 gate in the VS Code terminal. AckedWindow32 still wins, so the transport I'm building on is proven.&rdquo;</td></tr>
+<tr><td>2</td><td>State the goal</td><td>—</td><td>&ldquo;Phase 3 runs the real 2-player match over that link and compares three netcode models in one tick loop: input-delay lockstep, prediction with rollback, and lag-compensated hitboxes. Gates: input delay of 50 ms or less, on-screen snap of 12 px or less per tick, zero phantom deaths, zero desyncs, and both peers ending on the same CRC.&rdquo;</td></tr>
+<tr><td>3</td><td>Point at the three missing files</td><td>VS Code Explorer → Scripts/Net</td><td>&ldquo;The loop, the HUD and the lobby are prepared. The three decisions that make or break netcode are what I write live: net_inputs, net_authority and net_rollback.&rdquo;</td></tr>
 </table>
-<h3>Part 3. Function by function, in chain order</h3>
-<p>In a live match, the code runs in this order:</p>
-<ol><li>Lobby: Host and Join call <code>menu.host_match()</code> and <code>join_match()</code>. The client sends HELLO and the host replies WELCOME. Start Match calls <code>start_match()</code>, the host sends START with the shared config, and the client replies ACK. Both sides call <code>NetcodeController.begin()</code> at the same moment.</li><li>Every 60Hz tick, <code>NetcodeController._physics_process()</code> applies any rewind. The host also judges hits through <code>NetAuthority</code>. Then it writes the local input with <code>NetInputs.write_local()</code>, advances the simulation with <code>_advance()</code>, which calls <code>NetSim.step_tick()</code>, and sends with <code>NetLink.send()</code>.</li><li>When a packet arrives, <code>WanEmulator</code> emits <code>packet_received</code>, which calls <code>NetcodeController._on_packet()</code>. That calls <code>NetLink.read()</code>, which uses <code>NetAuthority.read_header()</code> and <code>NetInputs.decode()</code>. If a late input changes the past, <code>_apply_rewind()</code> loads the old snapshot and re-simulates to the present.</li><li>Every rendered frame, <code>NetView</code> draws the state and <code>NetcodeHud</code> shows the <code>NetTelemetry</code> numbers.</li><li>The benchmark, <code>netcode_bench.gd</code>, runs the same loop with two bots, one mode at a time.</li></ol>
-<h4>1. menu.gd: lobby and match start</h4><p>Connects two players with small HELLO, WELCOME, START and ACK packets, then starts both simulations at the same moment.</p>
-<table class=fn><tr><th>Function</th><th>What it does</th></tr>
-<tr><td><code>_ready()</code></td><td>Connects the buttons: Start loads the solo game, Multiplayer opens the lobby, Back reloads. It also listens for network packets and for the controller's match_over signal.</td></tr>
-<tr><td><code>host_match() and join_match()</code></td><td>The host opens UDP port 7777. The client opens any free port and points at the typed IP.</td></tr>
-<tr><td><code>_open(opened, message)</code></td><td>Shows the status, and locks the Host, Join and IP controls once a socket is open.</td></tr>
-<tr><td><code>_process()</code></td><td>Every 150 ms, the client resends HELLO until it is connected, and while starting, the host resends START: match id, sequence number, and the 8 config values. When the start time arrives, it hides the lobby and calls <code>ctl.begin()</code>.</td></tr>
-<tr><td><code>_on_packet(p)</code></td><td>HELLO: the host replies WELCOME and enables Start Match. WELCOME: the client is connected. START: the client stores the config, schedules its start 3 seconds later, and replies ACK. ACK: the host measures the round trip and schedules its own start half a round trip after it sent START, so both players begin together.</td></tr>
-<tr><td><code>start_match()</code></td><td>Host only: a new match id, a new config with a random seed and the current mode, then START is resent until it is acknowledged.</td></tr>
-<tr><td><code>_on_match_over(p1, p2)</code></td><td>Shows the winner and score. The host can start a rematch.</td></tr>
-<tr><td><code>_unhandled_input(event)</code></td><td>Esc reloads the menu.</td></tr>
+<h2>B · Show the prepared loop and input log</h2><p class="t">3:00–8:00 · Typing 0</p>
+<table class="acts"><tr><th>#</th><th>Action</th><th>Where on screen</th><th>Say (your own words)</th></tr>
+<tr><td>1</td><td>Open <code>netcode_controller.gd</code>, scroll to <code>_physics_process</code></td><td>VS Code Explorer → Scripts/Net → netcode_controller.gd</td><td>&ldquo;This is the 60 Hz loop. Every tick it applies any pending rewind. On the host it schedules mode switches and judges hits. It writes my local input, then asks NetRollback whether it may advance and steps one tick. Then it sends a packet.&rdquo;</td></tr>
+<tr><td>2</td><td>Point at <code>begin()</code></td><td>netcode_controller.gd, the begin function</td><td>&ldquo;begin() loads my three live files by path. That's why this prepared file has no errors before I write them.&rdquo;</td></tr>
+<tr><td>3</td><td>Open <code>input_log.gd</code>, point at <code>at()</code> and <code>encode()</code></td><td>VS Code Explorer → Scripts/Net → input_log.gd</td><td>&ldquo;The input log keeps 128 ticks per player. Each entry is the tick shifted left once, plus the flap bit. encode() sends every input the peer hasn't acknowledged, up to 62 ticks packed into one 64-bit integer.&rdquo;</td></tr>
 </table>
-<h4>2. netcode_controller.gd: the match loop</h4><p>One tick loop runs all three modes. Lockstep waits for real inputs. Rollback and lag compensation guess the other player's input and correct the guess later.</p>
-<table class=fn><tr><th>Function</th><th>What it does</th></tr>
-<tr><td><code>_ready()</code></td><td>Connects the WanEmulator's <code>packet_received</code> signal to <code>_on_packet()</code>.</td></tr>
-<tr><td><code>make_config()</code></td><td>Collects 8 values: the 6 tuning numbers, a random seed, and the starting mode. The client receives the same values in START, so both simulations start identical.</td></tr>
-<tr><td><code>begin(match_id, host_peer, cfg)</code></td><td>Creates a fresh NetSim, NetInputs (the host is player 0), NetAuthority and NetTelemetry, resets the counters, and starts running.</td></tr>
-<tr><td><code>press_flap() and _unhandled_input(event)</code></td><td>Space records when the key was pressed, for the delay measurement. Keys 1, 2 and 3 request a mode.</td></tr>
-<tr><td><code>_physics_process()</code></td><td>One tick, in order. First it applies any pending rewind. The host then schedules mode switches and judges hits. Next it writes the local input: 3 ticks ahead in lockstep, the current tick otherwise. It advances only if allowed: lockstep only up to the last confirmed tick, the other modes up to 20 ticks past it. Finally it eases the visual correction, sends a packet, and checks whether the match is over.</td></tr>
-<tr><td><code>_advance()</code></td><td>Saves a snapshot, then builds both inputs. A remote input that hasn't arrived is predicted as no flap, and host kill verdicts are added. Then it steps the simulation. In lag compensation, local collisions are off because the host decides deaths. In the other modes, only birds whose input is confirmed can die, so a guess never kills anyone.</td></tr>
-<tr><td><code>_apply_rewind()</code></td><td>Loads the snapshot at the earliest changed tick, re-simulates up to the present, and records how far the birds moved.</td></tr>
-<tr><td><code>_on_packet(p)</code></td><td>Ignores packets from other matches. It reads the header and inputs, and on the client, checks host snapshots for desyncs.</td></tr>
-<tr><td><code>_check_match_over()</code></td><td>Once the confirmed state shows both birds dead, it emits <code>match_over</code> with the scores.</td></tr>
+<div class="box why"><div class="tag">Expert #1 · The three models and what each one trades</div><ul>
+<li><strong>InputDelayLockstep</strong>: schedule my input 3 ticks ahead, and never simulate a tick until <em>both</em> inputs are known. It never mispredicts, but delay is input delay plus network wait, and the game stalls whenever a packet is late.</li>
+<li><strong>PredictionRollback</strong>: simulate immediately, guess the remote input, and when the truth arrives, rewind and re-simulate. Zero local delay, but corrections must be hidden (smoothing) and must never show fake deaths.</li>
+<li><strong>LagCompensatedHitbox</strong>: rollback movement, but deaths are decided only by the host, judging the hitboxes <em>as they were</em> on confirmed ticks.</li></ul></div>
+<div class="box why"><div class="tag">Expert #2 · Why tag each log entry with its tick</div><ul><li>The log is a ring of 128 slots. Storing <code>(tick &lt;&lt; 1) | flap</code> instead of just <code>flap</code> means a slot left over from 128 ticks ago can never be mistaken for this tick. <code>at()</code> returns −1 (unknown), which is different from 0 (known no-flap). Prediction depends on that difference.</li></ul></div>
+<h2>C · Write <code>Scripts/Net/net_inputs.gd</code> live (14 lines)</h2><p class="t">8:00–14:00 · 2 bursts</p>
+<table class="acts"><tr><th>#</th><th>Action</th><th>Where on screen</th><th>Say (your own words)</th></tr>
+<tr><td>1</td><td>Right-click <code>Net</code> → <strong>New File…</strong> → <code>net_inputs.gd</code></td><td>VS Code Explorer, Scripts/Net</td><td>&ldquo;I right-click Net in the VS Code Explorer, choose New File, and name it net_inputs.gd.&rdquo;</td></tr>
 </table>
-<h4>3. net_inputs.gd: input history</h4><p>Stores 128 ticks of input for each player. Every packet repeats all inputs the other player hasn't acknowledged, so a lost packet doesn't lose an input.</p>
-<table class=fn><tr><th>Function</th><th>What it does</th></tr>
-<tr><td><code>_init(local_player)</code></td><td>Creates two 128-slot logs. Each entry stores <code>(tick &lt;&lt; 1) | flap</code>, so an old entry left over from 128 ticks earlier is detected as unknown.</td></tr>
-<tr><td><code>at(p, t) and predicted(p, t)</code></td><td><code>at</code> returns 0 or 1, or -1 when unknown. <code>predicted</code> turns unknown into 0, meaning the guess is no flap.</td></tr>
-<tr><td><code>write_local(target, flap)</code></td><td>Fills the local inputs up to the target tick. The flap goes only on the target tick.</td></tr>
-<tr><td><code>encode()</code></td><td>Packs every local input the other player hasn't acknowledged, up to 62, into one integer: [start, count, bits, our own confirmed tick].</td></tr>
-<tr><td><code>decode(start, count, bits, ack, now)</code></td><td>Stores new remote inputs and moves <code>confirmed</code> forward. It returns the earliest tick to re-simulate: either a flap that arrived for a tick already simulated, meaning the guess was wrong, or the first newly confirmed tick, so collisions are rechecked with real inputs.</td></tr>
+<div class="burst"><h3>Burst 1 · Merge the peer's window <span class="pill">11 lines · ≤40s typing</span></h3>
+<div class="box where"><div class="tag">Where + What (say it)</div>Click line 1 of the empty file in VS Code, right half.</div>
+<div class="box type"><div class="tag">TYPE in VS Code — net_inputs.gd lines 1–12</div><pre><code>class_name NetInputs extends InputLog
+
+func decode(start: int, count: int, bits: int, ack: int, now: int) -&gt; int:
+	var other := 1 - me
+	var rewind := NEVER
+	peer_ack = clampi(ack, peer_ack, next_local)
+	for i in clampi(count, 0, WINDOW):
+		var t := start + i
+		if t &lt; confirmed or t &gt;= confirmed + NetSim.RING or at(other, t) != -1: continue
+		var flap := (bits &gt;&gt; i) &amp; 1
+		store(other, t, flap)
+		if flap == 1 and t &lt; now: rewind = mini(rewind, t)</code></pre></div>
+<div class="box logic"><div class="tag">Function logic (what the code does)</div><ul><li><code>peer_ack</code> is how far the peer has confirmed <em>my</em> inputs. Clamping it keeps a reordered old packet from moving it backwards.</li>
+<li>For each input in the window: skip ticks already confirmed, ticks beyond the ring, and ticks already known. Store the rest.</li>
+<li>A flap that arrives for a tick I've <em>already simulated</em> (<code>t &lt; now</code>) means my prediction was wrong, so I mark a rewind to that tick.</li></ul></div>
+<div class="box why"><div class="tag">Why (expert reasoning — say this out loud after you stop typing)</div><ul><li>Every packet repeats up to 62 unacknowledged ticks, which is Phase 2's winning policy applied to the live match. Losing a packet costs nothing; the next one carries the same inputs.</li>
+<li>Only flaps trigger an immediate rewind, because the prediction was &ldquo;no flap&rdquo;. A received no-flap matches the prediction, so there's nothing to fix.</li></ul></div>
+</div>
+<div class="burst"><h3>Burst 2 · Advance confirmed and pick the rewind tick <span class="pill">3 lines · ≤25s typing</span></h3>
+<div class="box type"><div class="tag">TYPE in VS Code — net_inputs.gd lines 13–15</div><pre><code>	var first_new := confirmed
+	while at(other, confirmed) != -1: confirmed += 1
+	return mini(rewind, first_new) if confirmed &gt; first_new else rewind</code></pre></div>
+<div class="box logic"><div class="tag">Function logic (what the code does)</div><ul><li><code>confirmed</code> walks forward while the next tick is known, so it never skips a gap.</li>
+<li>If <code>confirmed</code> moved, the rewind goes to the <em>first newly confirmed tick</em>, even when no flap changed.</li></ul></div>
+<div class="box why"><div class="tag">Why (expert reasoning — say this out loud after you stop typing)</div><strong>Expert #3 · Why rewind when nothing was mispredicted.</strong><ul>
+<li>While a tick is unconfirmed, the remote bird is simulated as <em>unable to die</em>. That's how I avoid phantom deaths. Once its input is confirmed, those ticks must be re-run with full collision so a real death lands on the correct tick on both peers.</li>
+<li>So &ldquo;newly confirmed&rdquo; is a correctness event, not just a prediction event. That's why the checks expect a rewind to 0 when ticks 0–9 confirm together.</li></ul></div>
+</div>
+<div class="box test"><div class="tag">Test on Mac · Cmd+S, then click the VS Code terminal</div><pre><code>sh tools/run_godot.sh phase3_checks inputs</code></pre>
+Expected: 8 × PASS. That covers one packet confirming ticks 0..9, a duplicate packet changing nothing, a gap keeping <code>confirmed</code> at 0, a late flap at 7 causing a rewind to 7, and the resend filling the gap. Then <code>CHECKS: PASS</code>.</div>
+<h2>D · Write <code>Scripts/Net/net_authority.gd</code> live (16 lines)</h2><p class="t">14:00–20:00 · 2 bursts</p>
+<table class="acts"><tr><th>#</th><th>Action</th><th>Where on screen</th><th>Say (your own words)</th></tr>
+<tr><td>1</td><td>Right-click <code>Net</code> → <strong>New File…</strong> → <code>net_authority.gd</code></td><td>VS Code Explorer, Scripts/Net</td><td>&ldquo;I create net_authority.gd from the VS Code Explorer.&rdquo;</td></tr>
 </table>
-<h4>4. net_authority.gd: host rules</h4><p>The host is the referee for mode switches and, in lag compensation, for deaths. Its decisions ride in the 9-value header of every packet.</p>
-<table class=fn><tr><th>Function</th><th>What it does</th></tr>
-<tr><td><code>mode_at(t)</code></td><td>Returns the old mode before the switch tick and the new mode from then on, so both players switch on exactly the same tick.</td></tr>
-<tr><td><code>request_mode(new_mode)</code></td><td>Hotkey: stores the wanted mode and increases a request counter.</td></tr>
-<tr><td><code>schedule_switch(tick)</code></td><td>Host: if a different mode is wanted and the 60-tick cooldown has passed, the switch happens 30 ticks in the future, so the client hears about it in time.</td></tr>
-<tr><td><code>judge_hits(sim, from_tick, to_tick)</code></td><td>Host, lag-compensation ticks only: checks the saved snapshot of each confirmed tick. The first hit becomes a kill at that exact tick and triggers a rewind.</td></tr>
-<tr><td><code>kill_bit(p, t) and take_rewind()</code></td><td>Add the KILL input on the verdict tick, and hand the controller the tick to rewind to.</td></tr>
-<tr><td><code>header(type, match_id, burst)</code></td><td>The 9 values at the start of every packet: type, match, old mode, mode, switch tick, both kills, mode request, and burst setting.</td></tr>
-<tr><td><code>read_header(p, is_host)</code></td><td>Host: accepts the client's mode request only if its counter is newer, so a late packet can't undo a switch. Client: takes newer switches and kill verdicts, and returns the tick to rewind to.</td></tr>
+<div class="burst"><h3>Burst 3 · Synchronized mode switches <span class="pill">7 lines · ≤30s typing</span></h3>
+<div class="box type"><div class="tag">TYPE in VS Code — net_authority.gd lines 1–9</div><pre><code>class_name NetAuthority extends AuthorityBase
+
+func mode_at(t: int) -&gt; int: return _mode if t &gt;= _switch_tick else _old_mode
+
+func schedule_switch(tick: int) -&gt; void:
+	if wanted != _mode and tick &gt;= _switch_tick + SWITCH_COOLDOWN_TICKS:
+		_old_mode = _mode
+		_mode = wanted
+		_switch_tick = tick + SWITCH_LEAD_TICKS</code></pre></div>
+<div class="box logic"><div class="tag">Function logic (what the code does)</div><ul><li><code>mode_at(t)</code>: the old mode before the switch tick, the new one from then on. It's a pure function of the tick.</li>
+<li><code>schedule_switch</code>: only the host does this. It switches 30 ticks in the future, at most once per 60 ticks.</li></ul></div>
+<div class="box why"><div class="tag">Why (expert reasoning — say this out loud after you stop typing)</div><strong>Expert #4 · Why switch on a future tick chosen by the host.</strong><ul>
+<li>If each peer switched when its key was pressed, they'd switch on different ticks, and the same inputs would produce different states. That's a desync by design.</li>
+<li>The host picks a tick 30 ticks (500 ms) ahead, which is more than the RTT, so the client hears about it in time. If a packet is late, the client still rewinds to the switch tick, because <code>read_header</code> returns that tick.</li>
+<li>The cooldown stops someone mashing 1/2/3 from flooding switches.</li></ul></div>
+</div>
+<div class="burst"><h3>Burst 4 · Lag-compensated kill verdicts <span class="pill">9 lines · ≤35s typing</span></h3>
+<div class="box type"><div class="tag">TYPE in VS Code — net_authority.gd lines 11–19</div><pre><code>func judge_hits(sim: NetSim, from_tick: int, to_tick: int) -&gt; int:
+	for t in range(from_tick, to_tick):
+		if mode_at(t) != NetcodeController.LAG_COMP: continue
+		var hits := sim.hit_mask(sim.saved(t))
+		for p in 2:
+			if hits &amp; (1 &lt;&lt; p) and kills[p] &lt; 0:
+				kills[p] = t
+				_rewind = mini(_rewind, t)
+	return maxi(from_tick, to_tick)</code></pre></div>
+<div class="box logic"><div class="tag">Function logic (what the code does)</div><ul><li>For each newly confirmed tick in LagComp mode, run the hit test on the <em>saved snapshot</em> of that tick.</li>
+<li>A bird's first hit becomes <code>kills[p] = t</code>, and the host rewinds to apply it.</li></ul></div>
+<div class="box why"><div class="tag">Why (expert reasoning — say this out loud after you stop typing)</div><strong>Expert #5 · Why judge on saved, confirmed ticks.</strong><ul>
+<li>&ldquo;Lag compensation&rdquo; means judging the world as it was at that tick, with both real inputs, not as my prediction shows it now. The ring buffer from Phase 1 is what makes &ldquo;as it was&rdquo; a cheap lookup.</li>
+<li>The verdict travels as a <code>KILL</code> input bit on a specific tick. Since it's an input, both peers apply it deterministically and end on the same CRC.</li>
+<li>One authority avoids two peers disagreeing about the same collision.</li></ul></div>
+</div>
+<div class="box test"><div class="tag">Test on Mac</div><pre><code>sh tools/run_godot.sh phase3_checks authority</code></pre>
+Expected: a switch at 100 takes effect at 130, the cooldown refuses a second switch, both falling birds are judged dead on a past tick, and the host asks for a rewind to that tick. Then <code>CHECKS: PASS</code>.</div>
+<h2>E · Write <code>Scripts/Net/net_rollback.gd</code> live (17 lines)</h2><p class="t">20:00–26:00 · 3 bursts</p>
+<table class="acts"><tr><th>#</th><th>Action</th><th>Where on screen</th><th>Say (your own words)</th></tr>
+<tr><td>1</td><td>Right-click <code>Net</code> → <strong>New File…</strong> → <code>net_rollback.gd</code></td><td>VS Code Explorer, Scripts/Net</td><td>&ldquo;I create net_rollback.gd from the VS Code Explorer.&rdquo;</td></tr>
 </table>
-<h4>5. net_link.gd: match packets</h4><p>Glues the header and the inputs into one packet per tick. The host also sends snapshots, so the client can prove it hasn't desynced.</p>
-<table class=fn><tr><th>Function</th><th>What it does</th></tr>
-<tr><td><code>send(match_id, judged, snapshot_every)</code></td><td>Every tick: header plus inputs. Every 6 ticks the host also sends its latest judged snapshot.</td></tr>
-<tr><td><code>read(p)</code></td><td>Applies the header, copies the host's Burst Loss setting to the client, and decodes the inputs. Returns the tick to rewind to.</td></tr>
-<tr><td><code>is_snapshot(p)</code></td><td>True for a correctly sized snapshot packet received by the client.</td></tr>
-<tr><td><code>check_snapshot(snapshot)</code></td><td>If that tick is confirmed on the client, it compares the client's saved state with the host's. Any difference is a desync: it is counted, the host's state is copied in, and the client re-simulates from there.</td></tr>
+<div class="burst"><h3>Burst 5 · How far may I run ahead? <span class="pill">3 lines · ≤25s typing</span></h3>
+<div class="box type"><div class="tag">TYPE in VS Code — net_rollback.gd lines 1–4</div><pre><code>class_name NetRollback extends RefCounted
+
+static func can_advance(c: NetcodeController, active: int) -&gt; bool:
+	return c.tick &lt; c.inputs.confirmed + (0 if active == NetcodeController.LOCKSTEP else c.max_rollback_ticks)</code></pre></div>
+<div class="box logic"><div class="tag">Function logic (what the code does)</div><ul><li>Lockstep may not pass <code>confirmed</code>. Rollback may run up to <code>max_rollback_ticks</code> (20) past it.</li></ul></div>
+<div class="box why"><div class="tag">Why (expert reasoning — say this out loud after you stop typing)</div><strong>Expert #6 · Why cap prediction at 20 ticks.</strong><ul>
+<li>20 ticks is 333 ms, which covers a 120 ms RTT plus a burst of lost packets. Beyond that, the guess is so stale that the correction would be a visible jump, and each rewind would cost 20 or more re-simulated ticks per frame.</li>
+<li>When the cap is hit, the game briefly waits. That's lockstep behaviour as a safety net, not a crash or a teleport.</li></ul></div>
+</div>
+<div class="burst"><h3>Burst 6 · Predict and step one tick <span class="pill">8 lines · ≤40s typing</span></h3>
+<div class="box type"><div class="tag">TYPE in VS Code — net_rollback.gd lines 6–13</div><pre><code>static func advance(c: NetcodeController) -&gt; void:
+	var t: int = c.sim.state[NetSim.TICK]
+	c.sim.save()
+	var p1 := c.inputs.predicted(0, t) | c.rules.kill_bit(0, t)
+	var p2 := c.inputs.predicted(1, t) | c.rules.kill_bit(1, t)
+	var known := 3 if t &lt; c.inputs.confirmed else 1 &lt;&lt; c.inputs.me
+	c.sim.step_tick(t, p1, p2, 0 if c.rules.mode_at(t) == NetcodeController.LAG_COMP else known)
+	c.stats.mark_action(t)</code></pre></div>
+<div class="box logic"><div class="tag">Function logic (what the code does)</div><ul><li>Save the snapshot first, so this tick can be rewound to later.</li>
+<li>Each player's input is the known value or a predicted &ldquo;no flap&rdquo;, plus any host KILL verdict.</li>
+<li><code>known</code>: on confirmed ticks both birds can collide. On predicted ticks <strong>only my own bird</strong> can.</li>
+<li>In LagComp mode the mask is 0: only the host's verdict kills.</li></ul></div>
+<div class="box why"><div class="tag">Why (expert reasoning — say this out loud after you stop typing)</div><strong>Expert #7 · Why &ldquo;no flap&rdquo; and why a predicted bird can't die.</strong><ul>
+<li>Most ticks are not flaps (a flap is about 1 tick in 30), so &ldquo;no flap&rdquo; is right about 97% of the time and the rollback is rarely needed.</li>
+<li>If a <em>predicted</em> remote bird could die, a late flap would revive it a moment later. The player sees a death that never happened: a phantom death. So deaths are only allowed on inputs I actually know. The HUD's Phantom counter must stay at 0.</li></ul></div>
+</div>
+<div class="burst"><h3>Burst 7 · Rewind and re-simulate <span class="pill">6 lines · ≤30s typing</span></h3>
+<div class="box type"><div class="tag">TYPE in VS Code — net_rollback.gd lines 15–20</div><pre><code>static func apply_rewind(c: NetcodeController, to_tick: int) -&gt; void:
+	if to_tick &gt;= c.tick: return
+	var before := c.sim.state.duplicate()
+	c.sim.load_tick(to_tick)
+	while c.sim.state[NetSim.TICK] &lt; c.tick: advance(c)
+	c.stats.record_rewind(before, c.sim)</code></pre></div>
+<div class="box logic"><div class="tag">Function logic (what the code does)</div><ul><li>Remember where things are on screen, load the snapshot at the rewind tick, and re-run <code>advance</code> up to the present with the corrected inputs.</li>
+<li><code>record_rewind</code> measures how far each bird moved. That raw error is then eased out at 4 px per tick on screen.</li></ul></div>
+<div class="box why"><div class="tag">Why (expert reasoning — say this out loud after you stop typing)</div><ul><li>The simulation corrects instantly and exactly. Only the <em>drawing</em> is smoothed, which is why the HUD shows a large raw error (about 60–160 px) but a snap of 12 px or less. Correctness and presentation are kept separate on purpose.</li></ul></div>
+</div>
+<div class="box test"><div class="tag">Test on Mac</div><pre><code>sh tools/run_godot.sh phase3_checks rollback</code></pre>
+Expected: it predicts ahead and stops at 20 ticks, a late remote flap at tick 5 corrects the state, and the corrected state <strong>equals a simulation that knew the input all along</strong>. Then <code>CHECKS: PASS</code>. Say: &ldquo;That last line is the whole definition of correct rollback.&rdquo;</div>
+<h2>F · Play it: 2 instances, HUD, hotkeys</h2><p class="t">26:00–30:00 · Typing 0 · keep each run under 30 s</p>
+<table class="acts"><tr><th>#</th><th>Action</th><th>Where on screen</th><th>Say (your own words)</th></tr>
+<tr><td>1</td><td>Click <strong>Run Project</strong></td><td>Godot top-right toolbar, left half</td><td>&ldquo;I click Run Project in Godot's top-right toolbar. Two instances are still enabled from Phase 2.&rdquo;</td></tr>
+<tr><td>2</td><td>Move the windows to the bottom of each half</td><td>Game window title bars</td><td>&ldquo;One window to the bottom of the left half, one to the bottom of the right half.&rdquo;</td></tr>
+<tr><td>3</td><td>Left: Multiplayer → Host Match · Right: Multiplayer → Join Match · Left: Start Match</td><td>Centre buttons in each game window</td><td>&ldquo;Host Match on the left, Join Match on the right, then Start Match on the left. Both start together after the countdown.&rdquo;</td></tr>
+<tr><td>4</td><td>Press Space in each window, point at the HUD</td><td>HUD panel at the bottom of each game window</td><td>&ldquo;The HUD shows mode 2, PredictionRollback: delay about 0 ms, snap 4 px, phantoms and desyncs at 0, upload in KB/s.&rdquo;</td></tr>
+<tr><td>5</td><td>Press <code>1</code> in the left window, then <code>3</code></td><td>Left game window</td><td>&ldquo;Key 1 switches to lockstep. Both windows change mode on the same tick, and delay jumps to about 90 ms in red. Key 3 is lag compensation.&rdquo;</td></tr>
+<tr><td>6</td><td>Tick <strong>Burst Loss</strong> on the HUD</td><td>Burst Loss toggle in the host's HUD, left window</td><td>&ldquo;Burst Loss on: rollback still shows 0 phantoms and 0 desyncs.&rdquo;</td></tr>
+<tr><td>7</td><td>Close both windows</td><td>Red close buttons, top-left of each</td><td>&ldquo;I close both game windows. That's under 30 seconds of overlap.&rdquo;</td></tr>
 </table>
-<h4>6. net_telemetry.gd: measurements</h4><p>Two correction numbers. Raw error is how wrong a prediction was. Snap is how far a bird visibly jumps in one tick after smoothing.</p>
-<table class=fn><tr><th>Function</th><th>What it does</th></tr>
-<tr><td><code>mark_press(t, usec) and mark_action(t)</code></td><td>Time from the key press to the first time that tick is simulated. This is averaged into <code>delay_ms</code>.</td></tr>
-<tr><td><code>record_rewind(before, sim)</code></td><td>After a rewind, measures how far each bird moved. That is the raw error, and it is added to <code>visual_error</code>. A bird that was dead before the rewind and alive after counts as a phantom death.</td></tr>
-<tr><td><code>ease_error(step)</code></td><td>Shrinks the visual error toward 0 by at most 4 px per tick. The biggest step is <code>max_snap_px</code>.</td></tr>
-<tr><td><code>reset_mode()</code></td><td>Clears the timing numbers when the mode changes.</td></tr>
+<h2>G · Run the netcode benchmark</h2><p class="t">30:00–34:00 · Typing 0 · ~2.5 min run</p>
+<div class="box test"><div class="tag">VS Code terminal</div><pre><code>"$GODOT" --headless --path . --import &gt;/dev/null 2&gt;&amp;1
+"$GODOT" --headless --path . -s res://Scripts/Net/netcode_bench.gd; echo "EXIT_CODE: $?"</code></pre>
+Expected (tested on Godot 4.7.2; delays and raw px vary a little each run):
+<pre><code>mode                  network  delay_ms  ticks/s  snap_px  raw_px  phantom  desync  crc    result
+InputDelayLockstep    normal       90.4     40.2      0.0     0.0        0       0  match  FAIL
+InputDelayLockstep    burst       109.3     35.1      0.0     0.0        0       0  match  FAIL
+PredictionRollback    normal        0.1     60.0      4.0    57.5        0       0  match  PASS
+PredictionRollback    burst         0.2     59.9      4.0   162.0        0       0  match  PASS
+LagCompensatedHitbox  normal        0.1     59.9      4.0    46.5        0       0  match  PASS
+LagCompensatedHitbox  burst         0.3     59.6      4.0    99.0        0       0  match  PASS
+WINNER: PredictionRollback
+RESULT: PASS
+EXIT_CODE: 0</code></pre></div>
+<div class="box why"><div class="tag">Expert #8 · Read it out loud</div><ul>
+<li><strong>Lockstep</strong>: perfectly consistent (0 px error), but 90–110 ms delay and only 35–40 ticks per second. The game runs in slow motion while it waits. It fails the 50 ms gate.</li>
+<li><strong>Rollback</strong>: under 1 ms delay and a full 60 ticks per second. The raw error hits 162 px under burst loss, but smoothing keeps the snap at 4 px. 0 phantoms, 0 desyncs, and the CRCs match.</li>
+<li><strong>LagComp</strong> also passes, but it adds host-only death verdicts that matter only when both players can hit the same thing. Flappy birds never touch each other, so the simpler model wins: <strong>PredictionRollback</strong>, the first to pass both networks.</li></ul></div>
+<h2>H · Break it on purpose: prediction without rollback</h2><p class="t">34:00–36:30 · ~10 s typing</p>
+<table class="acts"><tr><th>#</th><th>Action</th><th>Where on screen</th><th>Say (your own words)</th></tr>
+<tr><td>1</td><td>Line 15 of <code>net_inputs.gd</code>: replace the <code>return</code> line with <code>return NEVER</code></td><td>VS Code, net_inputs.gd line 15, right half</td><td>&ldquo;On line 15 of net_inputs.gd I make decode always return NEVER, so the game still predicts but never rewinds. Command-S.&rdquo;</td></tr>
+<tr><td>2</td><td>Run the benchmark again</td><td>VS Code terminal: Up arrow, Enter</td><td>&ldquo;Up arrow and Enter to run the benchmark again.&rdquo;</td></tr>
 </table>
-<h4>7. net_view.gd and netcode_hud.gd: what you see</h4><p>Pure display. They read the controller and never change the simulation.</p>
-<table class=fn><tr><th>Function</th><th>What it does</th></tr>
-<tr><td><code>NetView _ready()</code></td><td>Builds a hue-shift shader to tint P2 blue, and hides the birds until a match starts.</td></tr>
-<tr><td><code>NetView _process(delta)</code></td><td>Scrolls the ground, updates the birds and score, and redraws.</td></tr>
-<tr><td><code>NetView _draw() and _draw_pipes(sim)</code></td><td>Draws the background, the pipes from <code>pipe_x</code> and <code>gap_y</code> with the top pipe flipped, and the ground.</td></tr>
-<tr><td><code>NetView _update_birds(sim)</code></td><td>Converts 1/256 px units to pixels and adds the smoothing offset. It tilts each bird by its velocity, picks the wing frame from the tick, and labels your bird YOU.</td></tr>
-<tr><td><code>NetcodeHud _ready()</code></td><td>The Burst checkbox turns the emulator's burst loss on or off.</td></tr>
-<tr><td><code>NetcodeHud _process()</code></td><td>Visible only during a match. Only the host can use the toggle. Shows the mode, delay, snap with raw error, phantoms, desyncs and upload KB/s. Hidden when <b>Debug Tools</b> is off.</td></tr>
-<tr><td><code>NetcodeHud _paint(text, passed)</code></td><td>Colors a value green when it meets its target, and red when it doesn't.</td></tr>
-</table>
-<h4>8. netcode_bench.gd: the test you run</h4><p>Two bots play each mode for 20 seconds on the normal network and 20 seconds with burst loss, over real localhost UDP through the WAN emulator.</p>
-<table class=fn><tr><th>Function</th><th>What it does</th></tr>
-<tr><td><code>_initialize()</code></td><td>Queues 6 runs (3 modes, each on the normal and burst network), prints the header, and starts the first run on the next frame, once the root node is ready.</td></tr>
-<tr><td><code>_next_run()</code></td><td>Creates a host and a client controller, each with its own WanEmulator, and connects them on port 17900 plus the run number. Both begin with the same config, which carries the mode. After the last run it prints the winner and quits.</td></tr>
-<tr><td><code>_make_peer(burst)</code></td><td>Creates a NetcodeController with a child WanEmulator. The child is named "WanEmulator", because the controller looks it up by that name.</td></tr>
-<tr><td><code>_on_physics()</code></td><td>Each frame, both bots decide whether to flap. After 20 seconds, 1200 frames, it finishes the run.</td></tr>
-<tr><td><code>_bot(peer)</code></td><td>The same autopilot as Phase 1. It calls <code>press_flap()</code>, exactly like pressing Space.</td></tr>
-<tr><td><code>_finish()</code></td><td>Takes the worse delay, snap and raw error of the two players, and adds up their phantoms and desyncs. It compares the checksum of both players' last confirmed state. A run passes at 50 ms delay or less, 12 px snap or less, 0 phantoms, 0 desyncs, and matching checksums. The first mode to pass both networks wins.</td></tr>
-</table>
-<h2>Timeline</h2><table><tr><th>Time</th><th>Step</th></tr><tr><td>0:00</td><td>1. Goal</td></tr><tr><td>3:00</td><td>2. Lockstep</td></tr><tr><td>10:00</td><td>3. Rollback</td></tr><tr><td>18:00</td><td>4. Lag compensation</td></tr><tr><td>24:00</td><td>5. Telemetry</td></tr><tr><td>29:00</td><td>6. Match benchmark</td></tr><tr><td>37:00</td><td>7. Results</td></tr><tr><td>42:00</td><td>8. Live demo</td></tr><tr><td>46:00</td><td>9. Zip and verify</td></tr><tr><td>49:00</td><td>10. Close</td></tr></table>
-<h2>Step 1. Open with the goal</h2><p class=t><b>0:00 to 3:00</b></p><h3>Do</h3><ol><li>Recap Phases 1 and 2.</li><li>Show the targets below.</li></ol><table><tr><th>Target</th><th>Limit</th></tr><tr><td>Input delay</td><td>50 ms or less</td></tr><tr><td>On-screen snap per tick</td><td>12 px or less</td></tr><tr><td>Phantom deaths</td><td>0</td></tr><tr><td>Desyncs</td><td>0</td></tr></table><h3>Say</h3><blockquote>Today I'm putting three netcode models head to head on the same bad connection, and letting the numbers choose the winner.</blockquote><h3>Check before moving on</h3><p>The viewer knows the four targets.</p><h2>Step 2. Explain input-delay lockstep</h2><p class=t><b>3:00 to 10:00</b></p><h3>Do</h3><ol><li>Open <code>Scripts/Net/netcode_controller.gd</code>.</li><li>Line 92: show the input delay added in lockstep mode.</li><li>Line 96: show that lockstep only advances once the remote input is confirmed.</li></ol><h3>Say</h3><blockquote>Lockstep is the simplest model. Nobody advances a tick until both players' inputs are confirmed. It can never show a wrong state, so phantom deaths and desyncs are zero, but the whole game waits for the slowest packet—pushing input delay near 100 milliseconds and dropping the tick rate below 40 ticks per second.</blockquote><h3>Explain why</h3><p>Lockstep couples local responsiveness directly to network RTT plus jitter.</p><h3>Check before moving on</h3><p>The viewer understands why lockstep is correct but slow.</p><h2>Step 3. Explain prediction and rollback</h2><p class=t><b>10:00 to 18:00</b></p><h3>Do</h3><ol><li>Line 96: show the 20-tick rollback allowance.</li><li>Lines 104 to 112: show <code>_advance()</code> and the predicted input.</li><li>Lines 115 to 122: show <code>_apply_rewind()</code>.</li><li>Open <code>net_inputs.gd</code>, lines 43 to 67, and show how late inputs trigger a rewind.</li></ol><h3>Say</h3><blockquote>Rollback doesn't wait. It guesses the other player didn't flap and keeps simulating locally at a full 60 ticks per second. When the real input arrives late and proves our guess wrong, it restores a snapshot from the 128-tick ring buffer and re-simulates to the present. This is why Phase 1's deterministic integer core had to be exact.</blockquote><h3>Explain why</h3><p>Only confirmed inputs can kill a remote bird (<code>known</code> mask in <code>_advance()</code>), preventing false deaths from misprediction.</p><h3>Check before moving on</h3><p>The viewer can describe predict, rewind, and re-simulate.</p><h2>Step 4. Explain lag-compensated hits</h2><p class=t><b>18:00 to 24:00</b></p><h3>Do</h3><ol><li>Open <code>Scripts/Net/net_authority.gd</code>.</li><li>Lines 46 to 55: show <code>judge_hits()</code>.</li><li>Back in the controller, line 111: show that local collisions are turned off in this mode.</li></ol><h3>Say</h3><blockquote>In this mode, local collision checks are turned off and the host is the judge. It rewinds to each confirmed tick and checks the hitboxes there, so a player can't die from a guess about the other player. The trade-off is that a remote bird can fly slightly past a pipe before the host's kill verdict arrives, increasing raw correction on impact.</blockquote><h3>Check before moving on</h3><p>The viewer knows the host decides the hits.</p><h2>Step 5. Show what gets measured</h2><p class=t><b>24:00 to 29:00</b></p><h3>Do</h3><ol><li>Open <code>Scripts/Net/net_telemetry.gd</code>.</li><li>Line 39: raw correction and phantom deaths.</li><li>Line 49: smoothing, which limits on-screen movement to 4 px per tick.</li></ol><h3>Say</h3><blockquote>There are two correction numbers. Raw error is how wrong the prediction was. Snap is what the player actually sees after smoothing. I'll show both, because showing only the small one would be misleading.</blockquote><h3>Check before moving on</h3><p>The viewer understands raw error versus on-screen snap.</p><h2>Step 6. Add the headless match benchmark</h2><p class=t><b>29:00 to 37:00</b></p><h3>Do</h3><ol><li>Create <code>Scripts/Net/netcode_bench.gd</code>.</li><li>Paste the code below.</li><li>Explain that two bots play over real localhost UDP through the WAN emulator.</li><li>Explain the final CRC check, which compares both players' confirmed state.</li><li>Press Cmd+S.</li></ol><details open><summary>netcode_bench.gd</summary><pre><code>extends SceneTree
-## Headless benchmark: two bot-played peers over real localhost UDP with WAN emulation.
+<div class="box test"><div class="tag">Expected (tested on Godot 4.7.2; counts vary a little)</div><pre><code>InputDelayLockstep    normal       92.6     39.6      0.0     0.0        0       0  match  FAIL
+InputDelayLockstep    burst       102.6     36.7      0.0     0.0        0       0  match  FAIL
+PredictionRollback    normal        0.2     60.0      4.0   297.8       11     172  DIFF   FAIL
+PredictionRollback    burst         0.1     60.0      4.0   162.0       13     154  DIFF   FAIL
+LagCompensatedHitbox  normal        0.2     60.0      4.0   153.8        0       9  match  FAIL
+LagCompensatedHitbox  burst         0.2     60.0      4.0   136.5        0       6  match  FAIL
+WINNER: none
+RESULT: FAIL</code></pre></div>
+<div class="box why"><div class="tag">Expert #9 · Diagnose</div><ul>
+<li>Lockstep still matches: it never ran on guesses, so it never needed a rewind.</li>
+<li>PredictionRollback: 172 desyncs and CRC <code>DIFF</code>. Every remote flap that arrived late was forgotten for ticks already simulated, so each peer kept its own wrong history. There are even 11 phantom deaths: birds died in a wrong history and were revived when the host's snapshot overwrote it.</li>
+<li>LagComp shows fewer desyncs (9) only because the host's kill verdicts still force some rewinds. It's partly hidden, but still wrong.</li>
+<li>Prediction is only safe <em>because</em> of rewind and re-simulate. Fix: restore line 15, <code>return mini(rewind, first_new) if confirmed &gt; first_new else rewind</code>, press Command-S, and the benchmark passes again.</li></ul></div>
+<h2>I · Package and verify</h2><p class="t">36:30–38:30 · ~40 s typing</p>
+<div class="box test"><div class="tag">Mac commands</div><pre><code>rm -f PenguinBird_Step3_NetcodeWinner.zip
+zip -rq PenguinBird_Step3_NetcodeWinner.zip . -x ".git/*" ".godot/*" "*.html" "*.md" "*.zip" "*.DS_Store"
+check="${TMPDIR}PenguinBird_Step3_Check"; rm -rf "$check" &amp;&amp; mkdir -p "$check"
+unzip -q PenguinBird_Step3_NetcodeWinner.zip -d "$check"
+sh "$check/tools/run_godot.sh" netcode_bench</code></pre>
+Expected: <code>WINNER: PredictionRollback</code>, <code>EXIT_CODE: 0 (PASS)</code>. After recording: <code>git add -A &amp;&amp; git commit -m "Phase 3 recorded"</code>.</div>
+<h2>Epilogue · Phase 3 complete (38:30–40:00)</h2><div class="epi">
+<p>Phase 3 is where the deterministic core pays off. Because <code>step_tick</code> is exact and the ring holds 2 s of history, I can <strong>run ahead on a guess and repair the past for free</strong>. The engineering is in deciding <em>what</em> may be guessed (movement), what must wait for the truth (deaths), and who decides (the host, on a scheduled tick).</p>
+<table><tr><th>Decision</th><th>Options weighed</th><th>Chosen and why</th><th>Evidence on camera</th></tr><tr><td>Netcode model</td><td>Input-delay lockstep · prediction + rollback · lag-compensated hitbox</td><td><strong>PredictionRollback.</strong> Zero local delay and full 60 Hz, with exact corrections. LagComp's extra authority buys nothing when players can't collide with each other.</td><td>Lockstep 90–110 ms and 35–40 ticks/s FAIL. Rollback &lt; 1 ms, 60 ticks/s, PASS on both networks.</td></tr><tr><td>Prediction</td><td>repeat last input · predict flap · predict no flap</td><td><strong>No flap.</strong> It's right about 97% of ticks, and a wrong guess is a small, smoothable correction.</td><td>Raw error 57–162 px, on-screen snap 4 px.</td></tr><tr><td>Deaths on predicted ticks</td><td>allow · allow then undo · forbid</td><td><strong>Forbid.</strong> A remote bird can only die on confirmed input, so no phantom deaths.</td><td>Phantom = 0 in all runs, and the HUD stays green.</td></tr><tr><td>Re-check after confirmation</td><td>only rewind on mispredicted flaps · also rewind to newly confirmed ticks</td><td><strong>Both.</strong> Newly confirmed ticks are re-run with full collision, so real deaths land on the same tick on both peers.</td><td>Checks: rewind to 0 when ticks 0–9 confirm; CRC match.</td></tr><tr><td>Mode switch</td><td>switch on key press · host picks a future tick</td><td><strong>Host-scheduled, 30 ticks ahead, 60-tick cooldown.</strong> Both peers switch on the same tick.</td><td>Pressing 1/2/3 live switches both windows, with 0 desyncs.</td></tr><tr><td>Prediction horizon</td><td>unlimited · 8 ticks · 20 ticks</td><td><strong>20 ticks (333 ms).</strong> It covers RTT plus bursts and bounds the re-simulation cost.</td><td>Rollback check stops at 20 with no remote input.</td></tr></table>
+<h3>What the next phase inherits (and the risk it carries)</h3><ul><li><strong>Phase 4</strong> keeps this exact loop and only changes the wire: binary frames instead of <code>var_to_bytes</code>, and stale-frame rejection.</li><li>The HUD's upload meter already shows about 9–10 KB/s with <code>var_to_bytes</code>. That's under the 15 KB/s budget but wasteful, and Phase 4 targets about 3.5.</li><li><strong>Risk:</strong> <code>bytes_to_var</code> parses whatever arrives on the port. It's an unnecessary attack surface on untrusted input, and Phase 4 removes it.</li></ul>
+<div class="box why"><div class="tag">Closing statement (about 60–90 s, your own words)</div><ul><li>I wrote the three netcode decisions live: input merging, host authority and the rollback core. I checked each one, played the match with the HUD, and ran a 6-run benchmark over real UDP on camera.</li>
+<li>The evidence: lockstep is consistent but 90 ms or more and in slow motion. Rollback is under 1 ms at 60 Hz with 0 phantoms, 0 desyncs and matching CRCs. Removing the rewind is proven to cause desyncs.</li>
+<li>Next, Phase 4: replace the wire format with compact binary frames and ship a clean release build.</li></ul></div>
+</div>
+<h2>Mac testing cheat sheet</h2>
+<table><tr><th>When</th><th>Command</th><th>Pass looks like</th></tr>
+<tr><td>Before recording</td><td><code>sh tools/run_godot.sh transport_bench</code></td><td>Phase 2 still PASS</td></tr>
+<tr><td>After net_inputs.gd</td><td><code>sh tools/run_godot.sh phase3_checks inputs</code></td><td>8 × PASS</td></tr>
+<tr><td>After net_authority.gd</td><td><code>sh tools/run_godot.sh phase3_checks authority</code></td><td>4 × PASS</td></tr>
+<tr><td>After net_rollback.gd</td><td><code>sh tools/run_godot.sh phase3_checks rollback</code></td><td>3 × PASS</td></tr>
+<tr><td>Gate</td><td><code>sh tools/run_godot.sh netcode_bench</code></td><td><code>WINNER: PredictionRollback</code>, exit 0</td></tr></table>
+<ul><li><strong>Start Match says &ldquo;The match loop is written in Phase 3&rdquo;</strong>: one of the three live files is missing or misnamed. Run <code>ls Scripts/Net/net_*.gd</code>.</li>
+<li><strong>A window doesn't react to Space</strong>: click inside that game window first so it has keyboard focus, and say so.</li></ul>
+<h2>Reference · Final live files (practise these before recording)</h2>
+<h3><code>Scripts/Net/net_inputs.gd</code> · 14 non-blank lines</h3>
+<pre><code>class_name NetInputs extends InputLog
 
-const SECONDS := 20
-const BASE_PORT := 17900
-const MAX_DELAY_MS := 50.0
-const MAX_SNAP_PX := 12.0
+func decode(start: int, count: int, bits: int, ack: int, now: int) -&gt; int:
+	var other := 1 - me
+	var rewind := NEVER
+	peer_ack = clampi(ack, peer_ack, next_local)
+	for i in clampi(count, 0, WINDOW):
+		var t := start + i
+		if t &lt; confirmed or t &gt;= confirmed + NetSim.RING or at(other, t) != -1: continue
+		var flap := (bits &gt;&gt; i) &amp; 1
+		store(other, t, flap)
+		if flap == 1 and t &lt; now: rewind = mini(rewind, t)
+	var first_new := confirmed
+	while at(other, confirmed) != -1: confirmed += 1
+	return mini(rewind, first_new) if confirmed &gt; first_new else rewind</code></pre>
+<h3><code>Scripts/Net/net_authority.gd</code> · 16 non-blank lines</h3>
+<pre><code>class_name NetAuthority extends AuthorityBase
 
-var _runs: Array[Dictionary] = []
-var _index := -1
-var _host: NetcodeController
-var _client: NetcodeController
-var _frames := 0
-var _started_ms := 0
-var _winner := &quot;&quot;
+func mode_at(t: int) -&gt; int: return _mode if t &gt;= _switch_tick else _old_mode
 
-func _initialize() -&gt; void:
-	for mode in 3:
-		for burst in [false, true]:
-			_runs.append({mode = mode, burst = burst})
-	print(&quot;mode                  network  delay_ms  ticks/s  snap_px  raw_px  phantom  desync  crc    result&quot;)
-	physics_frame.connect(_on_physics)
-	_next_run.call_deferred() # The root node is ready after _initialize.
+func schedule_switch(tick: int) -&gt; void:
+	if wanted != _mode and tick &gt;= _switch_tick + SWITCH_COOLDOWN_TICKS:
+		_old_mode = _mode
+		_mode = wanted
+		_switch_tick = tick + SWITCH_LEAD_TICKS
 
-func _next_run() -&gt; void:
-	_index += 1
-	if _index &gt;= _runs.size():
-		print(&quot;WINNER: &quot;, _winner if _winner != &quot;&quot; else &quot;none&quot;)
-		quit(0 if _winner != &quot;&quot; else 1)
-		return
-	var run := _runs[_index]
-	var port := BASE_PORT + _index
-	_host = _make_peer(run.burst)
-	_client = _make_peer(run.burst)
-	_host.wan.host(port)
-	_client.wan.join(&quot;127.0.0.1&quot;, port)
-	var cfg: PackedInt64Array = [900, 420, 300, 150, 300, 152, 7919 + _index, run.mode]
-	_host.begin(1, true, cfg)
-	_client.begin(1, false, cfg)
-	_frames = 0
-	_started_ms = Time.get_ticks_msec()
+func judge_hits(sim: NetSim, from_tick: int, to_tick: int) -&gt; int:
+	for t in range(from_tick, to_tick):
+		if mode_at(t) != NetcodeController.LAG_COMP: continue
+		var hits := sim.hit_mask(sim.saved(t))
+		for p in 2:
+			if hits &amp; (1 &lt;&lt; p) and kills[p] &lt; 0:
+				kills[p] = t
+				_rewind = mini(_rewind, t)
+	return maxi(from_tick, to_tick)</code></pre>
+<h3><code>Scripts/Net/net_rollback.gd</code> · 17 non-blank lines</h3>
+<pre><code>class_name NetRollback extends RefCounted
 
-func _make_peer(burst: bool) -&gt; NetcodeController:
-	var peer := NetcodeController.new()
-	var wan := WanEmulator.new()
-	wan.name = &quot;WanEmulator&quot;
-	wan.burst_enabled = burst
-	peer.add_child(wan)
-	root.add_child(peer)
-	return peer
+static func can_advance(c: NetcodeController, active: int) -&gt; bool:
+	return c.tick &lt; c.inputs.confirmed + (0 if active == NetcodeController.LOCKSTEP else c.max_rollback_ticks)
 
-func _on_physics() -&gt; void:
-	if _host == null or not _host.running:
-		return
-	_frames += 1
-	for peer in [_host, _client]:
-		_bot(peer)
-	if _frames &gt;= SECONDS * 60:
-		_finish()
+static func advance(c: NetcodeController) -&gt; void:
+	var t: int = c.sim.state[NetSim.TICK]
+	c.sim.save()
+	var p1 := c.inputs.predicted(0, t) | c.rules.kill_bit(0, t)
+	var p2 := c.inputs.predicted(1, t) | c.rules.kill_bit(1, t)
+	var known := 3 if t &lt; c.inputs.confirmed else 1 &lt;&lt; c.inputs.me
+	c.sim.step_tick(t, p1, p2, 0 if c.rules.mode_at(t) == NetcodeController.LAG_COMP else known)
+	c.stats.mark_action(t)
 
-func _bot(peer: NetcodeController) -&gt; void:
-	var me := peer.inputs.me
-	var k := 0 if peer.sim.pipe_x(0) &gt; (NetSim.BIRD_X[me] - 60) * NetSim.FP else 1
-	if peer.sim.state[NetSim.P1_Y + me * 2] &gt; (peer.sim.gap_y(k) + 12) * NetSim.FP:
-		peer.press_flap()
-
-func _finish() -&gt; void:
-	var run := _runs[_index]
-	var elapsed := (Time.get_ticks_msec() - _started_ms) / 1000.0
-	var delay := maxf(_host.stats.delay_ms, _client.stats.delay_ms)
-	var snap := maxf(_host.stats.max_snap_px, _client.stats.max_snap_px)
-	var raw := maxf(_host.stats.max_raw_error_px, _client.stats.max_raw_error_px)
-	var phantoms := _host.stats.phantoms + _client.stats.phantoms
-	var desyncs := _host.stats.desyncs + _client.stats.desyncs
-	var t := mini(mini(_host.inputs.confirmed, _client.inputs.confirmed), mini(_host.tick, _client.tick)) - 1
-	var crc_ok := StateCodec.checksum(_host.sim.saved(t)) == StateCodec.checksum(_client.sim.saved(t))
-	var ok := delay &lt;= MAX_DELAY_MS and snap &lt;= MAX_SNAP_PX and phantoms == 0 and desyncs == 0 and crc_ok
-	run.ok = ok
-	print(&quot;%-21s %-8s %8.1f  %7.1f  %7.1f  %6.1f  %7d  %6d  %-5s  %s&quot; % [NetcodeController.MODE_NAMES[run.mode],
-			&quot;burst&quot; if run.burst else &quot;normal&quot;, delay, _host.tick / elapsed, snap, raw, phantoms, desyncs,
-			&quot;match&quot; if crc_ok else &quot;DIFF&quot;, &quot;PASS&quot; if ok else &quot;FAIL&quot;])
-	if run.burst and ok and _runs[_index - 1].ok and _winner == &quot;&quot;:
-		_winner = NetcodeController.MODE_NAMES[run.mode]
-	_host.running = false
-	_client.running = false
-	_host.queue_free()
-	_client.queue_free()
-	_host = null
-	_client = null
-	_next_run.call_deferred()</code></pre></details><h3>Say</h3><blockquote>Each mode plays 20 seconds on a normal connection and 20 seconds with burst loss. At the end, both players' states have to produce the same checksum.</blockquote><h3>Check before moving on</h3><p>The script saves with no errors.</p><h2>Step 7. Run it and read the results</h2><p class=t><b>37:00 to 42:00</b></p><h3>Do</h3><ol><li>Run the commands below. It takes about 2 minutes, so explain the columns while it runs.</li><li>Read each mode's row.</li></ol><pre><code>godot=&quot;/Applications/Godot.app/Contents/MacOS/Godot&quot;
-&quot;$godot&quot; --headless --path . --import
-&quot;$godot&quot; --headless --path . -s res://Scripts/Net/netcode_bench.gd
-echo $?</code></pre><p>Expected output from my run. This uses real time and real sockets, so your numbers will vary. The pass and fail results and the winner should match.</p><pre><code>mode                  network  delay_ms  ticks/s  snap_px  raw_px  phantom  desync  crc    result
-InputDelayLockstep    normal       92.1     39.7      0.0     0.0        0       0  match  FAIL
-InputDelayLockstep    burst       113.5     34.8      0.0     0.0        0       0  match  FAIL
-PredictionRollback    normal        0.2     60.0      4.0    46.5        0       0  match  PASS
-PredictionRollback    burst         0.5     59.6      4.0    57.5        0       0  match  PASS
-LagCompensatedHitbox  normal        0.2     60.0      4.0    68.3        0       0  match  PASS
-LagCompensatedHitbox  burst         0.4     59.6      4.0   153.8        0       0  match  PASS
-WINNER: PredictionRollback</code></pre><h3>Say</h3><blockquote>Lockstep is perfectly correct, but it fails our 50-millisecond delay gate and drops to under 40 ticks a second. Rollback and lag compensation both hold about 60 ticks and pass every target. Rollback wins—it passes both networks, keeps worst-case raw correction smaller than lag compensation, and lets each player predict and correct on their own with no host verdict needed for every hit.</blockquote><h3>Explain why</h3><p>Both Rollback and LagComp pass the 50 ms delay and 12 px smoothed snap gates, so choosing Rollback avoids host-verdict round trips on every collision.</p><h3>Check before moving on</h3><p>PredictionRollback is the winner.</p><h2>Step 8. Show it live in two windows</h2><p class=t><b>42:00 to 46:00</b></p><h3>Do</h3><ol><li>Select <code>NetcodeController</code> in <code>menu.tscn</code> and check that <b>Debug Tools</b> is on. Without it there is no HUD and keys 1, 2 and 3 do nothing.</li><li>In Godot, open <b>Debug &gt; Customize Run Instances</b>, enable multiple instances, and set the count to 2.</li><li>Press Cmd+B.</li><li>In window 1, click <b>Multiplayer</b>, then <b>Host</b>.</li><li>In window 2, click <b>Multiplayer</b>, then <b>Join</b>.</li><li>In window 1, click <b>Start Match</b>.</li><li>Press <b>1</b>, <b>2</b>, and <b>3</b> to switch modes and watch the HUD.</li><li>On the host, turn on Burst Loss.</li></ol><h3>Say</h3><blockquote>Here's the same comparison in the real game. Watch how lockstep feels heavy, and how rollback responds immediately.</blockquote><h3>Check before moving on</h3><p>Both windows play the match and the HUD changes with each mode.</p><h2>Step 9. Package the zip and prove it works</h2><p class=t><b>46:00 to 49:00</b></p><h3>Do</h3><ol><li>Run the commands below. The check takes about 2 minutes, so cut or speed up the wait in editing.</li></ol><pre><code>godot=&quot;/Applications/Godot.app/Contents/MacOS/Godot&quot;
-rm -f PenguinBird_Step3_NetcodeWinner.zip
-COPYFILE_DISABLE=1 tar -a -c -f PenguinBird_Step3_NetcodeWinner.zip --exclude=.git --exclude=.godot --exclude=&quot;*.html&quot; --exclude=&quot;*.zip&quot; --exclude=.DS_Store .
-
-check=&quot;${TMPDIR}PenguinBird_Step3_NetcodeWinner_Check&quot;
-rm -rf &quot;$check&quot;
-mkdir -p &quot;$check&quot;
-tar -x -f PenguinBird_Step3_NetcodeWinner.zip -C &quot;$check&quot;
-&quot;$godot&quot; --headless --path &quot;$check&quot; --import
-&quot;$godot&quot; --headless --path &quot;$check&quot; -s res://Scripts/Net/netcode_bench.gd
-echo $?</code></pre><h3>Say</h3><blockquote>One last clean-copy test, so the result doesn't depend on anything left behind in my project folder.</blockquote><h3>Check before moving on</h3><p>The extracted copy prints <code>WINNER: PredictionRollback</code>.</p><h2>Step 10. Close the video</h2><p class=t><b>49:00 to 50:00</b></p><h3>Do</h3><ol><li>Show the zip file.</li><li>Recap the winner and trade-off.</li></ol><h3>Say</h3><blockquote>Prediction and rollback wins. It responds instantly, keeps both players in sync, and hides corrections with smoothing. The trade-off is that the game sometimes rewrites a few frames of what you just saw.</blockquote><h3>Check before moving on</h3><p><code>PenguinBird_Step3_NetcodeWinner.zip</code> is visible on screen.</p>
-<h2>Keep your claims accurate</h2><ul><li>The near-zero rollback delay measures <b>simulation response only</b>. It excludes display and input-device latency, so don't call it total latency.</li><li>Say this was <b>bots on one computer with an emulated connection</b>, not two real players over the internet.</li><li>Say matches send <b>MatchCodec binary frames</b>, which are covered in Phase 4, not the Phase 2 <code>PacketCodec</code> format.</li><li>Raw correction (<code>raw_px</code>) changes a lot from run to run, so don't claim one mode's raw correction is always lower than another's.</li></ul></body></html>
+static func apply_rewind(c: NetcodeController, to_tick: int) -&gt; void:
+	if to_tick &gt;= c.tick: return
+	var before := c.sim.state.duplicate()
+	c.sim.load_tick(to_tick)
+	while c.sim.state[NetSim.TICK] &lt; c.tick: advance(c)
+	c.stats.record_rewind(before, c.sim)</code></pre>
+</body></html>

@@ -1,4 +1,5 @@
 class_name NetView extends Node2D
+## Support file for Phase 3 (prepared before recording, used from Phase 3 on).
 ## Draws the shared 2-player arena from the controller's current sim state.
 
 @export var background: Texture2D

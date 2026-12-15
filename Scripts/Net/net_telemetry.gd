@@ -1,4 +1,5 @@
 class_name NetTelemetry extends RefCounted
+## Support file for Phase 3 (prepared before recording, used from Phase 3 on).
 ## Benchmark counters shown by the HUD. Timing metrics reset on each mode switch.
 
 var delay_ms := 0.0 ## Average input-to-action delay.

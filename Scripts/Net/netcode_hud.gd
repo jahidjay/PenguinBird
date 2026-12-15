@@ -1,4 +1,5 @@
 class_name NetcodeHud extends PanelContainer
+## Support file for Phase 3 (prepared before recording, used from Phase 3 on).
 ## Corner telemetry overlay with pass/fail colors against the benchmark targets.
 
 @export var controller: NetcodeController

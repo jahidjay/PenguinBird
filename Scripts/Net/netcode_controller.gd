@@ -1,5 +1,10 @@
 class_name NetcodeController extends Node
-## Runs a match: one tick loop, three netcode modes, rollback on late inputs.
+## Support file for Phase 3 (prepared before recording, used from Phase 3 on).
+## Runs a match: one 60 Hz tick loop, three netcode modes, rollback on late inputs.
+## The decisions are written live and loaded at run time:
+##   net_rollback.gd  predict / rewind / re-simulate
+##   net_inputs.gd    merge the peer's redundant input window
+##   net_authority.gd host-scheduled mode switches and lag-compensated kills
 
 signal match_over(p1_score: int, p2_score: int)
 
@@ -22,17 +27,18 @@ const MODE_NAMES := ["InputDelayLockstep", "PredictionRollback", "LagCompensated
 @export var pipe_gap := 152
 
 var sim: NetSim
-var inputs: NetInputs
-var rules: NetAuthority
+var inputs: InputLog
+var rules: AuthorityBase
 var stats := NetTelemetry.new()
 var running := false
 var is_host := false
 var tick := 0
 
 var _link := NetLink.new(self)
+var _rollback: Variant ## NetRollback script (static functions).
 var _match := 0
 var _judged := 0
-var _rewind_to := NetInputs.NEVER
+var _rewind_to := InputLog.NEVER
 var _pending_us := 0
 var _shown_mode := -1
 var _over := false
@@ -48,16 +54,24 @@ func _ready() -> void:
 func make_config() -> PackedInt64Array:
 	return [gravity, flap_speed, max_fall, pipe_speed, pipe_spacing, pipe_gap, randi(), mode]
 
+## True once the Phase 3 live files exist, so the Phase 2 lobby can run before them.
+static func live_ready() -> bool:
+	for f in ["net_rollback", "net_inputs", "net_authority"]:
+		if not ResourceLoader.exists("res://Scripts/Net/%s.gd" % f):
+			return false
+	return true
+
 func begin(match_id: int, host_peer: bool, cfg: PackedInt64Array) -> void:
+	_rollback = load("res://Scripts/Net/net_rollback.gd")
 	sim = NetSim.new(cfg)
-	inputs = NetInputs.new(0 if host_peer else 1)
-	rules = NetAuthority.new(cfg[7])
+	inputs = load("res://Scripts/Net/net_inputs.gd").new(0 if host_peer else 1)
+	rules = load("res://Scripts/Net/net_authority.gd").new(cfg[7])
 	stats = NetTelemetry.new()
 	_match = match_id
 	is_host = host_peer
 	tick = 0
 	_judged = 0
-	_rewind_to = NetInputs.NEVER
+	_rewind_to = InputLog.NEVER
 	_pending_us = 0
 	_shown_mode = -1
 	_over = false
@@ -93,41 +107,24 @@ func _physics_process(_delta: float) -> void:
 	if inputs.write_local(target, _pending_us > 0) and _pending_us > 0:
 		stats.mark_press(target, _pending_us)
 		_pending_us = 0
-	if tick < inputs.confirmed + (0 if active == LOCKSTEP else max_rollback_ticks):
-		_advance()
+	if _rollback.can_advance(self, active):
+		_rollback.advance(self)
 		tick += 1
 	stats.ease_error(smoothing_px_per_tick)
 	_link.send(_match, _judged, snapshot_every_ticks)
 	_check_match_over()
 
-## Steps one tick. Unknown remote input is predicted as "no flap".
-func _advance() -> void:
-	var t: int = sim.state[NetSim.TICK]
-	sim.save()
-	var p1 := inputs.predicted(0, t) | rules.kill_bit(0, t)
-	var p2 := inputs.predicted(1, t) | rules.kill_bit(1, t)
-	# A predicted remote bird can't die: only confirmed input may kill it.
-	var known := 3 if t < inputs.confirmed else 1 << inputs.me
-	sim.step_tick(t, p1, p2, 0 if rules.mode_at(t) == LAG_COMP else known)
-	stats.mark_action(t)
-
-## Restores the earliest changed tick and re-simulates up to the present.
 func _apply_rewind() -> void:
-	if _rewind_to < tick:
-		var before := sim.state.duplicate()
-		sim.load_tick(_rewind_to)
-		while sim.state[NetSim.TICK] < tick:
-			_advance()
-		stats.record_rewind(before, sim)
-	_rewind_to = NetInputs.NEVER
+	_rollback.apply_rewind(self, _rewind_to)
+	_rewind_to = InputLog.NEVER
 
 func _on_packet(p: PackedInt64Array) -> void:
-	if not running or p.size() < NetAuthority.HEADER or p[1] != _match:
+	if not running or p.size() < AuthorityBase.HEADER or p[1] != _match:
 		return
 	_rewind_to = mini(_rewind_to, _link.read(p))
 	if _link.is_snapshot(p):
 		_apply_rewind()
-		_rewind_to = _link.check_snapshot(p.slice(NetAuthority.HEADER))
+		_rewind_to = _link.check_snapshot(p.slice(AuthorityBase.HEADER))
 
 func _check_match_over() -> void:
 	var t := mini(inputs.confirmed, tick) - 1

@@ -1,5 +1,7 @@
 extends Node
+## Support file for Phases 2-4 (prepared before recording).
 ## Main menu and UDP lobby: connects two peers and starts them together.
+## Phase 2 shows the lobby; the match itself runs once the Phase 3 live files exist.
 
 enum { PKT_HELLO = 1, PKT_WELCOME, PKT_START, PKT_ACK }
 
@@ -81,6 +83,10 @@ func _process(_delta: float) -> void:
 		_status.text = "Starting in %d..." % ceili((_begin_at - now) / 1000.0)
 		if now >= _begin_at:
 			_begin_at = -1
+			if not NetcodeController.live_ready():
+				_status.text = "Match %d: both peers started together.\n(The match loop is written in Phase 3.)" % _match
+				_start_btn.disabled = not _is_host
+				return
 			_lobby.hide()
 			ctl.begin(_match, _is_host, _config)
 

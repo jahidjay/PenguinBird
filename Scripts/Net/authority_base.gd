@@ -1,69 +1,45 @@
-class_name NetAuthority extends RefCounted
-## Host-owned match rules: synchronized mode switches and lag-compensated kills.
+@abstract class_name AuthorityBase extends RefCounted
+## Support file for Phase 3 (prepared before recording, used from Phase 3 on).
+## Host-owned match rules: packet header, mode-switch requests and kill flags.
+## Written live in net_authority.gd: mode_at(), schedule_switch(), judge_hits().
 
-const HEADER := 9 # type, match, old mode, mode, switch tick, kill 1, kill 2, wanted, burst
-const SWITCH_LEAD_TICKS := 30 # Gives the client time to hear about a switch.
+const HEADER := 9 ## type, match, old mode, mode, switch tick, kill 1, kill 2, wanted, burst
+const SWITCH_LEAD_TICKS := 30 ## Gives the client time to hear about a switch.
 const SWITCH_COOLDOWN_TICKS := 60
 
 var wanted: int
-var kills := [-1, -1]
+var kills := [-1, -1] ## Tick each bird was judged dead, or -1.
 
 var _old_mode: int
 var _mode: int
 var _switch_tick := 0
 var _request := 0
 var _peer_request := 0
-var _rewind := NetInputs.NEVER
+var _rewind := InputLog.NEVER
 
+@abstract func mode_at(t: int) -> int
+@abstract func schedule_switch(tick: int) -> void
+@abstract func judge_hits(sim: NetSim, from_tick: int, to_tick: int) -> int
 
 func _init(start_mode: int) -> void:
 	wanted = start_mode
 	_old_mode = start_mode
 	_mode = start_mode
 
-
-func mode_at(t: int) -> int:
-	return _mode if t >= _switch_tick else _old_mode
-
-
 func kill_bit(p: int, t: int) -> int:
 	return NetSim.KILL if kills[p] == t else 0
-
 
 func request_mode(new_mode: int) -> void:
 	wanted = new_mode
 	_request += 1
 
-
-func schedule_switch(tick: int) -> void:
-	if wanted != _mode and tick >= _switch_tick + SWITCH_COOLDOWN_TICKS:
-		_old_mode = _mode
-		_mode = wanted
-		_switch_tick = tick + SWITCH_LEAD_TICKS
-
-
-## Rewinds hitboxes to each confirmed tick and issues kill verdicts.
-func judge_hits(sim: NetSim, from_tick: int, to_tick: int) -> int:
-	for t in range(from_tick, to_tick):
-		if mode_at(t) != NetcodeController.LAG_COMP:
-			continue
-		var hits := sim.hit_mask(sim.saved(t))
-		for p in 2:
-			if hits & (1 << p) and kills[p] < 0:
-				kills[p] = t
-				_rewind = mini(_rewind, t)
-	return maxi(from_tick, to_tick)
-
-
 func take_rewind() -> int:
 	var t := _rewind
-	_rewind = NetInputs.NEVER
+	_rewind = InputLog.NEVER
 	return t
-
 
 func header(type: int, match_id: int, burst: bool) -> PackedInt64Array:
 	return [type, match_id, _old_mode, _mode, _switch_tick, kills[0], kills[1], (_request << 2) | wanted, int(burst)]
-
 
 ## Applies the peer's header. Returns the earliest tick needing re-simulation.
 func read_header(p: PackedInt64Array, is_host: bool) -> int:
@@ -71,8 +47,8 @@ func read_header(p: PackedInt64Array, is_host: bool) -> int:
 		if p[7] >> 2 > _peer_request: # Sequenced, so a reordered packet can't undo a switch.
 			_peer_request = p[7] >> 2
 			wanted = clampi(p[7] & 3, 0, 2)
-		return NetInputs.NEVER
-	var rewind := NetInputs.NEVER
+		return InputLog.NEVER
+	var rewind := InputLog.NEVER
 	if p[4] > _switch_tick:
 		_old_mode = clampi(p[2], 0, 2)
 		_mode = clampi(p[3], 0, 2)

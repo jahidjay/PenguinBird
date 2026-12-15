@@ -1,6 +1,7 @@
 class_name WanEmulator extends Node
-## PacketPeerUDP wrapper that adds latency, jitter, reordering and burst loss on send.
-## Packets travel as MatchCodec binary frames; older or malformed frames are rejected.
+## Support file for Phase 2 (prepared before recording). Phase 4 rewrites _pack / _unpack live.
+## PacketPeerUDP wrapper that adds latency, jitter, reordering and burst loss on send,
+## and measures upload KB/s. One computer can now behave like a bad internet link.
 
 signal packet_received(packet: PackedInt64Array)
 
@@ -18,8 +19,8 @@ const UDP_IP_OVERHEAD := 28 ## Bytes of IPv4 + UDP header on every packet.
 var sent := 0
 var dropped := 0
 var bytes_sent := 0 ## Payload plus 28 bytes of UDP/IP header per packet.
-var stale_rejected := 0 ## Arrived after a newer packet, so ignored.
-var malformed := 0 ## Failed MatchCodec.decode.
+var stale_rejected := 0 ## Arrived after a newer packet, so ignored (Phase 4).
+var malformed := 0 ## Could not be decoded.
 var upload_kbps := 0.0 ## Measured over the last second.
 
 var _udp := PacketPeerUDP.new()
@@ -27,8 +28,6 @@ var _queue: Array[Dictionary] = []
 var _peer_ip := ""
 var _peer_port := 0
 var _in_burst := false
-var _seq := 0
-var _newest := -1 ## Newest sequence number received.
 var _window_bytes := 0
 var _window_start := 0
 
@@ -56,8 +55,7 @@ func send(packet: PackedInt64Array) -> void:
 	if _peer_port == 0:
 		return
 	sent += 1
-	_seq = (_seq + 1) & 0xFFFF
-	var bytes := MatchCodec.encode(_seq, packet)
+	var bytes := _pack(packet)
 	bytes_sent += bytes.size() + UDP_IP_OVERHEAD
 	_window_bytes += bytes.size() + UDP_IP_OVERHEAD
 	if emulate and _should_drop():
@@ -85,14 +83,21 @@ func _physics_process(_delta: float) -> void:
 			_set_peer(ip, port) # Host locks onto the first peer.
 		elif port != _peer_port or ip != _peer_ip:
 			continue
-		var frame := MatchCodec.decode(bytes)
-		if frame.is_empty():
-			malformed += 1
-		elif _newest >= 0 and not _is_newer(frame.seq, _newest):
-			stale_rejected += 1 # Older or duplicate. Every packet repeats unacked inputs, so newer wins.
-		else:
-			_newest = frame.seq
-			packet_received.emit(frame.values)
+		_unpack(bytes)
+
+
+## ---- Wire format. Phase 4 rewrites these two functions with binary MatchCodec frames. ----
+func _pack(packet: PackedInt64Array) -> PackedByteArray:
+	return var_to_bytes(packet)
+
+
+func _unpack(bytes: PackedByteArray) -> void:
+	var value: Variant = bytes_to_var(bytes)
+	if value is PackedInt64Array:
+		packet_received.emit(value)
+	else:
+		malformed += 1
+## ---- End of wire format. ----
 
 
 ## Each due packet leaves independently, so jitter produces real reordering.
@@ -122,9 +127,3 @@ func _set_peer(ip: String, port: int) -> void:
 	_peer_ip = ip
 	_peer_port = port
 	_udp.set_dest_address(ip, port)
-
-
-## Wrap-safe uint16 compare: 0 counts as newer than 65535.
-func _is_newer(a: int, b: int) -> bool:
-	var diff := (a - b) & 0xFFFF
-	return diff != 0 and diff < 0x8000
