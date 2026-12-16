@@ -12,13 +12,30 @@ const WIDTHS := [
 	[4, 4, 4, 4, 4, 4, 4, 4],
 	[4, 2, 2, 2, 2, 2, 4, 4],
 ]
-## Low bits dropped from motion fields. QUANT16 keeps 1/16 px instead of 1/256 px.
+## RAW64: 8 x 8 B = 64 B, the whole budget. PACK32: 8 x 4 B = 32 B; every field fits
+## (Y at most 430 x 256 = 110,080; PRNG is 31 bits). QUANT16: 2-byte motion = 22 B.
+## Low bits dropped from motion fields. QUANT16 keeps 1/16 px instead of 1/256 px,
+## so Y (6,880 max) and the pipe phase (-8,000 min) fit in a signed 16-bit field.
 const SHIFTS := [0, 0, 4]
+const CRC_POLY := 0xEDB88320 ## IEEE 802.3 CRC32 polynomial in its bit-reversed (LSB-first) form.
 
 static var crc_table := PackedInt64Array()
 
+## Builds the 256-entry CRC32 lookup table once, when the class loads,
+## so crc32() in state_codec.gd is one table lookup per byte.
+static func _static_init() -> void:
+	for n in 256:
+		var c := n
+		for _bit in 8:
+			c = (c >> 1) ^ CRC_POLY if c & 1 else c >> 1
+		crc_table.append(c)
+
 static func size_of(mode: int) -> int:
 	return [64, 32, 22][mode]
+
+## Bits to drop from `field` in `mode`: 4 for QUANT16 motion fields, else 0.
+static func shift_of(mode: int, field: int) -> int:
+	return SHIFTS[mode] if is_motion(field) else 0
 
 ## True for the five motion fields (P1_Y .. PIPE_PHASE) that QUANT16 may shift.
 static func is_motion(field: int) -> bool:

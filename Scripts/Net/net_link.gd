@@ -45,5 +45,5 @@ func check_snapshot(snapshot: PackedInt64Array) -> int:
 	if _c.sim.saved(t) == snapshot:
 		return InputLog.NEVER
 	_c.stats.desyncs += 1
-	_c.sim.ring[t & NetSim.RING_MASK] = snapshot
+	_c.sim.ring[t & (NetSim.RING - 1)] = snapshot
 	return t

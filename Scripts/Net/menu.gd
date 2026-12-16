@@ -6,10 +6,10 @@ extends Node
 enum { PKT_HELLO = 1, PKT_WELCOME, PKT_START, PKT_ACK }
 
 @export_file("*.tscn") var single_player_scene := "res://Scenes/main.tscn"
-@export var port := 7777
+@export var port := 7777 ## Any free port above 1024; the host binds it, the client uses a random one.
 @export var default_ip := "127.0.0.1"
-@export var start_lead_ms := 3000
-@export var resend_ms := 150
+@export var start_lead_ms := 3000 ## 3 s countdown: plenty of time for START to arrive even after resends.
+@export var resend_ms := 150 ## Just over one 120 ms round trip, so a lost HELLO/START is retried quickly.
 
 var _is_host := false
 var _connected := false

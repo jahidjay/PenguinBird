@@ -3,20 +3,29 @@ class_name BenchKit extends RefCounted
 ## Settings, autopilot recorder, float control run and result printing for
 ## replay_harness.gd. The rewind / re-simulate / CRC compare loop is written live.
 
-const SEEDS := 20
-const TICKS := 3600 ## One minute of play per seed.
+const SEEDS := 20 ## 20 different pipe layouts, so the PRNG path is really exercised.
+const TICKS := 3600 ## One minute of play per seed at 60 Hz.
 const DEPTH := 120 ## Rewind depth in ticks (2 s). Must stay below the 128-tick ring.
-const EVERY := 30 ## Rewind every 30 ticks.
+const EVERY := 30 ## Rewind every 30 ticks (0.5 s): 116 rewinds per seed.
 const TUNINGS := {
-	"default": [900, 420, 300, 150, 300, 152],
-	"retuned": [910, 425, 305, 155, 300, 152], # Not multiples of 16 units.
+	"default": [900, 420, 300, 150, 300, 152], # The solo game's feel. Per tick: 64, 1792, 1280, 640 units.
+	"retuned": [910, 425, 305, 155, 300, 152], # Gravity 65 units: not a multiple of 16, so QUANT16 can't pass by luck.
 }
 
 static var _crc_ok := false
 static var _clean := [true, true, true]
 static var _started := 0
 
-## Builds the NetSim config for one seed: tuning + a seed that is unique per run.
+## Runs every codec on every tuning through `bench` and returns the exit code.
+static func run(crc32: Callable, bench: Callable) -> int:
+	header(crc32)
+	for mode in 3:
+		for tuning: String in TUNINGS:
+			report(mode, tuning, bench.call(mode, TUNINGS[tuning]))
+	return verdict()
+
+## Builds the NetSim config for one seed: tuning + a seed that is unique per run
+## (7919 is a prime, so seeds are spread out).
 static func cfg(tuning: Array, run: int) -> PackedInt64Array:
 	var c := PackedInt64Array(tuning)
 	c.append((run + 1) * 7919)

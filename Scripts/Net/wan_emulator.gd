@@ -8,13 +8,13 @@ signal packet_received(packet: PackedInt64Array)
 const UDP_IP_OVERHEAD := 28 ## Bytes of IPv4 + UDP header on every packet.
 
 @export var emulate := true
-@export var base_rtt_ms := 120.0
-@export var jitter_ms := 35.0
-@export_range(0.0, 100.0) var packet_loss_percent := 3.0
+@export var base_rtt_ms := 120.0 ## A typical cross-country home connection.
+@export var jitter_ms := 35.0 ## Bigger than the 16.7 ms send interval, so packets reorder.
+@export_range(0.0, 100.0) var packet_loss_percent := 3.0 ## Bad Wi-Fi.
 @export_group("Burst Loss")
 @export var burst_enabled := false
-@export_range(1.0, 50.0) var burst_loss_percent := 10.0
-@export_range(2.0, 30.0) var burst_mean_packets := 5.0
+@export_range(1.0, 50.0) var burst_loss_percent := 10.0 ## Average loss while bursts are on.
+@export_range(2.0, 30.0) var burst_mean_packets := 5.0 ## Mean burst length: longer than a 4-input window.
 
 var sent := 0
 var dropped := 0

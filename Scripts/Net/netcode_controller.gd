@@ -14,10 +14,10 @@ const MODE_NAMES := ["InputDelayLockstep", "PredictionRollback", "LagCompensated
 ## Video/testing only. Off: no HUD, no emulated lag, hotkeys off, rollback mode.
 @export var debug_tools := true
 @export_enum("InputDelayLockstep", "PredictionRollback", "LagCompensatedHitbox") var mode := 1
-@export var input_delay_ticks := 3
-@export var max_rollback_ticks := 20
-@export var snapshot_every_ticks := 6
-@export var smoothing_px_per_tick := 4.0
+@export var input_delay_ticks := 3 ## Lockstep: input scheduled 50 ms ahead to hide part of the network wait.
+@export var max_rollback_ticks := 20 ## 333 ms of prediction: covers a 120 ms RTT plus a burst.
+@export var snapshot_every_ticks := 6 ## Host sends a CRC-checked snapshot 10 times a second.
+@export var smoothing_px_per_tick := 4.0 ## On-screen correction speed: well under the 12 px snap gate.
 @export_group("Simulation")
 @export var gravity := 900
 @export var flap_speed := 420
@@ -76,6 +76,10 @@ func begin(match_id: int, host_peer: bool, cfg: PackedInt64Array) -> void:
 	_shown_mode = -1
 	_over = false
 	running = true
+
+## Input for player p on tick t: known or predicted ("no flap"), plus any host KILL verdict.
+func input_for(p: int, t: int) -> int:
+	return inputs.predicted(p, t) | rules.kill_bit(p, t)
 
 func press_flap() -> void:
 	if running and _pending_us == 0:

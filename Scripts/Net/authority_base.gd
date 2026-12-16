@@ -4,8 +4,8 @@
 ## Written live in net_authority.gd: mode_at(), schedule_switch(), judge_hits().
 
 const HEADER := 9 ## type, match, old mode, mode, switch tick, kill 1, kill 2, wanted, burst
-const SWITCH_LEAD_TICKS := 30 ## Gives the client time to hear about a switch.
-const SWITCH_COOLDOWN_TICKS := 60
+const SWITCH_LEAD_TICKS := 30 ## 500 ms: more than one RTT, so the client hears about a switch in time.
+const SWITCH_COOLDOWN_TICKS := 60 ## 1 s: mashing 1/2/3 can't flood switches.
 
 var wanted: int
 var kills := [-1, -1] ## Tick each bird was judged dead, or -1.

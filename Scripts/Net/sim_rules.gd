@@ -6,25 +6,25 @@
 
 enum { TICK, P1_Y, P1_VY, P2_Y, P2_VY, PIPE_PHASE, PRNG, STATUS, SIZE }
 
-const FP := 256 ## Fixed point: 1 px = 256 units.
-const FLAP := 1 ## Input bit: flap this tick.
-const KILL := 2 ## Input bit: host verdict, bird dies this tick (used in Phase 3).
-const BIRD_X := [96, 152]
-const BIRD_HALF_W := 20
+const FP := 256 ## 1 px = 256 units. 2^8, so scaling is a shift, and 1/256 px is finer than any screen.
+const FLAP := 1 ## Input bit 0: flap this tick.
+const KILL := 2 ## Input bit 1: host verdict, bird dies this tick (used in Phase 3).
+const BIRD_X := [96, 152] ## Bird columns in px, 56 apart so the two 40 px birds never overlap.
+const BIRD_HALF_W := 20 ## Hitbox 40 x 28 px, matching the bird sprite.
 const BIRD_HALF_H := 14
-const PIPE_HALF_W := 39
-const PIPE_LEFT := -40
-const FIRST_PIPE_X := 460
-const GROUND_Y := 430
-const GAP_MIN := 90
+const PIPE_HALF_W := 39 ## Pipe sprite is 78 px wide.
+const PIPE_LEFT := -40 ## A pipe is recycled once it is fully past the left edge.
+const FIRST_PIPE_X := 460 ## Starts off the 288 px screen: about 2 s of free flight first.
+const GROUND_Y := 430 ## Top of the ground on the 512 px tall screen.
+const GAP_MIN := 90 ## Gap centre range: a 152 px gap stays fully between the top (0) and the ground (430).
 const GAP_MAX := 330
 
 ## STATUS bits: 0-1 dead flags, 2-15 P1 score, 16+ P2 score.
 var state := PackedInt64Array()
-var gravity: int ## Units per tick, per tick.
-var flap_speed: int ## Units per tick.
-var max_fall: int ## Units per tick.
-var pipe_speed: int ## Units per tick.
+var gravity: int ## Units per tick, per tick. Default 900 px/s2 -> 64.
+var flap_speed: int ## Units per tick. Default 420 px/s -> 1792.
+var max_fall: int ## Units per tick. Default 300 px/s -> 1280.
+var pipe_speed: int ## Units per tick. Default 150 px/s -> 640.
 var spacing: int ## Units between pipes.
 var gap: int ## Pixels.
 
@@ -34,7 +34,8 @@ var gap: int ## Pixels.
 @abstract func saved(tick_index: int) -> PackedInt64Array
 
 ## cfg = [gravity px/s2, flap px/s, max fall px/s, pipe px/s, spacing px, gap px, seed]
-## Floats are used once here to convert per-second tuning into per-tick integers.
+## Floats are used once here to convert per-second tuning into per-tick integers:
+## per tick = per second / 60, per tick squared = per second squared / 3600.
 ## After this, the simulation never touches a float.
 func _init(cfg: PackedInt64Array) -> void:
 	gravity = roundi(cfg[0] * FP / 3600.0)
@@ -49,7 +50,7 @@ func _init(cfg: PackedInt64Array) -> void:
 	state[P1_VY] = -flap_speed
 	state[P2_VY] = -flap_speed
 	state[PIPE_PHASE] = (PIPE_LEFT - FIRST_PIPE_X) * FP
-	state[PRNG] = cfg[6] & 0x7fffffff
+	state[PRNG] = cfg[6] & 0x7fffffff ## 31 bits, the range of the LCG in net_sim.gd.
 
 ## Pre-sized ring storage, so saving a tick never allocates a new slot.
 static func blank_ring(size: int) -> Array[PackedInt64Array]:
@@ -79,6 +80,7 @@ func pipe_x(k: int, s := state) -> int:
 	return PIPE_LEFT * FP + k * spacing - s[PIPE_PHASE]
 
 ## Pipe k's gap center in pixels, derived from the PRNG state stored in `s`.
+## `r >> 8` drops the LCG's weak low bits (bit 0 just alternates).
 func gap_y(k: int, s := state) -> int:
 	var r: int = s[PRNG]
 	for i in k + 1:
@@ -86,7 +88,10 @@ func gap_y(k: int, s := state) -> int:
 	return GAP_MIN + (r >> 8) % (GAP_MAX - GAP_MIN + 1)
 
 ## Scrolls pipes, awards points, and rolls the PRNG when a pipe is recycled.
+## Pipes stop once both birds are dead (STATUS bits 0 and 1).
 func move_pipes() -> void:
+	if (state[STATUS] & 3) == 3:
+		return
 	state[PIPE_PHASE] += pipe_speed
 	for p in 2:
 		if is_dead(p):

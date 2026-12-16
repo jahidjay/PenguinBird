@@ -4,7 +4,7 @@
 ## stale slot from 128 ticks ago can never be mistaken for the current tick.
 ## Written live in net_inputs.gd: decode(), which merges the peer's redundant window.
 
-const NEVER := 1 << 62
+const NEVER := 1 << 62 ## "No rewind": bigger than any real tick.
 const WINDOW := 62 ## Ticks of input carried by every packet (fits one 64-bit int).
 
 var confirmed := 0 ## First tick whose remote input is still unknown.
@@ -24,7 +24,7 @@ func _init(local_player: int) -> void:
 
 ## Returns 0 or 1, or -1 when the input for tick t is unknown.
 func at(p: int, t: int) -> int:
-	var entry := _log[p][t & NetSim.RING_MASK]
+	var entry := _log[p][t & (NetSim.RING - 1)]
 	return entry & 1 if entry >> 1 == t else -1
 
 ## Unknown input is predicted as "no flap" (the most common input by far).
@@ -32,7 +32,7 @@ func predicted(p: int, t: int) -> int:
 	return maxi(at(p, t), 0)
 
 func store(p: int, t: int, flap: int) -> void:
-	_log[p][t & NetSim.RING_MASK] = (t << 1) | flap
+	_log[p][t & (NetSim.RING - 1)] = (t << 1) | flap
 
 ## Fills local input up to target. Returns true if target was newly written.
 func write_local(target: int, flap: bool) -> bool:

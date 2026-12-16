@@ -25,14 +25,14 @@ func reset_mode() -> void:
 
 
 func mark_press(t: int, usec: int) -> void:
-	_press_us[t & NetSim.RING_MASK] = usec
+	_press_us[t & (NetSim.RING - 1)] = usec
 
 
 ## Called when tick t simulates. Only the first simulation of a press counts.
 func mark_action(t: int) -> void:
-	var pressed := _press_us[t & NetSim.RING_MASK]
+	var pressed := _press_us[t & (NetSim.RING - 1)]
 	if pressed > 0:
-		_press_us[t & NetSim.RING_MASK] = 0
+		_press_us[t & (NetSim.RING - 1)] = 0
 		_delay_samples += 1
 		delay_ms += ((Time.get_ticks_usec() - pressed) / 1000.0 - delay_ms) / _delay_samples
 

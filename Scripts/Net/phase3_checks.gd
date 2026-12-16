@@ -11,6 +11,8 @@ var _fails := 0
 
 func _initialize() -> void:
 	var which := OS.get_cmdline_user_args()
+	if _missing(which, {"inputs": ["net_inputs"], "authority": ["net_authority"], "rollback": ["net_inputs", "net_authority", "net_rollback"]}):
+		return
 	if which.is_empty() or "inputs" in which:
 		_check_inputs(load("res://Scripts/Net/net_inputs.gd"))
 	if which.is_empty() or "authority" in which:
@@ -87,3 +89,19 @@ func _expect(label: String, ok: bool) -> void:
 	print("  [%s] %s" % ["PASS" if ok else "FAIL", label])
 	if not ok:
 		_fails += 1
+
+## Fails clearly (exit code 1) when a live file for the selected checks isn't written yet.
+func _missing(which: PackedStringArray, needs: Dictionary) -> bool:
+	var gone: Array[String] = []
+	for group: String in needs:
+		if which.is_empty() or group in which:
+			for f: String in needs[group]:
+				if not ResourceLoader.exists("res://Scripts/Net/%s.gd" % f) and not f in gone:
+					gone.append(f)
+	for f in gone:
+		print("  [FAIL] Scripts/Net/%s.gd is not written yet" % f)
+	if gone.is_empty():
+		return false
+	print("CHECKS: FAIL (%d live file(s) missing)" % gone.size())
+	quit(1)
+	return true

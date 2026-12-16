@@ -8,19 +8,19 @@
 
 enum { BARE, SLIDING, ADAPTIVE, ACKED }
 const POLICIES := ["BareSingleTick", "SlidingWindow4", "Adaptive30Hz", "AckedWindow32"]
-const SEEDS := 20
-const TICKS := 3600
-const DRAIN := 60
-const ADAPTIVE_MAX := 8
+const SEEDS := 20 ## 20 seeded runs per policy, so one lucky loss pattern can't decide.
+const TICKS := 3600 ## 60 s of play at 60 Hz.
+const DRAIN := 60 ## 1 s extra after the last input, so late packets can still land.
+const ADAPTIVE_MAX := 8 ## Adaptive30Hz grows its window 2 -> 8 on loss.
 const FIRST_SEQ := 65000 ## Forces the uint16 wrap during every run.
-const RTT_MS := 120.0
-const JITTER_MS := 35.0
-const BASE_LOSS := 0.03
-const BURST_LOSS := 0.10
-const BURST_MEAN_TICKS := 5.0
-const MAX_KBPS := 15.0
-const MAX_DROP_PCT := 0.5
-const UDP_IP_OVERHEAD := 28
+const RTT_MS := 120.0 ## A typical cross-country home connection.
+const JITTER_MS := 35.0 ## Larger than the 16.7 ms send interval, so packets really reorder.
+const BASE_LOSS := 0.03 ## 3%: bad Wi-Fi.
+const BURST_LOSS := 0.10 ## 10% average loss, arriving in bursts.
+const BURST_MEAN_TICKS := 5.0 ## Bursts last ~5 packets: longer than SlidingWindow4 can cover.
+const MAX_KBPS := 15.0 ## Upload budget per player.
+const MAX_DROP_PCT := 0.5 ## At most 1 input in 200 may be lost for good.
+const UDP_IP_OVERHEAD := 28 ## IPv4 header 20 B + UDP header 8 B, counted on every packet.
 
 var rng := RandomNumberGenerator.new()
 var codec: Variant ## PacketCodec script (written live).
