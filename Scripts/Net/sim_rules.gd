@@ -1,11 +1,12 @@
 @abstract class_name SimRules extends RefCounted
 ## Support file for Phase 1 (prepared before recording).
-## Holds the match rules: state layout, tuning, collision and scoring.
-## The deterministic core (step_tick, PRNG, 128-tick ring buffer) is written
-## live in net_sim.gd, which extends this class.
+## Holds the match rules: state layout, 128-tick ring storage, tuning, collision and scoring.
+## The deterministic core (step_tick, PRNG, saved lookup) is written
+## live in net_sim.gd (4 lines), which extends this class.
 
 enum { TICK, P1_Y, P1_VY, P2_Y, P2_VY, PIPE_PHASE, PRNG, STATUS, SIZE }
 
+const RING := 128 ## 2.13 s at 60 Hz: covers the 120-tick rewind; power of two for & (RING - 1).
 const FP := 256 ## 1 px = 256 units. 2^8, so scaling is a shift, and 1/256 px is finer than any screen.
 const FLAP := 1 ## Input bit 0: flap this tick.
 const KILL := 2 ## Input bit 1: host verdict, bird dies this tick (used in Phase 3).
@@ -21,6 +22,7 @@ const GAP_MAX := 330
 
 ## STATUS bits: 0-1 dead flags, 2-15 P1 score, 16+ P2 score.
 var state := PackedInt64Array()
+var ring := blank_ring(RING)
 var gravity: int ## Units per tick, per tick. Default 900 px/s2 -> 64.
 var flap_speed: int ## Units per tick. Default 420 px/s -> 1792.
 var max_fall: int ## Units per tick. Default 300 px/s -> 1280.
@@ -54,12 +56,27 @@ func _init(cfg: PackedInt64Array) -> void:
 
 ## Pre-sized ring storage, so saving a tick never allocates a new slot.
 static func blank_ring(size: int) -> Array[PackedInt64Array]:
-	var ring: Array[PackedInt64Array] = []
-	ring.resize(size)
-	return ring
+	var slots: Array[PackedInt64Array] = []
+	slots.resize(size)
+	return slots
+
+## Copies the current state into its power-of-two ring slot (duplicate avoids shared references).
+func save() -> void:
+	ring[state[TICK] & (RING - 1)] = state.duplicate()
 
 func load_tick(tick_index: int) -> void:
 	state = saved(tick_index).duplicate()
+
+## Integer fixed-point world step for `next_tick` (semi-implicit Euler: velocity first, then position).
+func step_world(next_tick: int, p1_input: int, p2_input: int, collide_mask: int) -> void:
+	state[TICK] = next_tick
+	move_pipes()
+	state[STATUS] |= (p1_input & KILL) >> 1 | (p2_input & KILL)
+	for i: int in [P1_Y, P2_Y]:
+		var flapped := ((p2_input if i == P2_Y else p1_input) & FLAP) != 0 and not is_dead(i >> 1)
+		state[i + 1] = -flap_speed if flapped else mini(state[i + 1] + gravity, max_fall)
+		state[i] = mini(state[i] + state[i + 1], (GROUND_Y - BIRD_HALF_H) * FP)
+	state[STATUS] |= hit_mask(state) & collide_mask
 
 ## Bitmask of living birds overlapping a pipe or the ground in snapshot `s`.
 func hit_mask(s: PackedInt64Array) -> int:
@@ -83,7 +100,7 @@ func pipe_x(k: int, s := state) -> int:
 ## `r >> 8` drops the LCG's weak low bits (bit 0 just alternates).
 func gap_y(k: int, s := state) -> int:
 	var r: int = s[PRNG]
-	for i in k + 1:
+	for _i in k + 1:
 		r = next_random(r)
 	return GAP_MIN + (r >> 8) % (GAP_MAX - GAP_MIN + 1)
 

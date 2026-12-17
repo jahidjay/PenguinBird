@@ -26,8 +26,24 @@ var rng := RandomNumberGenerator.new()
 var codec: Variant ## PacketCodec script (written live).
 var tracker: Variant ## AckTracker script (written live).
 
+## Written live in transport_bench.gd (5 lines): window() and accept().
 @abstract func window(me: Dictionary, t: int, policy: int) -> int
 @abstract func accept(me: Dictionary, p: Dictionary) -> void
+
+## AckedWindow32 size: everything from the oldest unconfirmed input up to t, capped at 32.
+func acked_window(me: Dictionary, t: int) -> int:
+	while me.oldest < t and me.covered[me.oldest] == 1:
+		me.oldest += 1
+	return clampi(t - me.oldest + 1, 1, 32)
+
+## Marks every input mask carried by packet `seq` as received and counts any stale out-of-order tick.
+func record_inputs(me: Dictionary, seq: int, masks: PackedByteArray) -> void:
+	var tick: int = (seq - FIRST_SEQ) & 0xFFFF
+	if tick <= me.newest:
+		me.stale += 1
+	me.newest = tick
+	for i in mini(masks.size(), tick + 1):
+		me.got[tick - i] = 1
 
 func _initialize() -> void:
 	codec = load("res://Scripts/Net/packet_codec.gd")

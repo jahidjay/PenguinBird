@@ -1,7 +1,7 @@
-class_name BenchKit extends RefCounted
+@abstract class_name BenchKit extends SceneTree
 ## Support file for Phase 1 (prepared before recording).
 ## Settings, autopilot recorder, float control run and result printing for
-## replay_harness.gd. The rewind / re-simulate / CRC compare loop is written live.
+## replay_harness.gd (4 lines), which implements rewind_ok() live.
 
 const SEEDS := 20 ## 20 different pipe layouts, so the PRNG path is really exercised.
 const TICKS := 3600 ## One minute of play per seed at 60 Hz.
@@ -12,20 +12,45 @@ const TUNINGS := {
 	"retuned": [910, 425, 305, 155, 300, 152], # Gravity 65 units: not a multiple of 16, so QUANT16 can't pass by luck.
 }
 
-static var _crc_ok := false
-static var _clean := [true, true, true]
-static var _started := 0
+var _sim_script: Script
+var _codec_script: Variant
+var _crc_ok := false
+var _clean := [true, true, true]
+var _started := 0
 
-## Runs every codec on every tuning through `bench` and returns the exit code.
-static func run(crc32: Callable, bench: Callable) -> int:
-	header(crc32)
+## Written live in replay_harness.gd: encode+decode snapshot at `from`, replay to `to`, check CRC.
+@abstract func rewind_ok(sim: SimRules, mode: int, from: int, to: int, gold: Dictionary) -> bool
+
+func _initialize() -> void:
+	_sim_script = load("res://Scripts/Net/net_sim.gd")
+	_codec_script = load("res://Scripts/Net/state_codec.gd")
+	_header()
 	for mode in 3:
 		for tuning: String in TUNINGS:
-			report(mode, tuning, bench.call(mode, TUNINGS[tuning]))
-	return verdict()
+			_report(mode, tuning, _run_case(mode, TUNINGS[tuning]))
+	quit(_verdict())
 
-## Builds the NetSim config for one seed: tuning + a seed that is unique per run
-## (7919 is a prime, so seeds are spread out).
+func _run_case(mode: int, tuning: Array) -> int:
+	var bad := 0
+	for run in SEEDS:
+		var gold := record(_sim_script.new(cfg(tuning, run)), CodecSpec.checksum)
+		var sim: SimRules = _sim_script.new(cfg(tuning, run))
+		for t in TICKS:
+			sim.save()
+			step(sim, t, gold.inputs[t])
+			if t >= DEPTH and t % EVERY == 0:
+				if not rewind_ok(sim, mode, t + 1 - DEPTH, t, gold):
+					bad += 1
+	return bad
+
+## Re-simulates `from .. to` (saving each tick) and returns the full-precision CRC32.
+func replay_crc(sim: SimRules, from: int, to: int, inputs: PackedInt32Array) -> int:
+	for i in range(from, to + 1):
+		sim.save()
+		step(sim, i, inputs[i])
+	return CodecSpec.checksum(sim.state)
+
+## Builds the NetSim config for one seed: tuning + a seed that is unique per run (7919 is prime).
 static func cfg(tuning: Array, run: int) -> PackedInt64Array:
 	var c := PackedInt64Array(tuning)
 	c.append((run + 1) * 7919)
@@ -35,9 +60,8 @@ static func cfg(tuning: Array, run: int) -> PackedInt64Array:
 static func step(sim: SimRules, t: int, bits: int) -> void:
 	sim.step_tick(t, bits & 0xFF, bits >> 8, 0)
 
-## Input recorder: plays one run with a simple autopilot and stores the inputs
-## and the CRC32 of every tick. This is the "gold" timeline to compare against.
-static func record(sim: SimRules, checksum: Callable) -> Dictionary:
+## Input recorder: plays one run with a simple autopilot and stores every input and CRC32.
+static func record(sim: SimRules, checksum_fn: Callable) -> Dictionary:
 	var inputs := PackedInt32Array()
 	var crcs := PackedInt64Array()
 	inputs.resize(TICKS)
@@ -50,24 +74,21 @@ static func record(sim: SimRules, checksum: Callable) -> Dictionary:
 				bits |= SimRules.FLAP << (p * 8)
 		inputs[t] = bits
 		step(sim, t, bits)
-		crcs[t] = checksum.call(sim.state)
+		crcs[t] = checksum_fn.call(sim.state)
 	return {inputs = inputs, crcs = crcs}
 
-## Prints the CRC32 self-test and the float control result, then the table header.
-static func header(crc32: Callable) -> void:
+func _header() -> void:
 	_started = Time.get_ticks_msec()
-	_crc_ok = crc32.call("123456789".to_ascii_buffer()) == 0xCBF43926
+	_crc_ok = _codec_script.crc32("123456789".to_ascii_buffer()) == 0xCBF43926
 	print("CRC32 self-test (\"123456789\" -> CBF43926): ", "PASS" if _crc_ok else "FAIL")
 	print("Float control drift after 60s: %.3f px" % _float_drift())
 	print("tuning   mode     bytes  bad_crc")
 
-static func report(mode: int, tuning: String, bad: int) -> void:
+func _report(mode: int, tuning: String, bad: int) -> void:
 	_clean[mode] = _clean[mode] and bad == 0
 	print("%-8s %-8s %5d  %7d" % [tuning, CodecSpec.NAMES[mode], CodecSpec.size_of(mode), bad])
 
-## Winner = smallest codec with 0 bad CRCs on every tuning and within 64 bytes.
-## Returns the process exit code: 0 PASS, 1 FAIL.
-static func verdict() -> int:
+func _verdict() -> int:
 	var winner := -1
 	for mode in 3:
 		if _clean[mode] and CodecSpec.size_of(mode) <= 64:

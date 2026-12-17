@@ -1,7 +1,7 @@
 @abstract class_name AuthorityBase extends RefCounted
 ## Support file for Phase 3 (prepared before recording, used from Phase 3 on).
 ## Host-owned match rules: packet header, mode-switch requests and kill flags.
-## Written live in net_authority.gd: mode_at(), schedule_switch(), judge_hits().
+## Written live in net_authority.gd (4 lines): mode_at(), schedule_switch(), judge_hits().
 
 const HEADER := 9 ## type, match, old mode, mode, switch tick, kill 1, kill 2, wanted, burst
 const SWITCH_LEAD_TICKS := 30 ## 500 ms: more than one RTT, so the client hears about a switch in time.
@@ -37,6 +37,23 @@ func take_rewind() -> int:
 	var t := _rewind
 	_rewind = InputLog.NEVER
 	return t
+
+## Schedules a mode change `lead` ticks in the future once `cooldown` ticks have elapsed.
+func try_switch(tick: int, cooldown: int, lead: int) -> void:
+	if wanted != _mode and tick >= _switch_tick + cooldown:
+		_old_mode = _mode
+		_mode = wanted
+		_switch_tick = tick + lead
+
+## Tests saved confirmed snapshots across `from_tick .. to_tick` when `mode_fn` selects LAG_COMP.
+func judge_range(sim: NetSim, from_tick: int, to_tick: int, mode_fn: Callable) -> int:
+	for t in range(from_tick, to_tick):
+		var hits := sim.hit_mask(sim.saved(t)) if mode_fn.call(t) == NetcodeController.LAG_COMP else 0
+		for p in 2:
+			if hits & (1 << p) and kills[p] < 0:
+				kills[p] = t
+				_rewind = mini(_rewind, t)
+	return maxi(from_tick, to_tick)
 
 func header(type: int, match_id: int, burst: bool) -> PackedInt64Array:
 	return [type, match_id, _old_mode, _mode, _switch_tick, kills[0], kills[1], (_request << 2) | wanted, int(burst)]

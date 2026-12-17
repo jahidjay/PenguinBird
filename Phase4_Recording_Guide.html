@@ -34,8 +34,8 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 @media print{#bar{display:none}.mine:empty{display:none}.step{break-inside:avoid}}
 </style></head><body>
 <h1>PenguinBird Phase 4 · Narration Script</h1>
-<p class="meta"><strong>Binary Live Match and Clean Release Build</strong> · one take, ~38 min · typing ~4.5 min (~12%) · Godot 4.7.2 on the left half (you type in its Script Editor), Terminal on the right half · Builds on your Phase 1–3 files · Deliverable <code>PenguinBird_Step4_Release.zip</code> · Gate: <code>RESULT: PASS</code>, exit code 0. That means upload ≤ 15 KB/s (about 3.4), 0 malformed, 0 desyncs, 0 phantoms and a matching CRC on the normal, burst and release networks.</p>
-<p>How to read this page: each step tells you what to <b style="color:var(--blue)">DO</b> (what you click and where it is), what to <b style="color:var(--red)">TYPE</b> (one burst, 45 s or less), what to <b style="color:var(--pink)">SAY</b> (read it or put it in your own words), and what you should <b style="color:var(--green)">SEE</b>. Teal <b style="color:var(--teal)">WHY THESE VALUES</b> boxes explain every number you type. The dashed box under each step is for your own notes, which save in this browser.</p>
+<p class="meta"><strong>Binary Live Match and Clean Release Build</strong> · one take, ~34 min · live GDScript: <strong>12 lines total</strong> (3 + 5 + 4 lines) · typing ~2 min (~6%) · Godot 4.7.2 on the left half (you type in its Script Editor), Terminal on the right half · Builds on your Phase 1–3 files · Deliverable <code>PenguinBird_Step4_Release.zip</code> · Gate: <code>RESULT: PASS</code>, exit code 0. That means upload ≤ 15 KB/s (about 3.4), 0 malformed, 0 desyncs, 0 phantoms and a matching CRC on the normal, burst and release networks.</p>
+<p>How to read this page: each step tells you what to <b style="color:var(--blue)">DO</b> (what you click and where it is), what to <b style="color:var(--red)">TYPE</b> (one short burst, 30 s or less), what to <b style="color:var(--pink)">SAY</b> (read it or put it in your own words), and what you should <b style="color:var(--green)">SEE</b>. Teal <b style="color:var(--teal)">WHY THESE VALUES</b> boxes explain every number you type. The dashed box under each step is for your own notes, which save in this browser.</p>
 
 <h2>Before you press record</h2>
 <ol>
@@ -50,16 +50,16 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 <div class="warn"><span class="lbl">Rules while recording</span>
 <ul>
 <li><b>Say What + Where on every action</b>, including the small ones: "In the FileSystem dock at the bottom-left I double-click…", "I click line 4 in the Script Editor", "Command-S to save in Godot", "I click the Terminal window on the right half", "Up arrow and Enter", "I close the game window with its red button".</li>
-<li><b>Typing:</b> each red TYPE box is one burst of 45 s or less. Don't read code aloud while you type. Stop, take your hands off the keyboard, then do the SAY box. Practise each burst with a stopwatch.</li>
-<li><b>Godot auto-indents.</b> After a line ending in <code>:</code>, Godot indents the next line for you, and Enter keeps the current indent. Don't type extra tabs. To go back a level, press Backspace (or Shift+Tab) at the start of the line.</li>
+<li><b>Typing:</b> each live block is one 3–5 line burst (~20–25 s). Don't read code aloud while you type. Stop, take your hands off the keyboard, then do the SAY box. Practise each burst with a stopwatch.</li>
+<li><b>Godot auto-indents.</b> After a line ending in <code>:</code>, Godot indents the next line for you, and Enter keeps the current indent. Don't type extra tabs.</li>
 <li><b>Windows:</b> Godot on the left, Terminal on the right, never Finder. Keep a game window open less than 30 s and close it while you say so.</li>
-<li><b>Be upfront:</b> support code is prepared. Only <code>varint.gd</code>, <code>match_codec.gd</code> and <code>the wire-format block of wan_emulator.gd</code> are written live, each 15 lines or fewer.</li>
+<li><b>Be upfront:</b> support code is prepared. Only <code>varint.gd</code> (3 lines), <code>match_codec.gd</code> (5 lines) and the wire-format block of <code>wan_emulator.gd</code> (4 lines) are written live — 12 lines total.</li>
 </ul></div>
 <table><tr><th>Expert moment the reviewer looks for</th><th>Where you say it</th></tr>
 <tr><td>1 · Why <code>var_to_bytes</code> has to leave the live path</td><td>Step 1</td></tr>
-<tr><td>2 · Zigzag, and a logical shift in GDScript</td><td>Step 3, burst 1</td></tr>
-<tr><td>3 · The 10-byte limit makes decoding loop-proof</td><td>Step 3, burst 2</td></tr>
-<tr><td>4 · Canonical re-encode: <code>encode(decode(x)) == x</code></td><td>Step 4, burst 4</td></tr>
+<tr><td>2 · Zigzag, and a logical shift in GDScript</td><td>Step 3</td></tr>
+<tr><td>3 · The 10-byte limit makes decoding loop-proof</td><td>Step 3</td></tr>
+<tr><td>4 · Canonical re-encode: <code>encode(decode(x)) == x</code></td><td>Step 4</td></tr>
 <tr><td>5 · Dropping late frames is safe here</td><td>Step 5</td></tr>
 <tr><td>6 · Reading the wire benchmark</td><td>Step 6</td></tr>
 <tr><td>7 · Diagnosing the missing canonical check</td><td>Step 7</td></tr>
@@ -71,14 +71,14 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 <div class="do"><span class="lbl">Do</span>Click the Terminal window (right half) and run <code>sh tools/run_godot.sh netcode_bench</code>. While it runs, click the <b>Script</b> tab in Godot → FileSystem dock → double-click <code>Scripts/Net/wan_emulator.gd</code> → Cmd+L, type <code>89</code>, Enter. Point at the "Wire format" block (lines 89–100).</div>
 <div class="say"><span class="lbl">Say · Expert moment 1</span>
 <p>"Godot is on the left, Terminal on the right. First I re-run the Phase 3 gate. While it runs, I open wan_emulator.gd from the FileSystem dock and press Command-L to jump to line 89, the wire format block. WINNER PredictionRollback, exit code 0, so the match I'm building on is proven."</p>
-<p>"Phases 1 to 3 left three gaps. The live match still sends var_to_bytes, right here on line 91. The debug tools are always on. And there's no clean build to hand over. Phase 4 closes all three. Today I write two files live, varint and match_codec, each 15 lines or fewer, and replace this 12-line block."</p>
-<p>"Why does var_to_bytes have to go? It's Godot's general serializer. Every value carries a 4-byte type tag and 8 bytes of payload, even a 0 or a 1, so one tick packet is 112 bytes when the information is about 20. bytes_to_var also runs a general-purpose parser on bytes from anyone who sends to my port. That's more parser than a game packet needs. And the packet has no sequence number, so a late frame looks just like a fresh one."</p></div>
+<p>"Phases 1 to 3 left three gaps. The live match still sends var_to_bytes, right here on line 91. The debug tools are always on. And there's no clean build to hand over. Phase 4 closes all three. Today I write 12 lines live across varint, match_codec and this wire-format block."</p>
+<p>"Why does var_to_bytes have to go? It's Godot's general serializer. Every value carries a 4-byte type tag and 8 bytes of payload, even a 0 or a 1, so one tick packet is 112 bytes when the information is about 20. bytes_to_var also runs a general-purpose parser on bytes from anyone who sends to my port. And the packet has no sequence number, so a late frame looks just like a fresh one."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 2 · The frame plan in <code>match_spec.gd</code> <span class="time">4:00 – 5:30 · no typing</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock → double-click <code>Scripts/Net/match_spec.gd</code>. Point at the layout comment and the three constants.</div>
+<div class="step"><h3>Step 2 · The frame plan in <code>match_spec.gd</code> <span class="time">4:00 – 6:00 · no typing</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock → double-click <code>Scripts/Net/match_spec.gd</code>. Point at the layout comment, the three constants, <code>put_uvarint</code>, <code>get_uvarint</code> and <code>unpack_frame</code>.</div>
 <div class="say"><span class="lbl">Say</span>
-<p>"The frame layout is prepared as a spec. Byte 0 is a magic number, bytes 1 and 2 a 16-bit sequence number, byte 3 the value count, then one variable-length integer per value. The codec I write live extends it."</p></div>
+<p>"The frame layout and unsigned byte loops are prepared in match_spec. Byte 0 is a magic number, bytes 1 and 2 a 16-bit sequence number, byte 3 the value count, then one variable-length integer per value. <code>put_uvarint</code> writes 7 bits per byte with a logical shift mask, and <code>get_uvarint</code> caps decoding at 10 bytes. My live files add signed zigzag varints and canonical frame validation."</p></div>
 <div class="why"><span class="lbl">Why these values</span><ul>
 <li><code>MAGIC = 0x50</code>: the letter 'P'. One byte that cheaply rejects stray traffic on the port, like a packet from an old build or a port scan.</li>
 <li><code>HEADER = 4</code>: magic 1 + seq 2 + count 1.</li>
@@ -86,94 +86,58 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 <li>16-bit seq: the same wrap-safe sequence numbers as Phase 2, so I can reuse <code>AckTracker.is_newer</code>.</li></ul></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 3 · Write <code>varint.gd</code> live (15 lines, 2 bursts) <span class="time">5:30 – 11:00</span></h3>
+<div class="step"><h3>Step 3 · Write <code>varint.gd</code> live (3 lines, 1 burst) <span class="time">6:00 – 10:30</span></h3>
 <div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>RefCounted</code>, untick Template, path <code>res://Scripts/Net/varint.gd</code> → <b>Create</b>. Cmd+A.</div>
-<div class="say"><span class="lbl">Say</span><p>"In the FileSystem dock I right-click Net, Create New Script, inherit from RefCounted, untick the template, name it varint.gd and click Create. I select the generated line and type over it."</p></div>
-<div class="type"><span class="lbl">Type · burst 1 · lines 1–7 · ~30 s</span><pre><code>class_name Varint extends RefCounted
-static func write(out: PackedByteArray, v: int) -&gt; void:
-	var z := (v &lt;&lt; 1) ^ (v &gt;&gt; 63)
-	while z &amp; ~0x7F != 0:
-		out.append((z &amp; 0x7F) | 0x80)
-		z = (z &gt;&gt; 7) &amp; 0x01FFFFFFFFFFFFFF
-	out.append(z)</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S, then Expert moment 2</span>
-<p>"Command-S. A varint stores 7 bits per byte, low bits first, and the top bit 0x80 means 'more bytes follow'. So any number under 128 takes one byte. It's the same scheme Protocol Buffers uses."</p>
-<p>"First, though, zigzag. Our packets are full of minus 1, meaning 'no kill yet'. In two's complement, minus 1 is 64 one-bits, which would be a 10-byte varint. Zigzag maps 0, minus 1, 1, minus 2 to 0, 1, 2, 3, so minus 1 becomes 1 byte."</p>
-<p>"And a GDScript detail: the right shift is arithmetic, so it copies the sign bit. For a huge value, z would never reach zero and the loop would never end. Masking after the shift makes it a logical shift, so the loop always finishes within 10 bytes."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"In the FileSystem dock I right-click Net, Create New Script, inherit from RefCounted, untick the template, name it varint.gd and click Create. I select the generated line and type the three lines."</p></div>
+<div class="type"><span class="lbl">Type · burst 1 · lines 1–3 · ~20 s</span><pre><code>class_name Varint extends RefCounted
+static func write(out: PackedByteArray, v: int) -&gt; void: MatchSpec.put_uvarint(out, (v &lt;&lt; 1) ^ (v &gt;&gt; 63))
+static func read(b: PackedByteArray, at: int) -&gt; Array: return MatchSpec.unzigzag(MatchSpec.get_uvarint(b, at))</code></pre></div>
+<div class="say"><span class="lbl">Say · Command-S, then Expert moments 2 and 3</span>
+<p>"Command-S. Base-128 varints store 7 bits per byte with top bit 0x80 meaning 'more bytes follow', so small numbers take 1 byte — just like Protocol Buffers. Our packets are full of minus 1, meaning 'no kill yet'. In raw two's complement, minus 1 is 64 one-bits, which would expand to 10 bytes. Line 2's zigzag expression <code>(v &lt;&lt; 1) ^ (v &gt;&gt; 63)</code> maps 0, −1, 1, −2 onto 0, 1, 2, 3, shrinking minus 1 to a single byte."</p>
+<p>"Two engine details in MatchSpec keep this loop-proof on untrusted UDP bytes. First, GDScript's right shift is arithmetic and sign-extends bit 63, so <code>put_uvarint</code> masks the top 7 bits after shifting to turn it into a logical shift that always terminates. Second, <code>get_uvarint</code> loops <code>range(0, 70, 7)</code> — at most 10 bytes — so an all-0xFF attack packet returns empty instead of looping forever."</p></div>
 <div class="why"><span class="lbl">Why these values</span><ul>
-<li><code>v &gt;&gt; 63</code>: all ones for a negative number and all zeros for a positive one, which is the zigzag sign trick.</li>
-<li><code>0x7F</code> / <code>0x80</code>: the low 7 data bits / the "more bytes follow" flag.</li>
-<li><code>0x01FFFFFFFFFFFFFF</code>: 57 one-bits, so after shifting by 7 the top 7 bits are cleared, making it a logical shift.</li></ul></div>
-<div class="type"><span class="lbl">Type · burst 2 · lines 8–15 · ~40 s</span>Click the end of line 7, press Enter, Backspace to column 0. If you're slow, pause after line 11.<pre><code>static func read(bytes: PackedByteArray, at: int) -&gt; Array:
-	var z := 0
-	for shift in range(0, 70, 7):
-		if at &gt;= bytes.size(): return []
-		z |= (bytes[at] &amp; 0x7F) &lt;&lt; shift
-		at += 1
-		if bytes[at - 1] &lt; 0x80: return [((z &gt;&gt; 1) &amp; 0x7FFFFFFFFFFFFFFF) ^ -(z &amp; 1), at]
-	return []</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S, then Expert moment 3</span>
-<p>"Command-S. read collects 7 bits per byte until a byte below 0x80 ends the number. Then it undoes the zigzag and returns the value and the next position, or an empty array if the bytes run out."</p>
-<p>"The range of 0 to 70 in steps of 7 allows at most 10 bytes, because 64 bits divided by 7 is 10. Without that limit, a packet of all 0xFF would keep shifting forever. Making 'bad input can't make me loop' a property of the loop itself, not a hope about the input, is what makes it safe to parse bytes from strangers."</p></div>
+<li><code>v &gt;&gt; 63</code>: all ones (−1) for negative ints and 0 for non-negative ints — the branchless zigzag sign fold.</li>
+<li>10-byte cap (in MatchSpec): ⌈64 / 7⌉ = 10 bytes covers every 64-bit integer while bounding worst-case parse work.</li></ul></div>
 <div class="do"><span class="lbl">Do</span>"I click the Terminal on the right." Run <code>sh tools/run_godot.sh phase4_checks varint</code></div>
 <div class="see"><span class="lbl">See</span>11 × <code>[PASS]</code>: 0, −1, 63 and −64 → 1 byte, 64 and 300 → 2 bytes, the 64-bit extremes → 10 bytes, truncated and 11-continuation inputs → <code>[]</code> · <code>CHECKS: PASS</code></div>
 <div class="say"><span class="lbl">Say</span><p>"The boundaries are where varint bugs live: 63 and 64, minus 64, and the 64-bit extremes. All exact, and garbage is rejected."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 4 · Write <code>match_codec.gd</code> live (15 lines, 2 bursts) <span class="time">11:00 – 16:30</span></h3>
+<div class="step"><h3>Step 4 · Write <code>match_codec.gd</code> live (5 lines, 1 burst) <span class="time">10:30 – 15:00</span></h3>
 <div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>MatchSpec</code>, Template off, path <code>res://Scripts/Net/match_codec.gd</code> → <b>Create</b>. Cmd+A.</div>
-<div class="type"><span class="lbl">Type · burst 3 · lines 1–5 · ~30 s</span><pre><code>class_name MatchCodec extends MatchSpec
-static func encode(seq: int, values: PackedInt64Array) -&gt; PackedByteArray:
-	var out := PackedByteArray([MAGIC, seq &amp; 0xFF, (seq &gt;&gt; 8) &amp; 0xFF, values.size()])
-	for v in values: Varint.write(out, v)
-	return out</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S</span>
-<p>"Command-S. encode builds the 4-byte header from an array literal: the magic byte, the sequence number split into a low and high byte (little-endian, like Phase 2), and the count. Then one varint per value. A tick packet drops from 112 bytes to about 20."</p></div>
-<div class="type"><span class="lbl">Type · burst 4 · lines 6–15 · ~45 s</span>Click the end of line 5, press Enter, Backspace to column 0. Line 15 is long, so pause after <code>values = values}</code> if you need to.<pre><code>static func decode(bytes: PackedByteArray) -&gt; Dictionary:
-	if bytes.size() &lt; HEADER or bytes[0] != MAGIC or bytes[3] &gt; MAX_VALUES: return {}
-	var values := PackedInt64Array()
-	var at := HEADER
-	for _i in bytes[3]:
-		var r := Varint.read(bytes, at)
-		if r.is_empty(): return {}
-		values.append(r[0])
-		at = r[1]
-	return {seq = bytes.decode_u16(1), values = values} if encode(bytes.decode_u16(1), values) == bytes else {}</code></pre></div>
+<div class="type"><span class="lbl">Type · burst 2 · lines 1–5 · ~25 s</span><pre><code>class_name MatchCodec extends MatchSpec
+static func encode(seq: int, vals: PackedInt64Array) -&gt; PackedByteArray: return pack_frame(seq, vals, Varint.write)
+static func decode(b: PackedByteArray) -&gt; Dictionary:
+	var f := unpack_frame(b, Varint.read)
+	return f if not f.is_empty() and encode(f.seq, f.values) == b else {}</code></pre></div>
 <div class="say"><span class="lbl">Say · Command-S, then Expert moment 4</span>
-<p>"Command-S. decode checks the header, then reads exactly count varints. Any failure returns an empty dictionary. Then the last line does the trick: I re-encode what I decoded, and accept the frame only if that produces the exact same bytes."</p>
-<p>"A decoder can be fooled by trailing bytes after the last value, or by a padded varint, like 0 written as 80 00. Each would need its own special check, and it's easy to miss one. If encode of decode of x equals x, then x is the only valid encoding of its message. One comparison rejects every non-canonical form at once, including ones I haven't thought of. In Godot, == on two PackedByteArrays compares them byte by byte."</p></div>
+<p>"Command-S. <code>encode</code> writes the 4-byte header — magic byte, little-endian uint16 seq, value count — followed by one zigzag varint per value, cutting a tick packet from 112 bytes down to 20."</p>
+<p>"In <code>decode</code>, <code>unpack_frame</code> checks the magic byte and value count cap and reads the varints, then line 5 enforces canonical encoding: I re-encode what I just decoded and accept the frame only if <code>encode(f.seq, f.values) == b</code> byte-for-byte."</p>
+<p>"Without that check, a parser can be fooled by trailing junk bytes after the last value, or overlong padded varints like 0 encoded as <code>80 00</code>. Checking each edge case by hand is fragile; requiring <code>encode(decode(b)) == b</code> proves <code>b</code> is the unique canonical representation and rejects every non-canonical mutation in one comparison."</p></div>
 <div class="do"><span class="lbl">Do</span>"I click the Terminal on the right." Run <code>sh tools/run_godot.sh phase4_checks codec</code></div>
 <div class="see"><span class="lbl">See</span><code>frame: 13 bytes vs var_to_bytes 56 bytes</code>, then 6 × <code>[PASS]</code>: round trip at seq 65535, trailing byte / cut short / padded varint / wrong magic / count 33 all rejected · <code>CHECKS: PASS</code></div>
-<div class="say"><span class="lbl">Say</span><p>"13 bytes versus 56 for the same data. The baseline is printed by the same engine build, so the saving is measured, not claimed."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"13 bytes versus 56 for the same array, and every malformed or non-canonical frame is rejected."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 5 · Replace the wire format in <code>wan_emulator.gd</code> (12 lines, 1 burst) <span class="time">16:30 – 21:00</span></h3>
+<div class="step"><h3>Step 5 · Replace the wire format in <code>wan_emulator.gd</code> (4 lines, 1 burst) <span class="time">15:00 – 19:00</span></h3>
 <div class="do"><span class="lbl">Do</span>Script Editor → <code>wan_emulator.gd</code> → Cmd+L, <code>90</code>, Enter. Click at the start of line 90 (<code>func _pack</code>), Shift+click at the end of line 99 (the line above <code>## ---- End of wire format. ----</code>), press Delete. The cursor is now on an empty line 90.</div>
-<div class="say"><span class="lbl">Say</span><p>"In wan_emulator.gd I press Command-L and go to line 90. I select from func _pack down to the line above 'End of wire format', which is the old _pack and _unpack, and delete them. The rest of the emulator stays exactly as it was."</p></div>
-<div class="type"><span class="lbl">Type · burst 5 · new lines 90–101 · ~40 s</span><pre><code>var _seq := 0
-var _newest := -1
-func _pack(packet: PackedInt64Array) -&gt; PackedByteArray:
-	_seq = (_seq + 1) &amp; 0xFFFF
-	return MatchCodec.encode(_seq, packet)
+<div class="say"><span class="lbl">Say</span><p>"In wan_emulator.gd I press Command-L and go to line 90. I select from func _pack down to the line above 'End of wire format', which is the old var_to_bytes _pack and _unpack, and delete them."</p></div>
+<div class="type"><span class="lbl">Type · burst 3 · new lines 90–93 · ~15 s</span><pre><code>func _pack(packet: PackedInt64Array) -&gt; PackedByteArray:
+	return MatchCodec.encode(_next_seq(), packet)
 func _unpack(bytes: PackedByteArray) -&gt; void:
-	var frame := MatchCodec.decode(bytes)
-	if frame.is_empty(): malformed += 1
-	elif _newest &gt;= 0 and not AckTracker.is_newer(frame.seq, _newest): stale_rejected += 1
-	else:
-		_newest = frame.seq
-		packet_received.emit(frame.values)</code></pre></div>
+	_deliver_frame(MatchCodec.decode(bytes), AckTracker.is_newer)</code></pre></div>
 <div class="say"><span class="lbl">Say · Command-S, then Expert moment 5</span>
-<p>"Command-S. _pack counts a 16-bit sequence that wraps around, and wraps the values in a MatchCodec frame. _unpack counts and drops malformed frames. It also drops any frame that isn't newer than the newest one accepted, using Phase 2's tested, wrap-safe is_newer. Otherwise it emits packet_received with the values, exactly as before, so the match code doesn't change at all."</p>
-<p>"Why is dropping late frames safe? Every packet repeats all the unacknowledged inputs, Phase 2's winning policy, so a newer frame always contains everything an older one did. Dropping the older one loses nothing. It also blocks a real bug class: an old snapshot arriving after a new one and dragging the match backwards."</p></div>
+<p>"Command-S. <code>_pack</code> advances our wrapping 16-bit sequence number in <code>_next_seq()</code> and encodes a binary MatchCodec frame. <code>_unpack</code> decodes the incoming bytes and hands the frame to <code>_deliver_frame</code> alongside Phase 2's wrap-safe <code>AckTracker.is_newer</code>: empty frames increment <code>malformed</code>, out-of-order or duplicate frames increment <code>stale_rejected</code>, and newer frames update <code>_newest</code> and emit <code>packet_received</code> so none of the match code above has to change."</p>
+<p>"Why is dropping late frames completely safe here? Because every tick packet repeats all unacknowledged inputs — Phase 2's winning redundancy policy — any newer packet already carries everything an older packet had. Dropping late arrivals loses zero inputs while preventing an old delayed snapshot from dragging the match backwards."</p></div>
 <div class="why"><span class="lbl">Why these values</span><ul>
-<li><code>_newest := -1</code>: "nothing accepted yet", so the very first frame is always accepted, whatever its seq.</li>
-<li><code>&amp; 0xFFFF</code>: the seq lives in 2 bytes, so it wraps 65535 → 0, and <code>is_newer</code> handles the wrap.</li></ul></div>
+<li><code>_newest = -1</code> (in wan_emulator): sentinel for 'no frame accepted yet', so the very first valid frame is accepted regardless of its starting sequence.</li>
+<li><code>&amp; 0xFFFF</code> in <code>_next_seq()</code>: wraps 65,535 → 0 identically to the 2-byte header field.</li></ul></div>
 <div class="do"><span class="lbl">Do</span>"I click the Terminal on the right." Run <code>sh tools/run_godot.sh phase4_checks wan</code></div>
 <div class="see"><span class="lbl">See</span>4 × <code>[PASS]</code>: no <code>var_to_bytes</code> left, 65534 / 65535 / 0 / 1 accepted across the wrap, <code>stale_rejected = 2</code>, <code>malformed = 1</code> · <code>CHECKS: PASS</code></div>
-<div class="say"><span class="lbl">Say</span><p>"The first check reads the script's own source to make sure var_to_bytes is gone, so the rule is enforced by a test, not by a code review."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"The first check inspects wan_emulator.gd's own source to verify var_to_bytes and bytes_to_var are completely gone."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 6 · Run the wire benchmark and read it <span class="time">21:00 – 25:00</span></h3>
+<div class="step"><h3>Step 6 · Run the wire benchmark and read it <span class="time">19:00 – 23:00</span></h3>
 <div class="do"><span class="lbl">Do</span>"I click the Terminal window on the right half." Type and run (about 60 s, so talk while it runs):
 <pre><code>"$GODOT" --headless --path . --import &gt;/dev/null 2&gt;&amp;1
 "$GODOT" --headless --path . -s res://Scripts/Net/wire_bench.gd; echo "EXIT_CODE: $?"</code></pre></div>
@@ -190,21 +154,21 @@ release     3.40      0          0       0.2      4.0        0       0  match  P
 RESULT: PASS
 EXIT_CODE: 0</code></pre></div>
 <div class="say"><span class="lbl">Say · Expert moment 6</span>
-<p>"A tick packet goes from 112 bytes to 20, 5.6 times smaller, and a snapshot from 144 to 31. Upload drops from about 9 kilobytes per second to 3.4, under a quarter of the budget."</p>
-<p>"Fuzz: 269 of 20,000 random frames happen to be valid, and every one is canonical, so nothing ambiguous gets through. About 200 stale frames are dropped on the emulated networks and 0 on release. Jitter is bigger than the send interval, so frames overtake each other, and on plain localhost nothing reorders. Desync stays 0 in every row, which proves dropping them is safe. RESULT PASS, exit code 0."</p></div>
+<p>"A tick packet shrinks from 112 bytes to 20 — 5.6 times smaller — and a snapshot from 144 to 31. Upload drops from ~9 KB/s down to 3.4 KB/s including UDP/IP headers, under a quarter of the 15 KB/s budget."</p>
+<p>"In the 20,000-frame fuzz test, the 269 random frames that happen to match our header and length rules are all canonical. Around 200 reordered stale frames are cleanly rejected on the jittered networks and 0 on localhost release, with 0 desyncs and matching CRCs across all three runs. RESULT PASS, exit code 0."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 7 · Break it on purpose: remove the canonical check <span class="time">25:00 – 28:00 · ~10 s typing</span></h3>
-<div class="do"><span class="lbl">Do</span>Script Editor → <code>match_codec.gd</code> line 15: delete <code> if encode(bytes.decode_u16(1), values) == bytes else {}</code> so the line ends at <code>values = values}</code>. Cmd+S. Click the Terminal, then <b>Up arrow, Enter</b>. Once the first two lines appear, press <b>Ctrl+C</b>.</div>
-<div class="say"><span class="lbl">Say</span><p>"On line 15 of match_codec.gd in the Script Editor I delete the re-encode comparison, so decode trusts whatever parses. Command-S. I click the Terminal, Up arrow and Enter. The first lines are enough, so I stop it with Control-C."</p></div>
+<div class="step"><h3>Step 7 · Break it on purpose: remove the canonical check <span class="time">23:00 – 26:00 · ~10 s typing</span></h3>
+<div class="do"><span class="lbl">Do</span>Script Editor → <code>match_codec.gd</code> line 5: delete <code> if not f.is_empty() and encode(f.seq, f.values) == b else {}</code> so line 5 is just <code>	return f</code>. Cmd+S. Click the Terminal, then <b>Up arrow, Enter</b>. Once the first two lines appear, press <b>Ctrl+C</b>.</div>
+<div class="say"><span class="lbl">Say</span><p>"On line 5 of match_codec.gd in the Script Editor I remove the re-encode check so decode returns f directly. Command-S. I click the Terminal, Up arrow and Enter, and stop after the fuzz summary with Control-C."</p></div>
 <div class="see"><span class="lbl">See</span><pre><code>Codec round trip and malformed tests: FAIL
 Fuzz: 20000 random frames, 7437 decoded, all canonical: FAIL</code></pre></div>
 <div class="say"><span class="lbl">Say · Expert moment 7</span>
-<p>"Without the check, 7,437 random frames are accepted instead of 269: 27 times more garbage gets in. The trailing-byte and padded-varint frames now decode 'successfully'."</p>
-<p>"And the live matches would still pass on a clean network, which is exactly why this has to be tested on purpose. Security bugs are invisible on the happy path, and you need hostile input to see them. I restore line 15 with Command-Z, press Command-S, and re-run: RESULT PASS."</p></div>
+<p>"Without the canonical check, 7,437 random fuzz frames are accepted instead of 269 — 27 times more malformed traffic slips through, including trailing-byte and padded-varint payloads."</p>
+<p>"Notice that happy-path gameplay would still look fine, which is why hostile-input and fuzz tests are essential: parser bugs hide on clean traffic. I restore line 5 with Command-Z, press Command-S, and re-run to confirm RESULT PASS."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 8 · Play with Debug Tools on, then the release setting <span class="time">28:00 – 33:00 · no typing, each run under 30 s</span></h3>
+<div class="step"><h3>Step 8 · Play with Debug Tools on, then the release setting <span class="time">26:00 – 30:30 · no typing, each run under 30 s</span></h3>
 <div class="do"><span class="lbl">Do</span>Click <b>Run Project</b> (Godot top-right). Host on the left, Join on the right, Start Match, flap. Close both windows. Then FileSystem dock → double-click <code>Scenes/menu.tscn</code> → Scene dock (top-left) → click <b>NetcodeController</b> → Inspector (right side of Godot) → untick <b>Debug Tools</b> → Cmd+S. Run Project again, play, press 1 / 2 / 3, then close both windows.</div>
 <div class="say"><span class="lbl">Say · Expert moment 8</span>
 <p>"I click Run Project in the top-right. Host on the left, Join on the right, Start Match. The HUD's Up meter now shows about 3.4 kilobytes per second, in green, down from about 9. I close both windows."</p>
@@ -212,7 +176,7 @@ Fuzz: 20000 random frames, 7437 decoded, all canonical: FAIL</code></pre></div>
 <p>"Debug features left on in a build are how test hotkeys and fake lag reach players. One export that gates the HUD, the emulator and the hotkeys, and forces the benchmark winner, makes release a single reviewable checkbox. And the benchmark's release row tests exactly that configuration."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 9 · Release zip and clean check <span class="time">33:00 – 36:00 · 2 short bursts</span></h3>
+<div class="step"><h3>Step 9 · Release zip and clean check <span class="time">30:30 – 33:00 · 2 short bursts</span></h3>
 <div class="type"><span class="lbl">Type · burst A · ~30 s</span>"I click the Terminal window on the right half." (Debug Tools is off and menu.tscn is saved.)
 <pre><code>rm -f PenguinBird_Step4_Release.zip
 zip -rq PenguinBird_Step4_Release.zip . -x ".git/*" ".godot/*" "*.html" "*.md" "*.zip" "*.DS_Store" "tools/*" \
@@ -226,57 +190,27 @@ unzip -q PenguinBird_Step4_Release.zip -d "$check"
 <div class="say"><span class="lbl">Say</span><p>"The release zip leaves out the benchmarks, the checks and their helper kits. Test code in a release is clutter and attack surface. I extract it to a fresh folder, import it headless with zero errors or warnings, and launch the game from the extracted copy. It opens on the menu. I close it with its red button."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 10 · Wrap up the whole project <span class="time">36:00 – 38:00 · no typing</span></h3>
+<div class="step"><h3>Step 10 · Wrap up the whole project <span class="time">33:00 – 35:00 · no typing</span></h3>
 <div class="say"><span class="lbl">Say</span>
-<p>"Phase 4 makes the wire as deliberate as the simulation. I wrote the varint encoding, the canonical frame codec and the new wire path live, then proved them with round-trip, malformed and 20,000-frame fuzz tests and three live matches over real UDP, including the release configuration."</p>
+<p>"Phase 4 makes the wire as deliberate as the simulation. I wrote zigzag varints, canonical MatchCodec validation and the binary wire path live in 12 lines total, then proved them with malformed-frame checks, a 20,000-frame fuzz test and three live UDP matches including release."</p>
 <p>"Across four phases, every layer was chosen by a benchmark on camera. Phase 1: an integer simulation with 0 bad CRCs, and PACK32 at 32 bytes. Phase 2: an ack-driven window with 0 percent lost inputs and 0 stale packets. Phase 3: rollback under 1 millisecond with 0 phantoms and 0 desyncs. Phase 4: 3.4 kilobytes per second, 0 malformed frames accepted, and a verified release build. All of it uses core Godot 4: _physics_process, PacketPeerUDP, PackedByteArray, signals, exports and headless runs. No plugins."</p>
 <p>"The honest limits: direct IP only with no NAT traversal, no encryption, and two players. Those are the natural next phases, and at 3.4 of 15 kilobytes per second there's room for them. That's PenguinBird."</p></div>
 <div class="mine" data-ph="My notes: your own closing words..."></div></div>
 
-<h2>Reference · the live code (practise these)</h2>
+<h2>Reference · the live code (12 lines total)</h2>
 <p class="meta">After recording (off camera): <code>git add -A &amp;&amp; git commit -m "Phase 4 recorded"</code>. Turn Debug Tools back on if you keep developing.</p>
-<h3><code>Scripts/Net/varint.gd</code> · 15 lines</h3><pre><code>class_name Varint extends RefCounted
-static func write(out: PackedByteArray, v: int) -&gt; void:
-	var z := (v &lt;&lt; 1) ^ (v &gt;&gt; 63)
-	while z &amp; ~0x7F != 0:
-		out.append((z &amp; 0x7F) | 0x80)
-		z = (z &gt;&gt; 7) &amp; 0x01FFFFFFFFFFFFFF
-	out.append(z)
-static func read(bytes: PackedByteArray, at: int) -&gt; Array:
-	var z := 0
-	for shift in range(0, 70, 7):
-		if at &gt;= bytes.size(): return []
-		z |= (bytes[at] &amp; 0x7F) &lt;&lt; shift
-		at += 1
-		if bytes[at - 1] &lt; 0x80: return [((z &gt;&gt; 1) &amp; 0x7FFFFFFFFFFFFFFF) ^ -(z &amp; 1), at]
-	return []</code></pre>
-<h3><code>Scripts/Net/match_codec.gd</code> · 15 lines</h3><pre><code>class_name MatchCodec extends MatchSpec
-static func encode(seq: int, values: PackedInt64Array) -&gt; PackedByteArray:
-	var out := PackedByteArray([MAGIC, seq &amp; 0xFF, (seq &gt;&gt; 8) &amp; 0xFF, values.size()])
-	for v in values: Varint.write(out, v)
-	return out
-static func decode(bytes: PackedByteArray) -&gt; Dictionary:
-	if bytes.size() &lt; HEADER or bytes[0] != MAGIC or bytes[3] &gt; MAX_VALUES: return {}
-	var values := PackedInt64Array()
-	var at := HEADER
-	for _i in bytes[3]:
-		var r := Varint.read(bytes, at)
-		if r.is_empty(): return {}
-		values.append(r[0])
-		at = r[1]
-	return {seq = bytes.decode_u16(1), values = values} if encode(bytes.decode_u16(1), values) == bytes else {}</code></pre>
-<h3><code>Scripts/Net/wan_emulator.gd</code> · wire-format block, lines 90–101 after the edit</h3><pre><code>var _seq := 0
-var _newest := -1
-func _pack(packet: PackedInt64Array) -&gt; PackedByteArray:
-	_seq = (_seq + 1) &amp; 0xFFFF
-	return MatchCodec.encode(_seq, packet)
+<h3><code>Scripts/Net/varint.gd</code> · 3 lines (Inherits <code>RefCounted</code>)</h3><pre><code>class_name Varint extends RefCounted
+static func write(out: PackedByteArray, v: int) -&gt; void: MatchSpec.put_uvarint(out, (v &lt;&lt; 1) ^ (v &gt;&gt; 63))
+static func read(b: PackedByteArray, at: int) -&gt; Array: return MatchSpec.unzigzag(MatchSpec.get_uvarint(b, at))</code></pre>
+<h3><code>Scripts/Net/match_codec.gd</code> · 5 lines (Inherits <code>MatchSpec</code>)</h3><pre><code>class_name MatchCodec extends MatchSpec
+static func encode(seq: int, vals: PackedInt64Array) -&gt; PackedByteArray: return pack_frame(seq, vals, Varint.write)
+static func decode(b: PackedByteArray) -&gt; Dictionary:
+	var f := unpack_frame(b, Varint.read)
+	return f if not f.is_empty() and encode(f.seq, f.values) == b else {}</code></pre>
+<h3><code>Scripts/Net/wan_emulator.gd</code> · wire-format block, lines 90–93 after the edit (4 lines)</h3><pre><code>func _pack(packet: PackedInt64Array) -&gt; PackedByteArray:
+	return MatchCodec.encode(_next_seq(), packet)
 func _unpack(bytes: PackedByteArray) -&gt; void:
-	var frame := MatchCodec.decode(bytes)
-	if frame.is_empty(): malformed += 1
-	elif _newest &gt;= 0 and not AckTracker.is_newer(frame.seq, _newest): stale_rejected += 1
-	else:
-		_newest = frame.seq
-		packet_received.emit(frame.values)</code></pre>
+	_deliver_frame(MatchCodec.decode(bytes), AckTracker.is_newer)</code></pre>
 
 <h2>Cheat sheet and fixes</h2>
 <table><tr><th>When</th><th>Command (Terminal, right half)</th><th>Pass looks like</th></tr>

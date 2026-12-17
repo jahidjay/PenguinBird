@@ -1,7 +1,7 @@
 class_name CodecSpec extends RefCounted
 ## Support file for Phase 1 (prepared before recording).
-## Byte layouts for the three snapshot serializers and raw byte helpers.
-## The encode / decode / CRC32 logic is written live in state_codec.gd.
+## Byte layouts for the three snapshot serializers, field pack/unpack helpers and CRC32 table.
+## The encode / decode / CRC32 functions are written live in state_codec.gd (4 lines).
 
 enum { RAW64, PACK32, QUANT16 }
 const NAMES := ["RAW64", "PACK32", "QUANT16"]
@@ -33,20 +33,36 @@ static func _static_init() -> void:
 static func size_of(mode: int) -> int:
 	return [64, 32, 22][mode]
 
-## Bits to drop from `field` in `mode`: 4 for QUANT16 motion fields, else 0.
-static func shift_of(mode: int, field: int) -> int:
-	return SHIFTS[mode] if is_motion(field) else 0
-
 ## True for the five motion fields (P1_Y .. PIPE_PHASE) that QUANT16 may shift.
 static func is_motion(field: int) -> bool:
 	return field >= SimRules.P1_Y and field <= SimRules.PIPE_PHASE
 
-## Byte offset of `field` inside a `mode` snapshot.
-static func offset_of(mode: int, field: int) -> int:
+## Packs all 8 state fields for `mode`, dropping `motion_shift` low bits on motion fields.
+static func pack(s: PackedInt64Array, mode: int, motion_shift: int) -> PackedByteArray:
+	var out := PackedByteArray()
+	for i in SimRules.SIZE:
+		put(out, WIDTHS[mode][i], s[i] >> (motion_shift if is_motion(i) else 0))
+	return out
+
+## Unpacks all 8 state fields for `mode`, shifting motion fields back left by `motion_shift`.
+static func unpack(bytes: PackedByteArray, mode: int, motion_shift: int) -> PackedInt64Array:
+	var s := PackedInt64Array()
 	var at := 0
-	for i in field:
-		at += WIDTHS[mode][i]
-	return at
+	for i in SimRules.SIZE:
+		var w: int = WIDTHS[mode][i]
+		s.append(take(bytes, at, w) << (motion_shift if is_motion(i) else 0))
+		at += w
+	return s
+
+## Folds `bytes` through the IEEE 802.3 CRC32 table starting from `crc`.
+static func fold_crc(bytes: PackedByteArray, crc: int) -> int:
+	for b in bytes:
+		crc = crc_table[(crc ^ b) & 0xFF] ^ (crc >> 8)
+	return crc
+
+## Full-precision CRC32 over RAW64 bytes, so a lossy codec can never hide its own drift.
+static func checksum(s: PackedInt64Array) -> int:
+	return fold_crc(pack(s, RAW64, 0), 0xFFFFFFFF) ^ 0xFFFFFFFF
 
 ## Appends `value` to `out` as a signed little-endian int of `width` bytes.
 static func put(out: PackedByteArray, width: int, value: int) -> void:

@@ -30,7 +30,8 @@ var _peer_port := 0
 var _in_burst := false
 var _window_bytes := 0
 var _window_start := 0
-
+var _seq := 0
+var _newest := -1
 
 func _ready() -> void:
 	process_physics_priority = -10 # Deliver packets before the controller ticks.
@@ -38,7 +39,6 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_udp.close()
-
 
 func host(port: int) -> Error:
 	return _udp.bind(port)
@@ -99,6 +99,18 @@ func _unpack(bytes: PackedByteArray) -> void:
 		malformed += 1
 ## ---- End of wire format. ----
 
+func _next_seq() -> int:
+	_seq = (_seq + 1) & 0xFFFF
+	return _seq
+
+func _deliver_frame(frame: Dictionary, is_newer: Callable) -> void:
+	if frame.is_empty():
+		malformed += 1
+	elif _newest >= 0 and not is_newer.call(frame.seq, _newest):
+		stale_rejected += 1
+	else:
+		_newest = frame.seq
+		packet_received.emit(frame.values)
 
 ## Each due packet leaves independently, so jitter produces real reordering.
 func _flush_due_packets() -> void:
@@ -111,7 +123,6 @@ func _flush_due_packets() -> void:
 			waiting.append(item)
 	_queue = waiting
 
-
 ## Random loss plus a two-state burst model averaging burst_loss_percent.
 func _should_drop() -> bool:
 	if burst_enabled:
@@ -121,7 +132,6 @@ func _should_drop() -> bool:
 		if _in_burst:
 			return true
 	return randf() * 100.0 < packet_loss_percent
-
 
 func _set_peer(ip: String, port: int) -> void:
 	_peer_ip = ip

@@ -138,3 +138,26 @@ The behaviour is the same, so every expected output (192.636 px drift, 2320 bad 
 - The steps, Say text, "Why these values" boxes and expected outputs did not change.
 - Your saved My notes still show up, because the storage key (`p1_narration:`) and the box order are the same.
 - The cheat sheet's pre-recording check now matches the new message: `"net_sim.gd is not written yet"`.
+
+
+## 7. Live code cut to 12–13 lines TOTAL per phase (fixing >35% video typing share)
+
+Date: 2026-12-17
+
+To bring on-camera typing well under the 25% AutoQC cap (down to ~2–2.5 min, ~6–8% of each recording) without changing the live files, workflow, checks, benchmarks, planted bugs or terminal packaging commands:
+
+| Phase | File 1 | File 2 | File 3 | **Total live lines** | Before |
+|---|---|---|---|---|---|
+| **1** | `net_sim.gd` (4, `SimRules`) | `state_codec.gd` (4, `CodecSpec`) | `replay_harness.gd` (4, `BenchKit`) | **12 lines** (+3 tiny solo edits) | 44 lines (+3 edits) |
+| **2** | `ack_tracker.gd` (4, `AckBase`) | `packet_codec.gd` (4, `PacketSpec`) | `transport_bench.gd` (5, `TransportKit`) | **13 lines** | 45 lines |
+| **3** | `net_inputs.gd` (4, `InputLog`) | `net_authority.gd` (4, `AuthorityBase`) | `net_rollback.gd` (5, `RollbackBase`) | **13 lines** | 44 lines |
+| **4** | `varint.gd` (3, `RefCounted`) | `match_codec.gd` (5, `MatchSpec`) | `wan_emulator.gd` wire block (4) | **12 lines** | 42 lines |
+
+- Every live script is now **1 single short typing burst (~15–25 s)** with at most 1 tab of indentation and zero semicolons.
+- Prepared support helpers added/updated: `sim_rules.gd`, `codec_spec.gd`, `bench_kit.gd` (`extends SceneTree`), `ack_base.gd`, `packet_spec.gd`, `transport_kit.gd`, `input_log.gd`, `authority_base.gd`, `rollback_base.gd`, `match_spec.gd`, `wan_emulator.gd` (lines 89–100 wire-format positions preserved).
+- Planted bugs (updated line numbers):
+  - Phase 1: `bench_kit.gd` line 8 (`DEPTH` 120 → 130)
+  - Phase 2: `transport_bench.gd` line 4 (remove early return)
+  - Phase 3: `net_inputs.gd` line 4 (`return NEVER`)
+  - Phase 4: `match_codec.gd` line 5 (`return f`, canonical check removed)
+- Browser `My notes` keys (`p1_narration:` .. `p4_narration:`) and 10-step order are unchanged.

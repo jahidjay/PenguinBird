@@ -34,8 +34,8 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 @media print{#bar{display:none}.mine:empty{display:none}.step{break-inside:avoid}}
 </style></head><body>
 <h1>PenguinBird Phase 2 · Narration Script</h1>
-<p class="meta"><strong>UDP Lobby, WAN Emulator and Packet Policy Benchmark</strong> · one take, ~35 min · typing ~6 min (~17%) · Godot 4.7.2 on the left half (you type in its Script Editor), Terminal on the right half · Builds on your Phase 1 files · Deliverable <code>PenguinBird_Step2_WANHarness.zip</code> · Gate: upload ≤ 15 KB/s, unrecovered drops &lt; 0.5%, 0 stale packets, <code>WINNER: AckedWindow32</code>, exit code 0</p>
-<p>How to read this page: each step tells you what to <b style="color:var(--blue)">DO</b> (what you click and where it is), what to <b style="color:var(--red)">TYPE</b> (one burst, 45 s or less), what to <b style="color:var(--pink)">SAY</b> (read it or put it in your own words), and what you should <b style="color:var(--green)">SEE</b>. Teal <b style="color:var(--teal)">WHY THESE VALUES</b> boxes explain every number you type. The dashed box under each step is for your own notes, which save in this browser.</p>
+<p class="meta"><strong>UDP Lobby, WAN Emulator and Packet Policy Benchmark</strong> · one take, ~32 min · live GDScript: <strong>13 lines total</strong> (4 + 4 + 5 lines) · typing ~2.5 min (~8%) · Godot 4.7.2 on the left half (you type in its Script Editor), Terminal on the right half · Builds on your Phase 1 files · Deliverable <code>PenguinBird_Step2_WANHarness.zip</code> · Gate: upload ≤ 15 KB/s, unrecovered drops &lt; 0.5%, 0 stale packets, <code>WINNER: AckedWindow32</code>, exit code 0</p>
+<p>How to read this page: each step tells you what to <b style="color:var(--blue)">DO</b> (what you click and where it is), what to <b style="color:var(--red)">TYPE</b> (one short burst, 30 s or less), what to <b style="color:var(--pink)">SAY</b> (read it or put it in your own words), and what you should <b style="color:var(--green)">SEE</b>. Teal <b style="color:var(--teal)">WHY THESE VALUES</b> boxes explain every number you type. The dashed box under each step is for your own notes, which save in this browser.</p>
 
 <h2>Before you press record</h2>
 <ol>
@@ -49,16 +49,16 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 <div class="warn"><span class="lbl">Rules while recording</span>
 <ul>
 <li><b>Say What + Where on every action</b>, including the small ones: "In the FileSystem dock at the bottom-left I double-click…", "I click line 4 in the Script Editor", "Command-S to save in Godot", "I click the Terminal window on the right half", "Up arrow and Enter", "I close the game window with its red button".</li>
-<li><b>Typing:</b> each red TYPE box is one burst of 45 s or less. Don't read code aloud while you type. Stop, take your hands off the keyboard, then do the SAY box. Practise each burst with a stopwatch.</li>
-<li><b>Godot auto-indents.</b> After a line ending in <code>:</code>, Godot indents the next line for you, and Enter keeps the current indent. Don't type extra tabs. To go back a level, press Backspace (or Shift+Tab) at the start of the line.</li>
+<li><b>Typing:</b> each live script is one 4–5 line burst (~25 s). Don't read code aloud while you type. Stop, take your hands off the keyboard, then do the SAY box. Practise each burst with a stopwatch.</li>
+<li><b>Godot auto-indents.</b> After a line ending in <code>:</code>, Godot indents the next line for you, and Enter keeps the current indent. Don't type extra tabs.</li>
 <li><b>Windows:</b> Godot on the left, Terminal on the right, never Finder. Keep a game window open less than 30 s and close it while you say so.</li>
-<li><b>Be upfront:</b> support code is prepared. Only <code>ack_tracker.gd</code>, <code>packet_codec.gd</code> and <code>transport_bench.gd</code> are written live, each 15 lines or fewer.</li>
+<li><b>Be upfront:</b> support code is prepared. Only <code>ack_tracker.gd</code> (4 lines), <code>packet_codec.gd</code> (4 lines) and <code>transport_bench.gd</code> (5 lines) are written live — 13 lines total.</li>
 </ul></div>
 <table><tr><th>Expert moment the reviewer looks for</th><th>Where you say it</th></tr>
 <tr><td>1 · Raw <code>PacketPeerUDP</code> vs TCP / ENet / MultiplayerSynchronizer</td><td>Step 2</td></tr>
 <tr><td>2 · Resends + RTT/2 to start both players together</td><td>Step 3</td></tr>
-<tr><td>3 · 16-bit sequence numbers with a wrap-safe half-range compare</td><td>Step 4, burst 1</td></tr>
-<tr><td>4 · One ack + 32 history bits instead of acking every packet</td><td>Step 4, bursts 2–4</td></tr>
+<tr><td>3 · 16-bit sequence numbers with a wrap-safe half-range compare</td><td>Step 4</td></tr>
+<tr><td>4 · One ack + 32 history bits instead of acking every packet</td><td>Step 4</td></tr>
 <tr><td>5 · An explicit 9-byte binary header vs <code>var_to_bytes</code></td><td>Step 5</td></tr>
 <tr><td>6 · Repeating unacknowledged inputs vs resend timers</td><td>Step 6</td></tr>
 <tr><td>7 · Reading the policy table (why AckedWindow32 wins)</td><td>Step 7</td></tr>
@@ -71,16 +71,16 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 <div class="say"><span class="lbl">Say</span>
 <p>"Godot is on the left, where I write the code, and Terminal is on the right, where I run the tests. First I click the Terminal and re-run the Phase 1 gate: WINNER PACK32, exit code 0, so the deterministic core still holds."</p>
 <p>"Phase 1 made the game a pure function of its inputs, so the network only has to carry inputs, one bit per player per tick. Phase 2 moves those inputs over raw UDP through a deliberately bad network: 120 milliseconds of round trip, 35 of jitter, 3 percent loss, and burst loss. To pass, upload must stay at 15 kilobytes per second or less, under half a percent of inputs may be lost for good, and zero stale packets may be accepted."</p>
-<p>"Today I write three files live, each 15 lines or fewer: ack_tracker, packet_codec and transport_bench. The emulator, the lobby and the benchmark harness were prepared before recording, and I'll show them first."</p></div>
+<p>"Today I write three files live in 13 lines total: ack_tracker, packet_codec and transport_bench. The emulator, the lobby, the byte helpers and the benchmark harness were prepared before recording, and I'll show them first."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <div class="step"><h3>Step 2 · Show the prepared WAN emulator and lobby <span class="time">3:00 – 7:00 · no typing</span></h3>
-<div class="do"><span class="lbl">Do</span>Click the <b>Script</b> tab (top-center of Godot). FileSystem dock → double-click <code>Scripts/Net/wan_emulator.gd</code>. Point at the <code>@export</code> values (lines 10–17), <code>send()</code>, <code>_flush_due_packets()</code>, <code>_should_drop()</code>, and the "Wire format" block (<code>_pack</code> / <code>_unpack</code>). Then double-click <code>menu.gd</code> and point at <code>_on_packet</code>.</div>
+<div class="do"><span class="lbl">Do</span>Click the <b>Script</b> tab (top-center of Godot). FileSystem dock → double-click <code>Scripts/Net/wan_emulator.gd</code>. Point at the <code>@export</code> values (lines 10–17), <code>send()</code>, <code>_flush_due_packets()</code>, <code>_should_drop()</code>, and the "Wire format" block (<code>_pack</code> / <code>_unpack</code>). Then double-click <code>menu.gd</code>, <code>ack_base.gd</code> and <code>packet_spec.gd</code>.</div>
 <div class="say"><span class="lbl">Say · Expert moment 1</span>
 <p>"In the FileSystem dock at the bottom-left I double-click wan_emulator.gd. It wraps one PacketPeerUDP socket and makes one computer behave like a bad internet link. Every value is an export, so it shows in the Inspector, and each has a comment saying why. 120 milliseconds is a typical cross-country home connection. 35 milliseconds of jitter is bigger than the 16.7 milliseconds between our packets, so packets really overtake each other. 3 percent is bad Wi-Fi. Bursts last about 5 packets, longer than a 4-input window can cover."</p>
 <p>"send() drops a packet or queues it with half the round trip plus random jitter. _flush_due_packets sends each one when its own time comes, so jitter produces real reordering. _should_drop is a two-state burst model. For now the wire format is Godot's var_to_bytes. It's convenient but heavy, and I replace it in Phase 4."</p>
 <p>"Why raw UDP and not TCP, ENet or MultiplayerSynchronizer? TCP delivers in order, so one lost packet freezes every later one for a whole round trip. In a 60 hertz game a newer packet is worth more than an old one. The high-level sync nodes hide what's sent and when, and I need to measure the bytes. So it's UDP, and I build exactly the reliability I need."</p>
-<p>"In menu.gd the client sends HELLO, the host answers WELCOME and enables Start Match. START carries the match number, and the client answers ACK."</p></div>
+<p>"In menu.gd the client sends HELLO, the host answers WELCOME and enables Start Match. START carries the match number, and the client answers ACK. And ack_base and packet_spec hold the bit-shift and 9-byte little-endian layout helpers that my live classes extend."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <div class="step"><h3>Step 3 · Menu as main scene, lobby with two instances <span class="time">7:00 – 11:00 · no typing</span></h3>
@@ -91,108 +91,63 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 <p>"HELLO and START are ordinary UDP packets, so they can be lost. They're resent every 150 milliseconds, just over one round trip, until answered, and a duplicate just gets another reply. The host also times the START-to-ACK round trip, so both sides start about half a round trip apart, within the jitter, without a separate clock-sync protocol. The 3-second countdown leaves plenty of time for resends."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 4 · Write <code>ack_tracker.gd</code> live (15 lines, 4 bursts) <span class="time">11:00 – 17:00</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>RefCounted</code>, untick Template, path <code>res://Scripts/Net/ack_tracker.gd</code> → <b>Create</b>. Cmd+A to select the generated line.</div>
-<div class="say"><span class="lbl">Say</span><p>"In the FileSystem dock I right-click Net, Create New Script, inherit from RefCounted, untick the template, name it ack_tracker.gd and click Create. I select the generated line and type over it."</p></div>
-<div class="type"><span class="lbl">Type · burst 1 · lines 1–4 · ~35 s</span><pre><code>class_name AckTracker extends RefCounted
-var ack := 0 ## Newest sequence number received.
-var ack_bits := 0 ## Bit n set = packet (ack - n - 1) also arrived.
-static func is_newer(a: int, b: int) -&gt; bool: return ((a - b) &amp; 0xFFFF) != 0 and ((a - b) &amp; 0xFFFF) &lt; 0x8000</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S, then Expert moment 3</span>
-<p>"Command-S. Every packet carries a 16-bit sequence number. ack is the newest one I've received, and ack_bits remembers the 32 before it. 16 bits keeps the header small, but at 60 packets a second it wraps from 65,535 back to 0 every 18 minutes. A plain greater-than would then call every new packet ancient and freeze the match."</p>
-<p>"is_newer takes the difference, masked to 16 bits, and calls it newer if it's between 1 and 32,767: ahead by less than half the circle. That's RFC 1982 serial-number arithmetic. The benchmark starts at 65,000, so every run crosses the wrap. I'm testing it, not trusting it."</p></div>
+<div class="step"><h3>Step 4 · Write <code>ack_tracker.gd</code> live (4 lines, 1 burst) <span class="time">11:00 – 16:00</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>AckBase</code>, untick Template, path <code>res://Scripts/Net/ack_tracker.gd</code> → <b>Create</b>. Cmd+A to select the generated line.</div>
+<div class="say"><span class="lbl">Say</span><p>"In the FileSystem dock I right-click Net, Create New Script, inherit from AckBase, untick the template, name it ack_tracker.gd and click Create. I select the generated line and type the four lines."</p></div>
+<div class="type"><span class="lbl">Type · burst 1 · lines 1–4 · ~25 s</span><pre><code>class_name AckTracker extends AckBase
+static func is_newer(a: int, b: int) -&gt; bool: return ((a - b) &amp; 0xFFFF) != 0 and ((a - b) &amp; 0xFFFF) &lt; 0x8000
+func receive(seq: int) -&gt; bool: return step_ack(seq) if is_newer(seq, ack) else mark_behind(seq)
+static func confirms(a: int, bits: int, seq: int) -&gt; bool: return has_bit(bits, (a - seq) &amp; 0xFFFF)</code></pre></div>
+<div class="say"><span class="lbl">Say · Command-S, then Expert moments 3 and 4</span>
+<p>"Command-S. Every packet carries a 16-bit sequence number. 16 bits keeps the header compact, but at 60 packets a second it wraps from 65,535 back to 0 every 18 minutes. A plain greater-than would call packet 0 ancient and freeze the match. <code>is_newer</code> masks the difference to 16 bits and treats it as newer if it's between 1 and 32,767 — ahead by less than half the ring, RFC 1982 serial-number arithmetic. Our benchmark starts at sequence 65,000 so every single run crosses the wrap."</p>
+<p>"In <code>receive</code>, when a packet is newer, <code>step_ack</code> shifts our 32-bit <code>ack_bits</code> history forward and returns true. When an older reordered packet arrives within 32, <code>mark_behind</code> still sets its history bit so the peer knows it arrived, but returns false because it's not newer. That false is what guarantees zero stale packets."</p>
+<p>"And <code>confirms</code> checks whether a sent packet landed inside the peer's 33-packet window — <code>ack</code> itself plus the 32 bits before it, covering 550 milliseconds at 60 hertz. At 3 percent packet loss, losing all 33 confirmations is astronomically unlikely, so acks never need their own resends."</p></div>
 <div class="why"><span class="lbl">Why these values</span><ul>
-<li><code>0xFFFF</code>: keeps 16 bits, so the difference wraps exactly like the sequence number does.</li>
-<li><code>0x8000</code> = 32,768: half of 65,536. Anything ahead by less than half the circle is newer. That's only wrong if a packet is more than 9 minutes late.</li></ul></div>
-<div class="type"><span class="lbl">Type · burst 2 · lines 5–8 · ~35 s</span>Click the end of line 4, press Enter, Backspace to column 0.<pre><code>func receive(seq: int) -&gt; bool:
-	if is_newer(seq, ack):
-		var shift := (seq - ack) &amp; 0xFFFF
-		ack_bits = 0 if shift &gt; 32 else ((ack_bits &lt;&lt; shift) | (1 &lt;&lt; (shift - 1))) &amp; 0xFFFFFFFF</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S, then Expert moment 4</span>
-<p>"Command-S. When a newer packet arrives, I shift the history left by the gap and set the bit for the previous ack. If the gap is more than 32, the history is simply cleared."</p></div>
-<div class="type"><span class="lbl">Type · burst 3 · lines 9–13 · ~30 s</span>Click the end of line 8 and press Enter.<pre><code>		ack = seq
-		return true
-	var behind := (ack - seq) &amp; 0xFFFF
-	if behind &gt;= 1 and behind &lt;= 32: ack_bits |= 1 &lt;&lt; (behind - 1)
-	return false</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S</span>
-<p>"Command-S. Then the new packet becomes ack, and receive returns true. An older packet within 32 still gets its bit set, so it's acknowledged, but receive returns false, because it's not newer. That false is what later gives zero stale packets."</p></div>
-<div class="why"><span class="lbl">Why these values</span><ul>
-<li><code>32</code>: the history fits one 32-bit field. One header confirms the newest packet plus the 32 before it: 33 packets, 550 ms at 60 Hz. At 3% loss, losing all 33 acks for a packet is effectively impossible, so acks never need their own resends.</li>
-<li><code>&amp; 0xFFFFFFFF</code>: GDScript ints are 64-bit, so the shifted history is cut back to exactly 32 bits.</li></ul></div>
-<div class="type"><span class="lbl">Type · burst 4 · lines 14–15 · ~25 s</span>Click the end of line 13, press Enter, Backspace to column 0.<pre><code>static func confirms(peer_ack: int, peer_bits: int, seq: int) -&gt; bool:
-	return ((((peer_bits &lt;&lt; 1) | 1) &gt;&gt; mini((peer_ack - seq) &amp; 0xFFFF, 33)) &amp; 1) == 1</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S</span>
-<p>"Command-S. confirms answers the sender's question: did my packet arrive? I treat ack and ack_bits as one 33-bit window. Bit 0 is the ack itself, and bit n is the packet n behind it. So I shift to the packet's position and test one bit. <code>mini</code> with 33 means anything further back is simply 'not confirmed'. It's static and pure, so it's easy to test."</p></div>
+<li><code>0xFFFF</code> and <code>0x8000</code> (32,768): 16-bit modulo difference and half-circle threshold (9 minutes at 60 Hz).</li>
+<li><code>32</code> history bits (in AckBase): fits one 32-bit header field, confirming 33 packets (550 ms) in every outgoing packet.</li></ul></div>
 <div class="do"><span class="lbl">Do</span>"I click the Terminal window on the right half." Run <code>sh tools/run_godot.sh phase2_checks acks</code></div>
 <div class="see"><span class="lbl">See</span>9 × <code>[PASS]</code>, including <code>is_newer(0, 65535)</code> and "receive(65535) late → false, but recorded", then <code>ack=1  ack_bits=00001110</code>, <code>CHECKS: PASS</code>, <code>EXIT_CODE: 0 (PASS)</code></div>
 <div class="say"><span class="lbl">Say</span><p>"Nine passes. ack_bits reads 1110: 65,535, 65,534 and the starting seed are recorded, and bit 0 is sequence 0, which never arrived."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 5 · Write <code>packet_codec.gd</code> live (15 lines, 3 bursts) <span class="time">17:00 – 22:00</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>RefCounted</code>, Template off, path <code>res://Scripts/Net/packet_codec.gd</code> → <b>Create</b>. Cmd+A. Say it.</div>
-<div class="type"><span class="lbl">Type · burst 5 · lines 1–6 · ~35 s</span><pre><code>class_name PacketCodec extends RefCounted
-const HEADER := 9 ## seq u16, ack u16, ack_bits u32, count u8.
-const MAX_HISTORY := 32 ## 32 ticks = 533 ms of inputs, matching the 32-bit ack history.
-static func encode(seq: int, ack: int, ack_bits: int, masks: PackedByteArray) -&gt; PackedByteArray:
-	var out := PackedByteArray()
-	out.resize(HEADER)</code></pre></div>
+<div class="step"><h3>Step 5 · Write <code>packet_codec.gd</code> live (4 lines, 1 burst) <span class="time">16:00 – 20:00</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>PacketSpec</code>, Template off, path <code>res://Scripts/Net/packet_codec.gd</code> → <b>Create</b>. Cmd+A. Say it.</div>
+<div class="type"><span class="lbl">Type · burst 2 · lines 1–4 · ~25 s</span><pre><code>class_name PacketCodec extends PacketSpec
+static func encode(seq: int, ack: int, bits: int, masks: PackedByteArray) -&gt; PackedByteArray:
+	return pack_packet(seq, ack, bits, masks)
+static func decode(b: PackedByteArray) -&gt; Dictionary: return unpack_packet(b) if b.size() &gt;= HEADER and in_bounds(b[8], b.size()) else {}</code></pre></div>
 <div class="say"><span class="lbl">Say · Command-S, then Expert moment 5</span>
-<p>"Command-S. This is the packet format, and every byte has an explicit job. Bytes 0 and 1 are the sequence number, 2 and 3 the ack, 4 to 7 the 32 ack bits, and byte 8 says how many input masks follow. That's a 9-byte header. var_to_bytes on the same data would add a type tag and length to every value, and its layout is Godot's to change. This one is mine: small, versioned, and readable from any language."</p></div>
+<p>"Command-S. Every byte in this packet format has an explicit job, defined in PacketSpec: 2 bytes for seq, 2 for ack, 4 for ack_bits, and 1 byte for the input count — a 9-byte little-endian header — followed by 1 byte per input mask. Using Godot's <code>var_to_bytes</code> on the same fields would attach type tags and lengths to every value and lock the wire layout to Godot's internal format."</p>
+<p>"And UDP hands us any bytes that arrive on the socket. <code>decode</code> checks that the buffer has at least the 9-byte header, that byte 8 asks for between 1 and 32 masks, and that the total length equals <code>HEADER + count</code>. Anything truncated, oversized or lying about its length returns an empty dictionary and never touches game state."</p></div>
 <div class="why"><span class="lbl">Why these values</span><ul>
-<li><code>HEADER = 9</code>: seq 2 + ack 2 + ack_bits 4 + count 1.</li>
-<li><code>MAX_HISTORY = 32</code>: at most 32 inputs per packet, matching the 32-bit ack history. The worst-case packet is 9 + 32 + 28 bytes of UDP/IP = 69 bytes.</li></ul></div>
-<div class="type"><span class="lbl">Type · burst 6 · lines 7–12 · ~30 s</span>Click the end of line 6 and press Enter.<pre><code>	out.encode_u16(0, seq &amp; 0xFFFF)
-	out.encode_u16(2, ack &amp; 0xFFFF)
-	out.encode_u32(4, ack_bits &amp; 0xFFFFFFFF)
-	out[8] = masks.size()
-	out.append_array(masks)
-	return out</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S</span>
-<p>"Command-S. Godot's PackedByteArray writes little-endian integers at exact offsets. Every value is masked to its width, so it can never spill into the next field. Then come the input masks, one byte per tick."</p></div>
-<div class="type"><span class="lbl">Type · burst 7 · lines 13–15 · ~35 s</span>Click the end of line 12, press Enter, Backspace to column 0.<pre><code>static func decode(b: PackedByteArray) -&gt; Dictionary:
-	if b.size() &lt; HEADER or b[8] &lt; 1 or b[8] &gt; MAX_HISTORY or b.size() != HEADER + b[8]: return {}
-	return {seq = b.decode_u16(0), ack = b.decode_u16(2), ack_bits = b.decode_u32(4), masks = b.slice(HEADER)}</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S</span>
-<p>"Command-S. UDP hands me whatever arrives on the port. If a packet is shorter than the header, has 0 or more than 32 masks, or its length isn't exactly header plus count, decode returns an empty dictionary. Malformed data never touches the game, and it never crashes it."</p></div>
+<li><code>HEADER = 9</code> (in PacketSpec): seq 2 + ack 2 + ack_bits 4 + count 1.</li>
+<li><code>MAX_HISTORY = 32</code>: matches the 32-bit ack history; worst-case packet is 9 + 32 + 28 B UDP/IP = 69 bytes.</li></ul></div>
 <div class="do"><span class="lbl">Do</span>"I click the Terminal on the right." Run <code>sh tools/run_godot.sh phase2_checks codec</code></div>
 <div class="see"><span class="lbl">See</span>5 × <code>[PASS]</code>: 12 bytes for 3 masks, round trip, too short / lying count / 0 masks rejected · <code>CHECKS: PASS</code></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 6 · Write <code>transport_bench.gd</code> live (15 lines, 3 bursts) <span class="time">22:00 – 26:00</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock → double-click <code>Scripts/Net/transport_kit.gd</code>. Point at the constants, <code>FIRST_SEQ</code>, the two <code>@abstract</code> lines, <code>_unit_tests()</code> and <code>_udp_loopback()</code>. Then right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>TransportKit</code>, Template off, path <code>res://Scripts/Net/transport_bench.gd</code> → <b>Create</b>. Cmd+A.</div>
+<div class="step"><h3>Step 6 · Write <code>transport_bench.gd</code> live (5 lines, 1 burst) <span class="time">20:00 – 24:00</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock → double-click <code>Scripts/Net/transport_kit.gd</code>. Point at the constants, <code>FIRST_SEQ</code>, the two <code>@abstract</code> lines, <code>acked_window()</code>, <code>_unit_tests()</code> and <code>_udp_loopback()</code>. Then right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>TransportKit</code>, Template off, path <code>res://Scripts/Net/transport_bench.gd</code> → <b>Create</b>. Cmd+A.</div>
 <div class="say"><span class="lbl">Say</span>
-<p>"The prepared kit runs each policy for 20 seeds of 60 seconds, on a normal network and with 10 percent burst loss. Every constant says why it's there. FIRST_SEQ is 65,000, so every run crosses the wrap. 28 bytes of IP and UDP header are counted on every packet, so the kilobytes are honest. Before the table, _unit_tests checks the wrap and the codec, and _udp_loopback sends a real frame through PacketPeerUDP on localhost. It leaves two decisions abstract, and those are what I write."</p></div>
-<div class="type"><span class="lbl">Type · burst 8 · lines 1–5 · ~25 s</span><pre><code>extends TransportKit
-func window(me: Dictionary, t: int, policy: int) -&gt; int:
-	match policy:
-		SLIDING: return 4
-		ADAPTIVE: return me.history</code></pre></div>
-<div class="type"><span class="lbl">Type · burst 9 · lines 6–9 · ~30 s</span>Click the end of line 5, press Enter.<pre><code>		ACKED:
-			while me.oldest &lt; t and me.covered[me.oldest] == 1: me.oldest += 1
-			return clampi(t - me.oldest + 1, 1, PacketCodec.MAX_HISTORY)
-	return 1</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S, then Expert moment 6</span>
-<p>"Command-S. window decides how many past inputs each packet repeats. BareSingleTick sends only the newest. SlidingWindow4 repeats the last 4. Adaptive30Hz sends at 30 hertz and grows its window when it sees loss. AckedWindow32 sends everything from the oldest input the peer hasn't confirmed, up to 32."</p>
-<p>"Why repeat instead of resend? A resend timer waits a full round trip, 120 milliseconds or more, before it recovers anything. Repeating recovers a loss on the very next packet, 16 milliseconds later, for one extra byte. And because the window follows the acks, it covers any burst up to 32 packets, then shrinks back to 1 to 3 bytes on a clean line."</p></div>
-<div class="why"><span class="lbl">Why these values</span><ul>
-<li><code>4</code>: a typical fixed window, enough for average loss, which is exactly what the burst test is designed to break.</li>
-<li><code>clampi(…, 1, 32)</code>: always send at least the current input, and never more than the header's 32-input limit.</li></ul></div>
-<div class="type"><span class="lbl">Type · burst 10 · lines 10–15 · ~35 s</span>Click the end of line 9, press Enter, Backspace to column 0.<pre><code>func accept(me: Dictionary, p: Dictionary) -&gt; void:
+<p>"The prepared kit runs each policy across 20 seeded 60-second runs, on a normal network and under 10 percent burst loss. FIRST_SEQ is 65,000 so every run crosses the 16-bit wrap, and 28 bytes of IPv4 and UDP header are counted on every packet so bandwidth numbers are honest. Before the table it runs wrap and codec checks plus a real PacketPeerUDP loopback on localhost, leaving the two policy decisions abstract for me to write."</p></div>
+<div class="type"><span class="lbl">Type · burst 3 · lines 1–5 · ~25 s</span><pre><code>extends TransportKit
+func window(me: Dictionary, t: int, policy: int) -&gt; int: return [1, 4, me.history, acked_window(me, t)][policy]
+func accept(me: Dictionary, p: Dictionary) -&gt; void:
 	if not me.acks.receive(p.seq): return
-	var tick: int = (p.seq - FIRST_SEQ) &amp; 0xFFFF
-	if tick &lt;= me.newest: me.stale += 1
-	me.newest = tick
-	for i in mini(p.masks.size(), tick + 1): me.got[tick - i] = 1</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S</span>
-<p>"Command-S. accept is what the receiver trusts. It only accepts a packet the ack tracker calls newer, so late and duplicate packets stop on line 11. A late packet carries nothing new, because the newer one already repeated those inputs. So rejecting it loses nothing and guarantees old data never overwrites fresh data. The stale counter proves it, and it must stay at zero. Then every input the packet carries is marked as received."</p></div>
+	record_inputs(me, p.seq, p.masks)</code></pre></div>
+<div class="say"><span class="lbl">Say · Command-S, then Expert moment 6</span>
+<p>"Command-S. Line 2 selects the send window for all four policies: BareSingleTick sends 1 input, SlidingWindow4 repeats the last 4, Adaptive30Hz sends at 30 hertz with a loss-reactive history, and AckedWindow32 sends everything from the oldest unconfirmed input up to 32."</p>
+<p>"Why repeat unconfirmed inputs instead of using resend timers? A resend timer waits a full round trip — 120 milliseconds or more — before it even notices a drop. Repeating recovers a lost packet on the very next tick, 16.7 milliseconds later, for 1 extra byte. And driving the window from peer acks expands automatically during bursts up to 32 packets, then shrinks back down on a clean line."</p>
+<p>"In <code>accept</code>, line 4 drops any packet that <code>receive</code> marks as not newer — late or duplicate packets stop right there. Because newer packets already repeat unconfirmed inputs, dropping late ones loses nothing and guarantees stale data never overwrites fresh state."</p></div>
+<div class="why"><span class="lbl">Why these values</span><ul>
+<li><code>[1, 4, me.history, acked_window(me, t)]</code>: compares zero redundancy (1), fixed average-loss window (4), reactive 30 Hz (2..8), and ack-driven redundancy (1..32).</li></ul></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 7 · Run the policy benchmark and read it <span class="time">26:00 – 29:00</span></h3>
+<div class="step"><h3>Step 7 · Run the policy benchmark and read it <span class="time">24:00 – 27:00</span></h3>
 <div class="do"><span class="lbl">Do</span>"I click the Terminal window on the right half." Type and run (~25 s):
 <pre><code>"$GODOT" --headless --path . --import &gt;/dev/null 2&gt;&amp;1
 "$GODOT" --headless --path . -s res://Scripts/Net/transport_bench.gd; echo "EXIT_CODE: $?"</code></pre></div>
-<div class="say"><span class="lbl">Say (while it runs)</span><p>"Four policies, two networks, 20 seeds of one minute each, all seeded, so the result is the same every time."</p></div>
+<div class="say"><span class="lbl">Say (while it runs)</span><p>"Four policies, two networks, 20 seeds of one minute each, all seeded, so the result is deterministic."</p></div>
 <div class="see"><span class="lbl">See</span><pre><code>Wrap and codec tests: PASS
 Real UDP loopback: PASS
 policy           network  KB/s   drop%   stale  result
@@ -208,13 +163,13 @@ WINNER: AckedWindow32
 RESULT: PASS
 EXIT_CODE: 0</code></pre></div>
 <div class="say"><span class="lbl">Say · Expert moment 7</span>
-<p>"BareSingleTick loses 9.3 percent on a 3 percent network. Each packet is lost 3 percent of the time, but out-of-order arrivals are also rejected, and with nothing repeated, those inputs never come back. SlidingWindow4 is perfect until bursts arrive, then it loses 5.2 percent, because a burst of 5 or more eats the whole window. A fixed window tuned for average loss fails on correlated loss."</p>
-<p>"Adaptive30Hz is the cheapest, at 1.34 kilobytes per second, but it only reacts after a loss is confirmed, a round trip too late, so bursts still cost 2.5 percent. AckedWindow32: 0.000 percent on both networks, zero stale, 2.76 kilobytes per second, about a fifth of the budget. It's the only one that passes both. WINNER: AckedWindow32, exit code 0."</p></div>
+<p>"BareSingleTick loses 9.3 percent on a 3 percent loss network because reordered packets arrive behind newer ones and get rejected with zero redundancy. SlidingWindow4 passes normal loss with 0.000 percent drops, then loses 5.2 percent under bursts because a 5-packet burst outlasts a 4-tick window."</p>
+<p>"Adaptive30Hz uses the least bandwidth at 1.34 KB/s, but reacts one round trip too late when a burst starts, losing 2.5 percent. AckedWindow32 achieves 0.000 percent drops on both networks, 0 stale packets, and 2.76 KB/s — under a fifth of our 15 KB/s budget. WINNER: AckedWindow32, exit code 0."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 8 · Break it on purpose: accept late packets <span class="time">29:00 – 31:30 · ~10 s typing</span></h3>
-<div class="do"><span class="lbl">Do</span>In the Script Editor, <code>transport_bench.gd</code> line 11: change <code>if not me.acks.receive(p.seq): return</code> to <code>me.acks.receive(p.seq)</code>. Cmd+S. Click the Terminal, then <b>Up arrow, Enter</b>.</div>
-<div class="say"><span class="lbl">Say</span><p>"On line 11 of transport_bench.gd in the Script Editor, I remove the early return. The receiver still records the ack, but now it also accepts late packets. Command-S. I click the Terminal on the right, Up arrow and Enter."</p></div>
+<div class="step"><h3>Step 8 · Break it on purpose: accept late packets <span class="time">27:00 – 29:30 · ~10 s typing</span></h3>
+<div class="do"><span class="lbl">Do</span>In the Script Editor, <code>transport_bench.gd</code> line 4: change <code>if not me.acks.receive(p.seq): return</code> to <code>me.acks.receive(p.seq)</code>. Cmd+S. Click the Terminal, then <b>Up arrow, Enter</b>.</div>
+<div class="say"><span class="lbl">Say</span><p>"On line 4 of transport_bench.gd in the Script Editor, I remove the early return. The receiver still updates ack_bits, but now it also accepts late reordered packets. Command-S. I click the Terminal on the right, Up arrow and Enter."</p></div>
 <div class="see"><span class="lbl">See</span><pre><code>BareSingleTick   normal    2.28   3.010   9152  FAIL
 SlidingWindow4   normal    2.46   0.000   9171  FAIL
 Adaptive30Hz     normal    1.34   0.074      0  PASS
@@ -223,11 +178,11 @@ AckedWindow32    burst     2.76   0.000   7963  FAIL
 WINNER: none
 RESULT: FAIL</code></pre></div>
 <div class="say"><span class="lbl">Say · Expert moment 8</span>
-<p>"The drop rate barely changes, and BareSingleTick even improves, because late packets now deliver inputs. But about 9,000 stale packets were accepted. In the real game, each one could roll the match back to an older picture."</p>
-<p>"Adaptive30Hz shows zero stale: at 30 hertz its packets are 33 milliseconds apart, more than the jitter, so they can't overtake each other. The bug only shows up when the send interval is shorter than the jitter, which is exactly why it has to be tested. I put the early return back on line 11, press Command-S, and re-run: AckedWindow32 wins again."</p></div>
+<p>"BareSingleTick's drop rate actually drops to 3 percent because late packets now deliver inputs — yet over 9,100 stale packets were accepted. In a live match with snapshots, a stale packet arriving after a newer one rolls the match backwards."</p>
+<p>"Notice Adaptive30Hz shows zero stale: at 30 hertz its packets are 33 milliseconds apart, wider than the jitter, so packets rarely overtake each other. The bug only surfaces when send interval is shorter than jitter. I restore the early return on line 4, press Command-S, and re-run: AckedWindow32 wins again."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 9 · Package and check the clean copy <span class="time">31:30 – 33:30 · 2 short bursts</span></h3>
+<div class="step"><h3>Step 9 · Package and check the clean copy <span class="time">29:30 – 31:30 · 2 short bursts</span></h3>
 <div class="type"><span class="lbl">Type · burst A · ~15 s</span>"I click the Terminal window on the right half."
 <pre><code>rm -f PenguinBird_Step2_WANHarness.zip
 zip -rq PenguinBird_Step2_WANHarness.zip . -x ".git/*" ".godot/*" "*.html" "*.md" "*.zip" "*.DS_Store"</code></pre></div>
@@ -239,60 +194,28 @@ sh "$check/tools/run_godot.sh" transport_bench</code></pre></div>
 <div class="say"><span class="lbl">Say</span><p>"Just like Phase 1, a build only counts if it passes outside my working folder. I zip it, extract it to a clean temp folder, and run the benchmark there: WINNER AckedWindow32, exit code 0."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 10 · Wrap up <span class="time">33:30 – 35:00 · no typing</span></h3>
+<div class="step"><h3>Step 10 · Wrap up <span class="time">31:30 – 33:00 · no typing</span></h3>
 <div class="say"><span class="lbl">Say</span>
 <p>"Phase 2 decided how much reliability the game really needs. Because Phase 1 made the game deterministic, I only send inputs, so it's cheap to repeat every unconfirmed input in every packet. The result is loss-proof delivery with no resend timers and no head-of-line blocking, at under 3 kilobytes per second."</p>
-<p>"I wrote the ack tracker, the 9-byte packet format and the two policy decisions live, in three files of 15 lines or fewer, and ran a seeded benchmark that crosses the sequence wrap every run. Only an ack-driven window survives burst loss, and accepting late packets is proven to be a real bug."</p>
+<p>"I wrote the wrap-safe ack tracker, the 9-byte binary packet codec and the policy decisions live in 13 lines total, and ran a seeded benchmark that crosses the 16-bit sequence wrap every run. Only an ack-driven window survives burst loss, and accepting late packets is proven to cause stale-packet failures."</p>
 <p>"In Phase 3, the real two-player match runs over this link, and I put lockstep, rollback and lag compensation head to head. See you there."</p></div>
 <div class="mine" data-ph="My notes: your own closing words..."></div></div>
 
-<h2>Reference · the three live files (practise these)</h2>
+<h2>Reference · the three live files (13 lines total)</h2>
 <p class="meta">After recording (off camera): <code>git add -A &amp;&amp; git commit -m "Phase 2 recorded"</code>.</p>
-<h3><code>Scripts/Net/ack_tracker.gd</code> · 15 lines</h3><pre><code>class_name AckTracker extends RefCounted
-var ack := 0 ## Newest sequence number received.
-var ack_bits := 0 ## Bit n set = packet (ack - n - 1) also arrived.
+<h3><code>Scripts/Net/ack_tracker.gd</code> · 4 lines (Inherits <code>AckBase</code>)</h3><pre><code>class_name AckTracker extends AckBase
 static func is_newer(a: int, b: int) -&gt; bool: return ((a - b) &amp; 0xFFFF) != 0 and ((a - b) &amp; 0xFFFF) &lt; 0x8000
-func receive(seq: int) -&gt; bool:
-	if is_newer(seq, ack):
-		var shift := (seq - ack) &amp; 0xFFFF
-		ack_bits = 0 if shift &gt; 32 else ((ack_bits &lt;&lt; shift) | (1 &lt;&lt; (shift - 1))) &amp; 0xFFFFFFFF
-		ack = seq
-		return true
-	var behind := (ack - seq) &amp; 0xFFFF
-	if behind &gt;= 1 and behind &lt;= 32: ack_bits |= 1 &lt;&lt; (behind - 1)
-	return false
-static func confirms(peer_ack: int, peer_bits: int, seq: int) -&gt; bool:
-	return ((((peer_bits &lt;&lt; 1) | 1) &gt;&gt; mini((peer_ack - seq) &amp; 0xFFFF, 33)) &amp; 1) == 1</code></pre>
-<h3><code>Scripts/Net/packet_codec.gd</code> · 15 lines</h3><pre><code>class_name PacketCodec extends RefCounted
-const HEADER := 9 ## seq u16, ack u16, ack_bits u32, count u8.
-const MAX_HISTORY := 32 ## 32 ticks = 533 ms of inputs, matching the 32-bit ack history.
-static func encode(seq: int, ack: int, ack_bits: int, masks: PackedByteArray) -&gt; PackedByteArray:
-	var out := PackedByteArray()
-	out.resize(HEADER)
-	out.encode_u16(0, seq &amp; 0xFFFF)
-	out.encode_u16(2, ack &amp; 0xFFFF)
-	out.encode_u32(4, ack_bits &amp; 0xFFFFFFFF)
-	out[8] = masks.size()
-	out.append_array(masks)
-	return out
-static func decode(b: PackedByteArray) -&gt; Dictionary:
-	if b.size() &lt; HEADER or b[8] &lt; 1 or b[8] &gt; MAX_HISTORY or b.size() != HEADER + b[8]: return {}
-	return {seq = b.decode_u16(0), ack = b.decode_u16(2), ack_bits = b.decode_u32(4), masks = b.slice(HEADER)}</code></pre>
-<h3><code>Scripts/Net/transport_bench.gd</code> · 15 lines</h3><pre><code>extends TransportKit
-func window(me: Dictionary, t: int, policy: int) -&gt; int:
-	match policy:
-		SLIDING: return 4
-		ADAPTIVE: return me.history
-		ACKED:
-			while me.oldest &lt; t and me.covered[me.oldest] == 1: me.oldest += 1
-			return clampi(t - me.oldest + 1, 1, PacketCodec.MAX_HISTORY)
-	return 1
+func receive(seq: int) -&gt; bool: return step_ack(seq) if is_newer(seq, ack) else mark_behind(seq)
+static func confirms(a: int, bits: int, seq: int) -&gt; bool: return has_bit(bits, (a - seq) &amp; 0xFFFF)</code></pre>
+<h3><code>Scripts/Net/packet_codec.gd</code> · 4 lines (Inherits <code>PacketSpec</code>)</h3><pre><code>class_name PacketCodec extends PacketSpec
+static func encode(seq: int, ack: int, bits: int, masks: PackedByteArray) -&gt; PackedByteArray:
+	return pack_packet(seq, ack, bits, masks)
+static func decode(b: PackedByteArray) -&gt; Dictionary: return unpack_packet(b) if b.size() &gt;= HEADER and in_bounds(b[8], b.size()) else {}</code></pre>
+<h3><code>Scripts/Net/transport_bench.gd</code> · 5 lines (Inherits <code>TransportKit</code>)</h3><pre><code>extends TransportKit
+func window(me: Dictionary, t: int, policy: int) -&gt; int: return [1, 4, me.history, acked_window(me, t)][policy]
 func accept(me: Dictionary, p: Dictionary) -&gt; void:
 	if not me.acks.receive(p.seq): return
-	var tick: int = (p.seq - FIRST_SEQ) &amp; 0xFFFF
-	if tick &lt;= me.newest: me.stale += 1
-	me.newest = tick
-	for i in mini(p.masks.size(), tick + 1): me.got[tick - i] = 1</code></pre>
+	record_inputs(me, p.seq, p.masks)</code></pre>
 
 <h2>Cheat sheet and fixes</h2>
 <table><tr><th>When</th><th>Command (Terminal, right half)</th><th>Pass looks like</th></tr>

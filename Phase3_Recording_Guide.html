@@ -34,8 +34,8 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 @media print{#bar{display:none}.mine:empty{display:none}.step{break-inside:avoid}}
 </style></head><body>
 <h1>PenguinBird Phase 3 · Narration Script</h1>
-<p class="meta"><strong>Netcode Model Benchmark: Lockstep vs Rollback vs Lag Compensation</strong> · one take, ~38 min · typing ~6 min (~16%) · Godot 4.7.2 on the left half (you type in its Script Editor), Terminal on the right half · Builds on your Phase 1 + 2 files · Deliverable <code>PenguinBird_Step3_NetcodeWinner.zip</code> · Gate: delay ≤ 50 ms, snap ≤ 12 px per tick, 0 phantom deaths, 0 desyncs, matching final CRC, <code>WINNER: PredictionRollback</code>, exit code 0</p>
-<p>How to read this page: each step tells you what to <b style="color:var(--blue)">DO</b> (what you click and where it is), what to <b style="color:var(--red)">TYPE</b> (one burst, 45 s or less), what to <b style="color:var(--pink)">SAY</b> (read it or put it in your own words), and what you should <b style="color:var(--green)">SEE</b>. Teal <b style="color:var(--teal)">WHY THESE VALUES</b> boxes explain every number you type. The dashed box under each step is for your own notes, which save in this browser.</p>
+<p class="meta"><strong>Netcode Model Benchmark: Lockstep vs Rollback vs Lag Compensation</strong> · one take, ~35 min · live GDScript: <strong>13 lines total</strong> (4 + 4 + 5 lines) · typing ~2.5 min (~7%) · Godot 4.7.2 on the left half (you type in its Script Editor), Terminal on the right half · Builds on your Phase 1 + 2 files · Deliverable <code>PenguinBird_Step3_NetcodeWinner.zip</code> · Gate: delay ≤ 50 ms, snap ≤ 12 px per tick, 0 phantom deaths, 0 desyncs, matching final CRC, <code>WINNER: PredictionRollback</code>, exit code 0</p>
+<p>How to read this page: each step tells you what to <b style="color:var(--blue)">DO</b> (what you click and where it is), what to <b style="color:var(--red)">TYPE</b> (one short burst, 30 s or less), what to <b style="color:var(--pink)">SAY</b> (read it or put it in your own words), and what you should <b style="color:var(--green)">SEE</b>. Teal <b style="color:var(--teal)">WHY THESE VALUES</b> boxes explain every number you type. The dashed box under each step is for your own notes, which save in this browser.</p>
 
 <h2>Before you press record</h2>
 <ol>
@@ -49,10 +49,10 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 <div class="warn"><span class="lbl">Rules while recording</span>
 <ul>
 <li><b>Say What + Where on every action</b>, including the small ones: "In the FileSystem dock at the bottom-left I double-click…", "I click line 4 in the Script Editor", "Command-S to save in Godot", "I click the Terminal window on the right half", "Up arrow and Enter", "I close the game window with its red button".</li>
-<li><b>Typing:</b> each red TYPE box is one burst of 45 s or less. Don't read code aloud while you type. Stop, take your hands off the keyboard, then do the SAY box. Practise each burst with a stopwatch.</li>
-<li><b>Godot auto-indents.</b> After a line ending in <code>:</code>, Godot indents the next line for you, and Enter keeps the current indent. Don't type extra tabs. To go back a level, press Backspace (or Shift+Tab) at the start of the line.</li>
+<li><b>Typing:</b> each live script is one 4–5 line burst (~25 s). Don't read code aloud while you type. Stop, take your hands off the keyboard, then do the SAY box. Practise each burst with a stopwatch.</li>
+<li><b>Godot auto-indents.</b> After a line ending in <code>:</code>, Godot indents the next line for you, and Enter keeps the current indent. Don't type extra tabs.</li>
 <li><b>Windows:</b> Godot on the left, Terminal on the right, never Finder. Keep a game window open less than 30 s and close it while you say so.</li>
-<li><b>Be upfront:</b> support code is prepared. Only <code>net_inputs.gd</code>, <code>net_authority.gd</code> and <code>net_rollback.gd</code> are written live, each 15 lines or fewer.</li>
+<li><b>Be upfront:</b> support code is prepared. Only <code>net_inputs.gd</code> (4 lines), <code>net_authority.gd</code> (4 lines) and <code>net_rollback.gd</code> (5 lines) are written live — 13 lines total.</li>
 </ul></div>
 <table><tr><th>Expert moment the reviewer looks for</th><th>Where you say it</th></tr>
 <tr><td>1 · The three models and what each trades</td><td>Step 2</td></tr>
@@ -72,119 +72,80 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 <div class="say"><span class="lbl">Say</span>
 <p>"Godot is on the left, where I write the code, and Terminal is on the right. First I re-run the Phase 2 gate: AckedWindow32 still wins, so the transport I'm building on is proven."</p>
 <p>"Phase 3 runs the real two-player match over that link, and compares three netcode models in one tick loop: input-delay lockstep, prediction with rollback, and lag-compensated hitboxes. To pass: input delay of 50 milliseconds or less, on-screen snap of 12 pixels or less per tick, zero phantom deaths, zero desyncs, and both players ending on the same CRC."</p>
-<p>"The loop, the HUD and the lobby are prepared. The three decisions that make or break netcode are what I write live, each in 15 lines or fewer: net_inputs, net_authority and net_rollback."</p></div>
+<p>"The loop, the HUD and the lobby are prepared. The three decisions that make or break netcode are what I write live in 13 lines total: net_inputs, net_authority and net_rollback."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <div class="step"><h3>Step 2 · Show the prepared loop and input log <span class="time">3:00 – 7:30 · no typing</span></h3>
-<div class="do"><span class="lbl">Do</span>Click the <b>Script</b> tab. FileSystem dock → double-click <code>Scripts/Net/netcode_controller.gd</code>. Point at the <code>@export</code> values, <code>begin()</code>, <code>input_for()</code> and <code>_physics_process</code>. Then double-click <code>input_log.gd</code> and point at <code>at()</code>, <code>predicted()</code> and <code>encode()</code>.</div>
+<div class="do"><span class="lbl">Do</span>Click the <b>Script</b> tab. FileSystem dock → double-click <code>Scripts/Net/netcode_controller.gd</code>. Point at the <code>@export</code> values, <code>begin()</code>, <code>input_for()</code> and <code>_physics_process</code>. Then double-click <code>input_log.gd</code> and <code>rollback_base.gd</code>.</div>
 <div class="say"><span class="lbl">Say · Expert moments 1 and 2</span>
 <p>"netcode_controller.gd is the 60 hertz match loop, in _physics_process. Every tick it applies any pending rewind. On the host it schedules mode switches and judges hits. It writes my input, asks NetRollback whether it may advance, steps one tick, and sends a packet. begin() loads my three files with <code>load</code> by path, not preload, so this file has no errors before they exist. input_for gives a player's input for a tick: known or predicted, plus any host kill verdict."</p>
 <p>"The exports say why they have their values. Lockstep schedules input 3 ticks, 50 milliseconds, ahead. Rollback may predict 20 ticks, 333 milliseconds. The host sends a CRC-checked snapshot every 6 ticks, 10 times a second. Corrections are eased at 4 pixels per tick, well under the 12-pixel gate."</p>
 <p>"Three models. Lockstep never guesses: it waits until both inputs are known, so it never mispredicts, but it's slow and stalls when a packet is late. Rollback simulates immediately on a guess, and when the truth arrives it rewinds and re-simulates. Corrections must be hidden, and it must never show a fake death. Lag compensation is rollback for movement, but deaths are decided only by the host, judging hitboxes as they were on confirmed ticks."</p>
-<p>"The input log keeps 128 ticks per player. Each entry stores the tick shifted left once, plus the flap bit, so a slot left over from 128 ticks ago can never be mistaken for this tick. at() returns minus 1 for unknown, which is different from 0 for a known no-flap, and prediction depends on that difference. encode() sends every input the peer hasn't acknowledged, up to 62 ticks packed into one 64-bit integer."</p></div>
+<p>"The input log keeps 128 ticks per player. Each entry stores the tick shifted left once, plus the flap bit, so a slot left over from 128 ticks ago can never be mistaken for this tick. at() returns minus 1 for unknown, which is different from 0 for a known no-flap, and prediction depends on that difference. encode() sends every input the peer hasn't acknowledged, up to 62 ticks packed into one 64-bit integer. And rollback_base provides the collision-mask, single-step and ring-replay helpers."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 3 · Write <code>net_inputs.gd</code> live (14 lines, 3 bursts) <span class="time">7:30 – 13:00</span></h3>
+<div class="step"><h3>Step 3 · Write <code>net_inputs.gd</code> live (4 lines, 1 burst) <span class="time">7:30 – 12:00</span></h3>
 <div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>InputLog</code>, untick Template, path <code>res://Scripts/Net/net_inputs.gd</code> → <b>Create</b>. Cmd+A.</div>
-<div class="say"><span class="lbl">Say</span><p>"In the FileSystem dock I right-click Net, Create New Script, inherit from InputLog, untick the template, name it net_inputs.gd and click Create. I select the generated line and type over it."</p></div>
-<div class="type"><span class="lbl">Type · burst 1 · lines 1–5 · ~30 s</span><pre><code>class_name NetInputs extends InputLog
+<div class="say"><span class="lbl">Say</span><p>"In the FileSystem dock I right-click Net, Create New Script, inherit from InputLog, untick the template, name it net_inputs.gd and click Create. I select the generated line and type the four lines."</p></div>
+<div class="type"><span class="lbl">Type · burst 1 · lines 1–4 · ~20 s</span><pre><code>class_name NetInputs extends InputLog
 func decode(start: int, count: int, bits: int, ack: int, now: int) -&gt; int:
-	var other := 1 - me
-	var rewind := NEVER
-	peer_ack = clampi(ack, peer_ack, next_local)</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S</span>
-<p>"Command-S. decode merges the other player's inputs from a packet. rewind starts at NEVER, meaning no rewind. peer_ack is how far the peer has confirmed my inputs, and clamping it means a reordered old packet can never move it backwards."</p></div>
-<div class="type"><span class="lbl">Type · burst 2 · lines 6–11 · ~40 s</span>Click the end of line 5 and press Enter. If you're slow, pause after line 8.<pre><code>	for i in clampi(count, 0, WINDOW):
-		var t := start + i
-		if t &lt; confirmed or t &gt;= confirmed + NetSim.RING or at(other, t) != -1: continue
-		var flap := (bits &gt;&gt; i) &amp; 1
-		store(other, t, flap)
-		if flap == 1 and t &lt; now: rewind = mini(rewind, t)</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S</span>
-<p>"Command-S. For each input in the packet's window, I skip ticks that are already confirmed, beyond the ring, or already known, and store the rest. If a flap arrives for a tick I've already simulated, my 'no flap' guess was wrong, so I mark a rewind to that tick. Only flaps can trigger it: a received no-flap matches the prediction, so there's nothing to fix. Every packet repeats up to 62 unacknowledged ticks, which is Phase 2's winning policy inside the live match."</p></div>
-<div class="why"><span class="lbl">Why these values</span><ul>
-<li><code>WINDOW = 62</code> (in input_log): 62 flap bits plus room for the sign in one 64-bit int. That's about 1 second of inputs in every packet.</li>
-<li><code>confirmed + NetSim.RING</code>: never store further ahead than the 128-tick ring can hold.</li></ul></div>
-<div class="type"><span class="lbl">Type · burst 3 · lines 12–14 · ~25 s</span>Click the end of line 11, press Enter, Backspace once.<pre><code>	var first_new := confirmed
-	while at(other, confirmed) != -1: confirmed += 1
-	return mini(rewind, first_new) if confirmed &gt; first_new else rewind</code></pre></div>
+	var r := merge_window(start, count, bits, ack, now)
+	return mini(r, prev_confirmed) if confirmed &gt; prev_confirmed else r</code></pre></div>
 <div class="say"><span class="lbl">Say · Command-S, then Expert moment 3</span>
-<p>"Command-S. confirmed walks forward only while the next tick is known, so it never skips a gap. And here's the subtle part: if confirmed moved, I rewind to the first newly confirmed tick, even when no flap changed."</p>
-<p>"Why rewind when nothing was mispredicted? While a tick is unconfirmed, the remote bird is simulated as unable to die. That's how I avoid phantom deaths. Once its input is confirmed, those ticks have to be re-run with full collision, so a real death lands on the same tick on both screens. So confirmation is a correctness event, not just a prediction event."</p></div>
+<p>"Command-S. <code>decode</code> merges the peer's redundant input window from a packet. <code>merge_window</code> clamps <code>peer_ack</code> forward so reordered packets can never undo an ack, stores any new ticks inside the 128-tick ring, marks a rewind if a flap arrives before <code>now</code>, and walks <code>confirmed</code> forward across contiguous known ticks."</p>
+<p>"And line 4 is the subtle rule: whenever <code>confirmed</code> advances past <code>prev_confirmed</code>, I rewind to <code>prev_confirmed</code> — the first newly confirmed tick — even if zero flaps were mispredicted."</p>
+<p>"Why rewind when nothing was mispredicted? While a tick is unconfirmed, the remote bird is simulated as unable to die so we never show phantom deaths. Once its input is confirmed, those ticks must be re-run with full collision enabled so a real death lands on the exact same tick on both screens. Confirmation is a correctness event, not just a prediction event."</p></div>
+<div class="why"><span class="lbl">Why these values</span><ul>
+<li><code>WINDOW = 62</code> (in input_log): 62 flap bits fit inside one signed 64-bit integer — roughly 1 second of unacknowledged input redundancy in every packet.</li>
+<li><code>confirmed + NetSim.RING</code>: never accepts ticks further ahead than the 128-tick ring can store.</li></ul></div>
 <div class="do"><span class="lbl">Do</span>"I click the Terminal on the right." Run <code>sh tools/run_godot.sh phase3_checks inputs</code></div>
 <div class="see"><span class="lbl">See</span>8 × <code>[PASS]</code>: one packet confirms ticks 0..9, a duplicate changes nothing, a gap keeps <code>confirmed</code> at 0, a late flap at 7 rewinds to 7, the resend fills the gap · <code>CHECKS: PASS</code></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 4 · Write <code>net_authority.gd</code> live (15 lines, 3 bursts) <span class="time">13:00 – 19:00</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock: double-click <code>authority_base.gd</code> and point at <code>SWITCH_LEAD_TICKS</code> and <code>SWITCH_COOLDOWN_TICKS</code>. Then right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>AuthorityBase</code>, Template off, path <code>res://Scripts/Net/net_authority.gd</code> → <b>Create</b>. Cmd+A.</div>
-<div class="type"><span class="lbl">Type · burst 4 · lines 1–7 · ~40 s</span><pre><code>class_name NetAuthority extends AuthorityBase
+<div class="step"><h3>Step 4 · Write <code>net_authority.gd</code> live (4 lines, 1 burst) <span class="time">12:00 – 16:30</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock: double-click <code>authority_base.gd</code> and point at <code>SWITCH_LEAD_TICKS</code>, <code>SWITCH_COOLDOWN_TICKS</code>, <code>try_switch</code> and <code>judge_range</code>. Then right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>AuthorityBase</code>, Template off, path <code>res://Scripts/Net/net_authority.gd</code> → <b>Create</b>. Cmd+A.</div>
+<div class="type"><span class="lbl">Type · burst 2 · lines 1–4 · ~25 s</span><pre><code>class_name NetAuthority extends AuthorityBase
 func mode_at(t: int) -&gt; int: return _mode if t &gt;= _switch_tick else _old_mode
-func schedule_switch(tick: int) -&gt; void:
-	if wanted != _mode and tick &gt;= _switch_tick + SWITCH_COOLDOWN_TICKS:
-		_old_mode = _mode
-		_mode = wanted
-		_switch_tick = tick + SWITCH_LEAD_TICKS</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S, then Expert moment 4</span>
-<p>"Command-S. If each player switched mode when their key was pressed, they'd switch on different ticks, and the same inputs would give different states. That's a desync by design. So mode_at is a pure function of the tick: the old mode before the switch tick, the new one from then on. Only the host calls schedule_switch, and it picks a tick in the future. If a packet is late, the client still rewinds to the switch tick, so both run the same history."</p></div>
+func schedule_switch(t: int) -&gt; void: try_switch(t, SWITCH_COOLDOWN_TICKS, SWITCH_LEAD_TICKS)
+func judge_hits(sim: NetSim, a: int, b: int) -&gt; int: return judge_range(sim, a, b, mode_at)</code></pre></div>
+<div class="say"><span class="lbl">Say · Command-S, then Expert moments 4 and 5</span>
+<p>"Command-S. First, if each peer switched netcode mode on the tick they pressed 1, 2 or 3, they'd switch on different ticks and desync immediately. So <code>mode_at</code> is a pure function of the tick: old mode before <code>_switch_tick</code>, new mode from then on. Only the host calls <code>schedule_switch</code>, scheduling 30 ticks in the future with a 60-tick cooldown. Even if a packet arrives late, the client rewinds to <code>_switch_tick</code> and replays the exact same mode boundary."</p>
+<p>"Second, lag compensation in <code>judge_hits</code> means judging collisions as the world actually was on each confirmed tick, with both real inputs, rather than on a predicted guess. Because Phase 1 saved every tick in the 128-slot ring buffer, 'as it was' is an O(1) snapshot lookup in <code>judge_range</code>. A bird's first collision becomes an authoritative kill tick sent as a <code>KILL</code> input bit, so both peers apply it deterministically and finish on the same CRC."</p></div>
 <div class="why"><span class="lbl">Why these values (in authority_base)</span><ul>
-<li><code>SWITCH_LEAD_TICKS = 30</code>: 500 ms ahead, more than one 120 ms round trip, so the client hears about the switch before it happens.</li>
-<li><code>SWITCH_COOLDOWN_TICKS = 60</code>: at most one switch per second, so mashing 1, 2, 3 can't flood switches.</li></ul></div>
-<div class="type"><span class="lbl">Type · burst 5 · lines 8–10 · ~35 s</span>Click the end of line 7, press Enter, Backspace twice.<pre><code>func judge_hits(sim: NetSim, from_tick: int, to_tick: int) -&gt; int:
-	for t in range(from_tick, to_tick):
-		var hits := sim.hit_mask(sim.saved(t)) if mode_at(t) == NetcodeController.LAG_COMP else 0</code></pre></div>
-<div class="type"><span class="lbl">Type · burst 6 · lines 11–15 · ~30 s</span>Click the end of line 10 and press Enter.<pre><code>		for p in 2:
-			if hits &amp; (1 &lt;&lt; p) and kills[p] &lt; 0:
-				kills[p] = t
-				_rewind = mini(_rewind, t)
-	return maxi(from_tick, to_tick)</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S, then Expert moment 5</span>
-<p>"Command-S. Lag compensation means judging the world as it was on that tick, with both real inputs, not the prediction I'm showing now. So for each newly confirmed tick in lag-comp mode, I run the hit test on the saved snapshot from the Phase 1 ring buffer. 'As it was' is just an array lookup."</p>
-<p>"A bird's first hit becomes a kill verdict on that tick, and the host rewinds to apply it. The verdict travels as a KILL input bit, so both peers apply it deterministically and end on the same CRC. And with one authority, two peers can never disagree about the same collision."</p></div>
+<li><code>SWITCH_LEAD_TICKS = 30</code>: 500 ms ahead — comfortably more than a 120 ms round trip, so the client hears about the switch in advance.</li>
+<li><code>SWITCH_COOLDOWN_TICKS = 60</code>: at most one switch per second, preventing rapid hotkey mashing from overlapping switches.</li></ul></div>
 <div class="do"><span class="lbl">Do</span>"I click the Terminal on the right." Run <code>sh tools/run_godot.sh phase3_checks authority</code></div>
 <div class="see"><span class="lbl">See</span>4 × <code>[PASS]</code>: switch at 100 takes effect at 130, cooldown refuses a second switch, both falling birds judged dead on a past tick, host asks for a rewind · <code>kills at ticks [130, 130]</code> · <code>CHECKS: PASS</code></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 5 · Write <code>net_rollback.gd</code> live (15 lines, 4 bursts) <span class="time">19:00 – 25:00</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>RefCounted</code>, Template off, path <code>res://Scripts/Net/net_rollback.gd</code> → <b>Create</b>. Cmd+A.</div>
-<div class="type"><span class="lbl">Type · burst 7 · lines 1–3 · ~30 s</span><pre><code>class_name NetRollback extends RefCounted
+<div class="step"><h3>Step 5 · Write <code>net_rollback.gd</code> live (5 lines, 1 burst) <span class="time">16:30 – 21:30</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>RollbackBase</code>, Template off, path <code>res://Scripts/Net/net_rollback.gd</code> → <b>Create</b>. Cmd+A.</div>
+<div class="type"><span class="lbl">Type · burst 3 · lines 1–5 · ~25 s</span><pre><code>class_name NetRollback extends RollbackBase
 static func can_advance(c: NetcodeController, active: int) -&gt; bool:
-	return c.tick &lt; c.inputs.confirmed + (0 if active == NetcodeController.LOCKSTEP else c.max_rollback_ticks)</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S, then Expert moment 6</span>
-<p>"Command-S. How far may I run ahead? Lockstep may never pass the confirmed tick. Rollback may run up to max_rollback_ticks past it: 20 ticks, 333 milliseconds. That covers a 120 millisecond round trip plus a burst of lost packets. Beyond that the guess is so stale that the correction would be a visible jump, and a rewind would cost 20 or more re-simulated ticks per frame. When the cap is hit, the game briefly waits: lockstep as a safety net, not a crash or a teleport."</p></div>
-<div class="type"><span class="lbl">Type · burst 8 · lines 4–7 · ~30 s</span>Click the end of line 3, press Enter, Backspace once.<pre><code>static func advance(c: NetcodeController) -&gt; void:
-	var t: int = c.sim.state[NetSim.TICK]
-	c.sim.save()
-	var known := 3 if t &lt; c.inputs.confirmed else 1 &lt;&lt; c.inputs.me</code></pre></div>
-<div class="type"><span class="lbl">Type · burst 9 · lines 8–9 · ~35 s</span>Click the end of line 7 and press Enter. Line 8 is long, so pause after <code>c.input_for(1, t),</code> if you need to.<pre><code>	c.sim.step_tick(t, c.input_for(0, t), c.input_for(1, t), 0 if c.rules.mode_at(t) == NetcodeController.LAG_COMP else known)
-	c.stats.mark_action(t)</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S, then Expert moment 7</span>
-<p>"Command-S. advance steps one tick. First save, so this tick can be rewound later. Each player's input is either known or predicted as 'no flap', plus any kill verdict from the host. Why 'no flap'? A bird flaps about once every 30 ticks, so 'no flap' is right about 97 percent of the time, and rollback is rarely needed."</p>
-<p>"Then the collide mask. On confirmed ticks, 3, both birds can collide. On predicted ticks, only my own bird can. If a predicted remote bird could die, a late flap would revive it a moment later, and the player would see a death that never happened: a phantom death. In lag-comp mode the mask is 0, so only the host's verdict kills. The HUD's phantom counter must stay at zero."</p></div>
-<div class="type"><span class="lbl">Type · burst 10 · lines 10–15 · ~35 s</span>Click the end of line 9, press Enter, Backspace once.<pre><code>static func apply_rewind(c: NetcodeController, to_tick: int) -&gt; void:
-	if to_tick &gt;= c.tick: return
-	var before := c.sim.state.duplicate()
-	c.sim.load_tick(to_tick)
-	while c.sim.state[NetSim.TICK] &lt; c.tick: advance(c)
-	c.stats.record_rewind(before, c.sim)</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S</span>
-<p>"Command-S. apply_rewind remembers where things were, loads the snapshot at the rewind tick, and re-runs advance up to now with the corrected inputs. The simulation jumps to the truth instantly and exactly. Only the drawing is smoothed, at 4 pixels per tick. That's why the HUD can show a raw error of around 60 pixels but a snap of 12 or less. Correctness and presentation are kept separate on purpose."</p></div>
+	return c.tick &lt; c.inputs.confirmed + (0 if active == NetcodeController.LOCKSTEP else c.max_rollback_ticks)
+static func advance(c: NetcodeController) -&gt; void: step_one(c, collide_mask(c))
+static func apply_rewind(c: NetcodeController, to_tick: int) -&gt; void: replay_from(c, to_tick, advance)</code></pre></div>
+<div class="say"><span class="lbl">Say · Command-S, then Expert moments 6 and 7</span>
+<p>"Command-S. <code>can_advance</code> sets our horizon. Lockstep adds 0, so it never passes <code>confirmed</code>. Rollback may run up to <code>max_rollback_ticks</code> — 20 ticks, 333 milliseconds — ahead of confirmed input, covering a 120 ms RTT plus a burst drop. Beyond 20 ticks a guess is too stale and re-simulating every frame gets expensive, so at the cap it briefly pauses like lockstep rather than teleporting or overflowing the 128-tick ring."</p>
+<p>"In <code>advance</code>, missing remote input is predicted as 'no flap' — since a bird flaps roughly once every 30 ticks, 'no flap' is right ~97 percent of the time. And <code>collide_mask</code> enforces our phantom-death rule: 3 on confirmed ticks so both birds can collide, local-bird-only on predicted ticks so an unconfirmed remote bird can never falsely die and resurrect on a late flap, and 0 in lag-comp mode where only host verdicts kill."</p>
+<p>"Finally, <code>apply_rewind</code> restores the ring snapshot at <code>to_tick</code> and replays <code>advance</code> back up to <code>c.tick</code>. The simulation snaps to truth immediately; only <code>NetView</code> eases the visual offset at 4 pixels per tick, keeping simulation truth and visual smoothing cleanly separated."</p></div>
 <div class="do"><span class="lbl">Do</span>"I click the Terminal on the right." Run <code>sh tools/run_godot.sh phase3_checks rollback</code></div>
 <div class="see"><span class="lbl">See</span>3 × <code>[PASS]</code>: predicts ahead and stops at 20, a late remote flap at tick 5 corrects the state, the corrected state equals a sim that knew the input all along · <code>CHECKS: PASS</code></div>
-<div class="say"><span class="lbl">Say</span><p>"That last line is the whole definition of correct rollback: after the rewind, the state is exactly what it would have been if I'd known the input all along."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"That third pass is the definition of exact rollback: after rewinding, the state equals a simulation that knew the remote flap all along."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 6 · Play it: two instances, HUD, hotkeys <span class="time">25:00 – 29:00 · no typing, each run under 30 s</span></h3>
+<div class="step"><h3>Step 6 · Play it: two instances, HUD, hotkeys <span class="time">21:30 – 25:30 · no typing, each run under 30 s</span></h3>
 <div class="do"><span class="lbl">Do</span>Click <b>Run Project</b> (Godot top-right). Drag one window to the bottom of each half. Left: Multiplayer → Host Match. Right: Multiplayer → Join Match. Left: Start Match. Click each window and press Space. Press <code>1</code>, then <code>3</code> in the left window. Tick <b>Burst Loss</b> on the host's HUD. Close both windows with their red buttons.</div>
 <div class="say"><span class="lbl">Say</span>
 <p>"Run Project in the top-right. Host on the left, join on the right, start. The HUD at the bottom of each window shows mode 2, PredictionRollback: delay about 0 milliseconds, snap 4 pixels, phantoms and desyncs at 0, and upload in kilobytes per second. Its green and red colours come from the gate values."</p>
 <p>"Key 1 switches to lockstep. Both windows change mode on the same tick, and the delay jumps to about 90 milliseconds, in red. Key 3 is lag compensation. Now I tick Burst Loss: rollback still shows 0 phantoms and 0 desyncs. I close both windows with their red buttons."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 7 · Run the netcode benchmark and read it <span class="time">29:00 – 33:00</span></h3>
+<div class="step"><h3>Step 7 · Run the netcode benchmark and read it <span class="time">25:30 – 29:30</span></h3>
 <div class="do"><span class="lbl">Do</span>"I click the Terminal window on the right half." Type and run (it takes about 2 minutes, so talk while it runs):
 <pre><code>"$GODOT" --headless --path . --import &gt;/dev/null 2&gt;&amp;1
 "$GODOT" --headless --path . -s res://Scripts/Net/netcode_bench.gd; echo "EXIT_CODE: $?"</code></pre></div>
-<div class="say"><span class="lbl">Say (while it runs)</span><p>"Two bot players run over real localhost UDP through the emulator, three modes times two networks, inside one headless Godot process. Each run lasts long enough to see real losses, bursts and corrections."</p></div>
+<div class="say"><span class="lbl">Say (while it runs)</span><p>"Two bot players run over real localhost UDP through the emulator, three modes times two networks, inside one headless Godot process. Each run lasts 20 seconds to capture real losses, bursts and rollback corrections."</p></div>
 <div class="see"><span class="lbl">See (delays and raw px vary a little each run)</span><pre><code>mode                  network  delay_ms  ticks/s  snap_px  raw_px  phantom  desync  crc    result
 InputDelayLockstep    normal       91.8     40.0      0.0     0.0        0       0  match  FAIL
 InputDelayLockstep    burst       105.6     35.3      0.0     0.0        0       0  match  FAIL
@@ -196,13 +157,13 @@ WINNER: PredictionRollback
 RESULT: PASS
 EXIT_CODE: 0</code></pre></div>
 <div class="say"><span class="lbl">Say · Expert moment 8</span>
-<p>"Lockstep is perfectly consistent, zero pixels of error, but it has 90 to 110 milliseconds of delay and only 35 to 40 ticks per second. The game runs in slow motion while it waits. It fails the 50 millisecond gate."</p>
-<p>"Rollback is under 1 millisecond at a full 60 ticks per second. The raw correction is about 60 pixels, but smoothing keeps the on-screen snap at 4. Zero phantoms, zero desyncs, and the final CRCs match. Lag compensation passes too, but host-only death verdicts only matter when players can hit the same thing, and these birds never touch each other. So the simpler model wins: WINNER PredictionRollback, exit code 0."</p></div>
+<p>"Lockstep is perfectly consistent — zero pixels of error — but suffers 90 to 110 milliseconds of delay and drops to 35 to 40 ticks per second while waiting on late packets, failing the 50 ms gate."</p>
+<p>"Rollback runs at under 1 millisecond delay and a full 60 ticks per second. Raw correction reaches ~60 pixels, while visual smoothing caps on-screen snap at 4 pixels — zero phantoms, zero desyncs, matching final CRCs. Lag compensation passes too, but host-only hit authority adds extra complexity we only need when players contest shared targets, and these two birds fly in separate columns. So the simpler passing model wins: WINNER PredictionRollback, exit code 0."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 8 · Break it on purpose: prediction without rollback <span class="time">33:00 – 36:00 · ~10 s typing</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock → double-click <code>net_inputs.gd</code>. Line 14: change it to <code>return NEVER</code> (keep the tab). Cmd+S. Click the Terminal, then <b>Up arrow, Enter</b>.</div>
-<div class="say"><span class="lbl">Say</span><p>"On line 14 of net_inputs.gd in the Script Editor I make decode always return NEVER, so the game still predicts but never rewinds. Command-S. I click the Terminal, Up arrow and Enter."</p></div>
+<div class="step"><h3>Step 8 · Break it on purpose: prediction without rollback <span class="time">29:30 – 32:30 · ~10 s typing</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock → double-click <code>net_inputs.gd</code>. Line 4: change it to <code>return NEVER</code> (keep the tab). Cmd+S. Click the Terminal, then <b>Up arrow, Enter</b>.</div>
+<div class="say"><span class="lbl">Say</span><p>"On line 4 of net_inputs.gd in the Script Editor I make decode always return NEVER, so the game still predicts ahead on 'no flap' but never rewinds when real inputs arrive. Command-S. I click the Terminal, Up arrow and Enter."</p></div>
 <div class="see"><span class="lbl">See (counts vary a little)</span><pre><code>InputDelayLockstep    normal       91.4     40.0      0.0     0.0        0       0  match  FAIL
 PredictionRollback    normal        0.2     60.0      4.0   127.5       11     188  DIFF   FAIL
 PredictionRollback    burst         0.2     59.8      4.0   253.5       11     150  DIFF   FAIL
@@ -210,11 +171,11 @@ LagCompensatedHitbox  normal        0.2     59.9      4.0   145.3        0      
 WINNER: none
 RESULT: FAIL</code></pre></div>
 <div class="say"><span class="lbl">Say · Expert moment 9</span>
-<p>"Lockstep still matches: it never ran on guesses, so it never needed a rewind. Rollback now has about 190 desyncs and a different final CRC. Every remote flap arrived late and was forgotten for ticks already simulated, so each player kept their own wrong history. There are even 11 phantom deaths: birds died in the wrong history and came back when the host's snapshot overwrote it."</p>
-<p>"Lag compensation shows fewer desyncs only because the host's kill verdicts still force some rewinds. It's partly hidden, but still wrong. Prediction is only safe because of rewind and re-simulate. I restore line 14, press Command-S, and the benchmark passes again."</p></div>
+<p>"Lockstep still matches on CRC because it never ran ahead on guesses. Rollback immediately suffers ~190 desyncs, phantom deaths, and a final CRC mismatch: every late remote flap was ignored for already-simulated ticks, splitting the two peers onto divergent timelines that only collide when host snapshots overwrite them."</p>
+<p>"Lag compensation shows fewer desyncs only because host kill verdicts still force occasional rewinds — masking part of the bug without fixing it. Prediction is only valid when paired with deterministic rewind and replay. I undo line 4 with Command-Z, press Command-S, and re-run to confirm PASS."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 9 · Package and check the clean copy <span class="time">36:00 – 38:00 · 2 short bursts</span></h3>
+<div class="step"><h3>Step 9 · Package and check the clean copy <span class="time">32:30 – 34:30 · 2 short bursts</span></h3>
 <div class="type"><span class="lbl">Type · burst A · ~15 s</span>"I click the Terminal window on the right half."
 <pre><code>rm -f PenguinBird_Step3_NetcodeWinner.zip
 zip -rq PenguinBird_Step3_NetcodeWinner.zip . -x ".git/*" ".godot/*" "*.html" "*.md" "*.zip" "*.DS_Store"</code></pre></div>
@@ -223,62 +184,31 @@ zip -rq PenguinBird_Step3_NetcodeWinner.zip . -x ".git/*" ".godot/*" "*.html" "*
 unzip -q PenguinBird_Step3_NetcodeWinner.zip -d "$check"
 sh "$check/tools/run_godot.sh" netcode_bench</code></pre></div>
 <div class="see"><span class="lbl">See</span><code>WINNER: PredictionRollback</code> · <code>EXIT_CODE: 0 (PASS)</code></div>
-<div class="say"><span class="lbl">Say</span><p>"Zipped, extracted into a clean folder, and the benchmark runs from there: WINNER PredictionRollback, exit code 0. That's checkpoint 3."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"Zipped, extracted into a clean folder, and verified headless from there: WINNER PredictionRollback, exit code 0. That's checkpoint 3."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 10 · Wrap up <span class="time">38:00 – 39:30 · no typing</span></h3>
+<div class="step"><h3>Step 10 · Wrap up <span class="time">34:30 – 36:00 · no typing</span></h3>
 <div class="say"><span class="lbl">Say</span>
-<p>"Phase 3 is where the deterministic core pays off. Because step_tick is exact and the ring holds 2 seconds of history, I can run ahead on a guess and repair the past for free. The engineering is in deciding what may be guessed (movement), what must wait for the truth (deaths), and who decides (the host, on a scheduled tick)."</p>
-<p>"I wrote input merging, host authority and the rollback core live, in three files of 15 lines or fewer, checked each one, played the match with the HUD, and ran the benchmark over real UDP. Lockstep is consistent but slow, rollback is under 1 millisecond with zero phantoms and desyncs, and removing the rewind is proven to cause desyncs."</p>
-<p>"In Phase 4, I replace the wire format with compact binary frames and ship a clean release build. See you there."</p></div>
+<p>"Phase 3 is where the deterministic core pays off. Because step_tick is exact and the ring holds 2 seconds of history, we can run ahead on a guess and repair the past cleanly. The engineering lies in separating what may be predicted (movement), what must wait for confirmation (deaths), and how transitions are scheduled (future host ticks)."</p>
+<p>"I wrote input merging, host authority and the rollback rules live in 13 lines total, verified each with unit checks, played the live two-window match with the telemetry HUD, and proved PredictionRollback over real localhost UDP."</p>
+<p>"In Phase 4, I replace the wire format with compact canonical binary frames and ship a clean release build. See you there."</p></div>
 <div class="mine" data-ph="My notes: your own closing words..."></div></div>
 
-<h2>Reference · the three live files (practise these)</h2>
+<h2>Reference · the three live files (13 lines total)</h2>
 <p class="meta">After recording (off camera): <code>git add -A &amp;&amp; git commit -m "Phase 3 recorded"</code>.</p>
-<h3><code>Scripts/Net/net_inputs.gd</code> · 14 lines</h3><pre><code>class_name NetInputs extends InputLog
+<h3><code>Scripts/Net/net_inputs.gd</code> · 4 lines (Inherits <code>InputLog</code>)</h3><pre><code>class_name NetInputs extends InputLog
 func decode(start: int, count: int, bits: int, ack: int, now: int) -&gt; int:
-	var other := 1 - me
-	var rewind := NEVER
-	peer_ack = clampi(ack, peer_ack, next_local)
-	for i in clampi(count, 0, WINDOW):
-		var t := start + i
-		if t &lt; confirmed or t &gt;= confirmed + NetSim.RING or at(other, t) != -1: continue
-		var flap := (bits &gt;&gt; i) &amp; 1
-		store(other, t, flap)
-		if flap == 1 and t &lt; now: rewind = mini(rewind, t)
-	var first_new := confirmed
-	while at(other, confirmed) != -1: confirmed += 1
-	return mini(rewind, first_new) if confirmed &gt; first_new else rewind</code></pre>
-<h3><code>Scripts/Net/net_authority.gd</code> · 15 lines</h3><pre><code>class_name NetAuthority extends AuthorityBase
+	var r := merge_window(start, count, bits, ack, now)
+	return mini(r, prev_confirmed) if confirmed &gt; prev_confirmed else r</code></pre>
+<h3><code>Scripts/Net/net_authority.gd</code> · 4 lines (Inherits <code>AuthorityBase</code>)</h3><pre><code>class_name NetAuthority extends AuthorityBase
 func mode_at(t: int) -&gt; int: return _mode if t &gt;= _switch_tick else _old_mode
-func schedule_switch(tick: int) -&gt; void:
-	if wanted != _mode and tick &gt;= _switch_tick + SWITCH_COOLDOWN_TICKS:
-		_old_mode = _mode
-		_mode = wanted
-		_switch_tick = tick + SWITCH_LEAD_TICKS
-func judge_hits(sim: NetSim, from_tick: int, to_tick: int) -&gt; int:
-	for t in range(from_tick, to_tick):
-		var hits := sim.hit_mask(sim.saved(t)) if mode_at(t) == NetcodeController.LAG_COMP else 0
-		for p in 2:
-			if hits &amp; (1 &lt;&lt; p) and kills[p] &lt; 0:
-				kills[p] = t
-				_rewind = mini(_rewind, t)
-	return maxi(from_tick, to_tick)</code></pre>
-<h3><code>Scripts/Net/net_rollback.gd</code> · 15 lines</h3><pre><code>class_name NetRollback extends RefCounted
+func schedule_switch(t: int) -&gt; void: try_switch(t, SWITCH_COOLDOWN_TICKS, SWITCH_LEAD_TICKS)
+func judge_hits(sim: NetSim, a: int, b: int) -&gt; int: return judge_range(sim, a, b, mode_at)</code></pre>
+<h3><code>Scripts/Net/net_rollback.gd</code> · 5 lines (Inherits <code>RollbackBase</code>)</h3><pre><code>class_name NetRollback extends RollbackBase
 static func can_advance(c: NetcodeController, active: int) -&gt; bool:
 	return c.tick &lt; c.inputs.confirmed + (0 if active == NetcodeController.LOCKSTEP else c.max_rollback_ticks)
-static func advance(c: NetcodeController) -&gt; void:
-	var t: int = c.sim.state[NetSim.TICK]
-	c.sim.save()
-	var known := 3 if t &lt; c.inputs.confirmed else 1 &lt;&lt; c.inputs.me
-	c.sim.step_tick(t, c.input_for(0, t), c.input_for(1, t), 0 if c.rules.mode_at(t) == NetcodeController.LAG_COMP else known)
-	c.stats.mark_action(t)
-static func apply_rewind(c: NetcodeController, to_tick: int) -&gt; void:
-	if to_tick &gt;= c.tick: return
-	var before := c.sim.state.duplicate()
-	c.sim.load_tick(to_tick)
-	while c.sim.state[NetSim.TICK] &lt; c.tick: advance(c)
-	c.stats.record_rewind(before, c.sim)</code></pre>
+static func advance(c: NetcodeController) -&gt; void: step_one(c, collide_mask(c))
+static func apply_rewind(c: NetcodeController, to_tick: int) -&gt; void: replay_from(c, to_tick, advance)</code></pre>
 
 <h2>Cheat sheet and fixes</h2>
 <table><tr><th>When</th><th>Command (Terminal, right half)</th><th>Pass looks like</th></tr>
