@@ -1,273 +1,403 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PenguinBird Phase 1 · Narration Script · Deterministic 60 Hz Simulation</title><style>
+<title>PenguinBird Phase 1 · 35-Min Re-Record Guide (All Review Fixes)</title><style>
 :root{color-scheme:dark;--bg:#0c1216;--panel:#131c22;--line:#293a46;--fg:#e8f1f5;--muted:#97adb9;--green:#4ad27d;--blue:#6cb6ff;--amber:#f0c36d;--pink:#ff9bd2;--red:#ff7b72;--teal:#5fd3c6;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
-body{max-width:920px;margin:0 auto;padding:28px 18px 90px;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans)}
+body{max-width:940px;margin:0 auto;padding:26px 18px 96px;background:var(--bg);color:var(--fg);font:15.5px/1.55 var(--sans)}
 h1{margin:0 0 6px;line-height:1.2}
-h2{margin-top:2.4em;border-bottom:2px solid var(--line);padding-bottom:.3em;color:var(--blue)}
-h3{margin:0 0 .5em;font-size:1.1rem}
+h2{margin-top:2.1em;border-bottom:2px solid var(--line);padding-bottom:.3em;color:var(--blue)}
+h3{margin:0 0 .45em;font-size:1.08rem}
 .meta{color:var(--muted);font-size:.92rem}
 code{font-family:var(--mono);font-size:.86em;color:var(--blue);background:#0a0f13;padding:1px 5px;border-radius:4px;border:1px solid #1f2e38}
-pre{overflow-x:auto;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#080d10;font:12.5px/1.5 var(--mono);color:#dcebf0;tab-size:4;margin:.4em 0}
+pre{overflow-x:auto;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#080d10;font:12.5px/1.48 var(--mono);color:#dcebf0;tab-size:4;margin:.4em 0}
 pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
-table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:.9rem}
+table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:.89rem}
 td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
-th{background:#19252d;color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.04em}
-.step{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 18px 10px;margin:18px 0}
-.time{color:var(--amber);font:600 .85rem var(--mono);margin-left:8px}
-.do,.type,.say,.see,.why,.warn{padding:8px 13px;border-radius:0 7px 7px 0;margin:8px 0}
+th{background:#19252d;color:var(--muted);font-size:.73rem;text-transform:uppercase;letter-spacing:.04em}
+.step{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:13px 17px 10px;margin:16px 0}
+.time{color:var(--amber);font:600 .84rem var(--mono);margin-left:8px}
+.cap{color:var(--red);font:700 .8rem var(--mono);margin-left:8px}
+.do,.type,.say,.see,.why,.warn{padding:7px 12px;border-radius:0 7px 7px 0;margin:7px 0}
 .do{border-left:4px solid var(--blue);background:#0d1822}
 .type{border-left:4px solid var(--red);background:#1a1012}
 .say{border-left:4px solid var(--pink);background:#1d1220}
 .see{border-left:4px solid var(--green);background:#0f1d14}
-.why{border-left:4px solid var(--teal);background:#0e1c1b}
+.why{border-left:4px solid var(--teal);background:#0e1c1b;font-size:.92rem}
 .warn{border-left:4px solid var(--amber);background:#211a0d;font-size:.92rem}
-.lbl{display:block;font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.lbl{display:block;font-size:.71rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
 .do .lbl{color:var(--blue)}.type .lbl{color:var(--red)}.say .lbl{color:var(--pink)}.see .lbl{color:var(--green)}.why .lbl{color:var(--teal)}.warn .lbl{color:var(--amber)}
-.say p{margin:.25em 0 .6em;font-size:1.03rem}
+.say p{margin:.2em 0 .45em;font-size:1rem}
 .why ul{margin:.2em 0;padding-left:1.2em}
-.mine{border:1px dashed #5b4a66;border-radius:6px;padding:6px 12px;margin:8px 0 4px;min-height:2em;color:#f3eaff;background:#120e17;outline:none;white-space:pre-wrap}
+.mine{border:1px dashed #5b4a66;border-radius:6px;padding:6px 12px;margin:8px 0 4px;min-height:1.9em;color:#f3eaff;background:#120e17;outline:none;white-space:pre-wrap}
 .mine:empty:before{content:attr(data-ph);color:#7d6d8a;font-style:italic}
 ul,ol{padding-left:1.3em}li+li{margin-top:3px}
-#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:6px}
-#bar button{background:#2a1d30;color:#ffc4e6;border:1px solid #6b4a78;border-radius:6px;padding:6px 10px;font:600 12px var(--sans);cursor:pointer}
+#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:6px;align-items:center;background:#131c22;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+#clk{font:700 14px var(--mono);color:var(--amber);min-width:54px;text-align:center}
+#bar button{background:#2a1d30;color:#ffc4e6;border:1px solid #6b4a78;border-radius:6px;padding:5px 9px;font:600 12px var(--sans);cursor:pointer}
 @media print{#bar{display:none}.mine:empty{display:none}.step{break-inside:avoid}}
 </style></head><body>
-<h1>PenguinBird Phase 1 · Narration Script</h1>
-<p class="meta"><strong>Deterministic 60 Hz Simulation</strong> · one take, ~32 min (allowed 15:00–55:59) · live GDScript: <strong>12 lines total</strong> (3 files × 4 lines) · typing ~2.5 min (~8%) · Godot 4.7.2 on the left half (you type in its Script Editor), Terminal on the right half · Deliverable <code>PenguinBird_Step1_Deterministic.zip</code> · Gate <code>WINNER: PACK32</code>, exit code 0</p>
-<p>How to read this page: each step tells you what to <b style="color:var(--blue)">DO</b> (what you click and where it is), what to <b style="color:var(--red)">TYPE</b> (one short burst, 30 s or less), what to <b style="color:var(--pink)">SAY</b> (read it or put it in your own words), and what you should <b style="color:var(--green)">SEE</b>. Teal <b style="color:var(--teal)">WHY THESE VALUES</b> boxes explain every number you type. The dashed box under each step is for your own notes, which save in this browser.</p>
+<h1>PenguinBird Phase 1 · 35-Minute Re-Record Guide</h1>
+<p class="meta"><strong>Deterministic 60 Hz Simulation</strong> · Target <strong>33–38 min</strong> (hard cap &lt; 45 min, allowed 15:00–55:59) · Typing <strong>~6.5 min (~18%, under 25% cap)</strong> · <strong>Zero pre-built base classes</strong> (no <code>SimRules</code>, no <code>CodecSpec</code>, no <code>BenchKit</code>) · Input 1: <code>PenguinBird.zip</code> · Output 1: <code>PenguinBird_Step1_Deterministic.zip</code></p>
 
-<h2>Before you press record</h2>
-<ol>
-<li>Terminal: <code>cd /Users/Shared/penguinbird &amp;&amp; git pull origin main</code></li>
-<li>The three live files must not exist: <code>ls Scripts/Net/net_sim.gd Scripts/Net/state_codec.gd Scripts/Net/replay_harness.gd</code> should say "No such file" three times. If any exist from practice: <code>mkdir -p ../practice &amp;&amp; mv Scripts/Net/net_sim.gd Scripts/Net/state_codec.gd Scripts/Net/replay_harness.gd ../practice/ 2&gt;/dev/null</code></li>
-<li>Close Godot, then <code>rm -rf .godot</code> (clears stale cached scripts). Godot rebuilds it in about 10 s when you open the project.</li>
-<li>If Godot isn't in <code>/Applications</code> or <code>/Users/Shared</code>: <code>export GODOT="/path/to/Godot.app/Contents/MacOS/Godot"</code></li>
-<li>Open the project in Godot. In <em>Editor → Editor Settings → Text Editor → Behavior → Indent</em>, check that <em>Type</em> is <b>Tabs</b> (GDScript needs tabs).</li>
-<li>Godot: green button → <em>Move &amp; Resize → Left</em>. Terminal.app: <em>Right</em>, then <code>cd /Users/Shared/penguinbird</code> in it. Close all Finder windows. Turn on Do Not Disturb.</li>
-<li>Sanity check in Terminal: <code>sh tools/run_godot.sh phase1_checks</code> must <b style="color:var(--red)">fail</b> with "net_sim.gd is not written yet". That proves you start from the real "before" state.</li>
-</ol>
-<div class="warn"><span class="lbl">Rules while recording</span>
+<div class="warn"><span class="lbl">All 5 Review Defects Fixed Here — Check Before Recording</span>
+<ol style="margin:.2em 0">
+<li><b>Starting project <code>PenguinBird.zip</code> included:</b> Pre-flight Step 3 packs the clean starting folder into <code>../PenguinBird.zip</code> before you press Record, so you put it in <code>Deliverables.zip</code> as <b>input 1</b>.</li>
+<li><b>No <code>SimRules</code>:</b> Deleted. You write the integer state, fixed-point <code>step_tick</code>, in-state LCG PRNG, and 128-tick ring buffer live from scratch in <code>net_sim.gd</code> (22 short lines).</li>
+<li><b>No <code>CodecSpec</code> (and no <code>BenchKit</code>):</b> Deleted. You write <code>RAW64</code> (48 B), <code>PACK32</code> (24 B), <code>QUANT16</code> (16 B), and the 256-entry IEEE 802.3 CRC32 table + byte fold live in <code>state_codec.gd</code> (23 short lines), and the replay harness live in <code>replay_harness.gd</code> (28 short lines).</li>
+<li><b>Exact ZIP name on screen:</b> In Step 6 (Godot <em>Project → Tools → Pack Project as ZIP…</em>), type the FULL name <b><code>PenguinBird_Step1_Deterministic.zip</code></b> (do NOT omit <code>_Deterministic</code>).</li>
+<li><b><code>Metadata.rtf</code> synced:</b> Copy-paste the updated <code>Request</code> &amp; <code>Steps</code> at the bottom of this guide into <code>Metadata.rtf</code> before zipping <code>Deliverables.zip</code>.</li>
+</ol></div>
+
+<h2>Why the previous take hit 48 min — and how to stay at ~35 min</h2>
 <ul>
-<li><b>Say What + Where on every action</b>, including the small ones: "In the FileSystem dock at the bottom-left I double-click…", "I click line 4 in the Script Editor", "Command-S to save in Godot", "I click the Terminal window on the right half", "Up arrow and Enter", "I close the game window with its red button".</li>
-<li><b>Typing:</b> each live script is one 4-line burst (~25 s). Don't read code aloud while you type. Stop, take your hands off the keyboard, then do the SAY box. Practise each burst with a stopwatch.</li>
-<li><b>Godot auto-indents.</b> After a line ending in <code>:</code>, Godot indents the next line for you, and Enter keeps the current indent. Don't type extra tabs.</li>
-<li><b>Windows:</b> Godot on the left, Terminal on the right, never Finder. Keep a game window open less than 30 s and close it while you say so.</li>
-<li><b>Be upfront:</b> support code is prepared. Only <code>net_sim.gd</code>, <code>state_codec.gd</code> and <code>replay_harness.gd</code> are written live — 4 lines each (12 lines total).</li>
-</ul></div>
-<table><tr><th>Expert moment the reviewer looks for</th><th>Where you say it</th></tr>
-<tr><td>1 · <code>_process(delta)</code> vs 60 Hz <code>_physics_process</code> + <code>TIMER_PROCESS_PHYSICS</code></td><td>Step 2</td></tr>
-<tr><td>2 · <code>FP = 256</code> fixed-point integers vs floats across CPUs</td><td>Step 4</td></tr>
-<tr><td>3 · 128-tick ring buffer (<code>tick &amp; 127</code>) vs a growing array</td><td>Step 4</td></tr>
-<tr><td>4 · PRNG inside the state vs the global RNG</td><td>Step 4</td></tr>
-<tr><td>5 · RAW64 vs PACK32 vs QUANT16, and CRC32</td><td>Step 5</td></tr>
-<tr><td>6 · Diagnosing the 192.636 px float drift and the QUANT16 retuned failure</td><td>Step 7 (bonus: the ring bug in Step 8)</td></tr></table>
+<li><b>Keep every SAY box to 2–3 sentences (25–35 seconds max).</b> Do NOT improvise extra multi-minute lectures after each burst. Say the 2–3 sentences, then move your hand to the next burst!</li>
+<li><b>Watch the stopwatch at the bottom-right of this page</b> (open this HTML on a second device/tablet, or move it outside the project folder). Every step shows a <span class="cap">STOP BY MM:SS</span> ceiling.</li>
+<li><b>No extra bash zip ceremony:</b> Step 6 uses Godot's <em>Project → Tools → Pack Project as ZIP…</em> (15 seconds instead of 4 minutes of bash typing).</li>
+</ul>
+
+<h2>Before you press record (Mac setup · 2 min)</h2>
+<ol>
+<li>In Terminal:
+<pre><code>cd /Users/Shared/penguinbird &amp;&amp; git pull origin main
+mv Phase1_Recording_Guide.html /Users/Shared/Phase1_Recording_Guide.html
+rm -rf .godot Scripts/Net/net_sim.gd* Scripts/Net/state_codec.gd* Scripts/Net/replay_harness.gd*</code></pre>
+<i>(Moving the HTML guide out to <code>/Users/Shared/</code> keeps both <code>PenguinBird.zip</code> and Godot's exported <code>PenguinBird_Step1_Deterministic.zip</code> 100% clean.)</i></li>
+<li>Verify only the plain single-player files + check script exist, and that checks fail cleanly:
+<pre><code>ls Scripts/Net
+# must show ONLY: phase1_checks.gd  phase1_checks.gd.uid
+sh tools/run_godot.sh phase1_checks
+# must FAIL with: net_sim.gd is not written yet / state_codec.gd is not written yet</code></pre></li>
+<li><b>Build <code>PenguinBird.zip</code> (Input 1 for <code>Deliverables.zip</code>) right now</b> so it matches <code>00:00</code> of your video:
+<pre><code>rm -f /Users/Shared/PenguinBird.zip
+(cd /Users/Shared &amp;&amp; zip -rq PenguinBird.zip penguinbird -x "*/.git/*" "*/.godot/*" "*.DS_Store")</code></pre></li>
+<li>Open <code>/Users/Shared/penguinbird</code> in Godot 4.7.2 → green button → <em>Move &amp; Resize → Left</em>. Check <em>Editor → Editor Settings → Text Editor → Behavior → Indent → Type = Tabs</em>.</li>
+<li>Terminal.app → <em>Move &amp; Resize → Right</em>, inside <code>/Users/Shared/penguinbird</code>. Close all Finder windows. Turn on Do Not Disturb.</li>
+</ol>
+
+<table><tr><th>Time Budget (Total ~35 min)</th><th>Step</th><th>Typing</th><th>Expert Moments</th></tr>
+<tr><td><code>00:00 – 02:30</code></td><td>Step 1 · Baseline solo run &amp; Goal</td><td>0 s</td><td>—</td></tr>
+<tr><td><code>02:30 – 07:00</code></td><td>Step 2 · 60 Hz solo refactor (<code>_physics_process</code>)</td><td>~45 s</td><td>#1 Fixed 60 Hz tick vs clamping <code>delta</code></td></tr>
+<tr><td><code>07:00 – 15:30</code></td><td>Step 3 · Write <code>net_sim.gd</code> live (4 short bursts) + <code>sim</code> check</td><td>~2 min</td><td>#2 Fixed-point · #3 128-ring · #4 In-state LCG</td></tr>
+<tr><td><code>15:30 – 24:00</code></td><td>Step 4 · Write <code>state_codec.gd</code> live (4 short bursts) + <code>codec</code> check</td><td>~2 min</td><td>#5 <code>RAW64</code> / <code>PACK32</code> / <code>QUANT16</code> + CRC32 table</td></tr>
+<tr><td><code>24:00 – 32:00</code></td><td>Step 5 · Write &amp; run <code>replay_harness.gd</code> live (3 short bursts)</td><td>~1.8 min</td><td>#6 Float drift &amp; why <code>QUANT16</code> fails on <code>g=65</code></td></tr>
+<tr><td><code>32:00 – 35:00</code></td><td>Step 6 · Export <code>PenguinBird_Step1_Deterministic.zip</code> &amp; recap</td><td>~10 s</td><td>—</td></tr></table>
 
 <h2>The recording</h2>
 
-<div class="step"><h3>Step 1 · Introduce the project and the goal <span class="time">0:00 – 3:00 · no typing</span></h3>
-<div class="do"><span class="lbl">Do</span>Point at both halves of the screen. At the top of the Godot viewport (left half) click the <code>main.tscn</code> tab, then click <b>Run Project ▶</b> in Godot's top-right toolbar (or Cmd+B). Press Space a few times, then close the game window with the red button at its top-left.</div>
-<div class="say"><span class="lbl">Say</span>
-<p>"Godot is on the left half of the screen, and Terminal is on the right half. I write all the code in Godot's Script Editor, and I run the headless tests in Terminal."</p>
-<p>"This is PenguinBird, a small single-player flappy game in Godot 4. Over four phases I'm turning it into a two-player online game. I click the main.tscn tab and Run Project in the top-right toolbar. The bird moves with float maths inside <code>_process</code>, which runs once per rendered frame. That's fine for one player, but two computers would slowly disagree about where the bird is. I close the game window with its red button."</p>
-<p>"So Phase 1 is the foundation: a 60 hertz integer simulation that gives exactly the same result every time it's replayed, even after a rewind. To pass, a snapshot must fit in 64 bytes or less, there must be zero CRC32 mismatches over 20 seeds, and the headless benchmark must exit with code 0."</p></div>
+<div class="step"><h3>Step 1 · Introduce baseline project and goal <span class="time">00:00 – 02:30</span> <span class="cap">STOP BY 03:00</span></h3>
+<div class="do"><span class="lbl">Do</span>Click <code>main.tscn</code> tab at the top of Godot's viewport (left half), then click <b>Run Project ▶</b> (top-right of Godot). Press Space twice, then close the game window within 10 s using its top-left red button.</div>
+<div class="say"><span class="lbl">Say (keep to ~45 s)</span>
+<p>"Godot 4.7 is on the left half of my screen and Terminal is on the right half. I am starting from my existing single-player PenguinBird project. I click the main.tscn tab at the top of Godot and click Run Project in the top-right toolbar — right now movement and pipe spawning run on variable frame delta inside <code>_process</code>. I close the game window with its top-left red button."</p>
+<p>"My goal for Phase 1 is to refactor execution onto a deterministic 60 hertz fixed tick, build an integer simulation engine with an in-state PRNG and a pre-allocated 128-tick snapshot ring buffer, and benchmark three snapshot serializers with IEEE CRC32 against a 64-byte budget and zero replay drift — producing <code>PenguinBird_Step1_Deterministic.zip</code>."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 2 · Lock the solo game to 60 Hz <span class="time">3:00 – 7:00 · 3 tiny edits</span></h3>
-<div class="do"><span class="lbl">Do</span>Click the <b>Script</b> workspace tab at the top-center of Godot. In the FileSystem dock (bottom-left) expand <code>Scripts</code> and double-click <code>ground.gd</code>. Point at line 18, <code>func _process(delta):</code>.</div>
-<div class="say"><span class="lbl">Say · Expert moment 1</span>
-<p>"I click the Script tab at the top-center of Godot, and in the FileSystem dock at the bottom-left I double-click ground.gd. Line 18: the ground scrolls in <code>_process</code>, so its step size depends on the frame rate."</p>
-<p>"I weighed two options. I could clamp delta, but a 60 hertz screen and a 120 hertz screen would still cut the same second into different float steps, and the rounding piles up differently. Or I move to Godot's fixed physics tick, which runs exactly 60 times a second whatever the screen does. That's the one I'm using, and the pipe spawn timer has to use the same clock, or pipes would still spawn on render frames."</p></div>
-<div class="type"><span class="lbl">Type · 3 edits in the Script Editor, under 15 s each, Cmd+S after each</span>
+<div class="step"><h3>Step 2 · Lock the solo scripts to 60 Hz <span class="time">02:30 – 07:00</span> <span class="cap">STOP BY 07:30</span></h3>
+<div class="do"><span class="lbl">Do</span>In Godot's top menu click <b>Project → Project Settings → Physics → Common</b>, point at <b>Physics Ticks per Second = 60</b>, and click <b>Close</b>. Click the <b>Script</b> workspace tab (top-center). In the FileSystem dock (bottom-left) expand <code>Scripts</code> and double-click <code>ground.gd</code> (point at line 18).</div>
+<div class="say"><span class="lbl">Say · Expert moment 1 (~35 s)</span>
+<p>"In Project Settings under Physics, Common, Godot's physics clock is locked to 60 ticks per second, and I close the dialog. In the Script workspace I open ground.gd from the bottom-left FileSystem dock: line 18 scrolls using <code>_process(delta)</code>."</p>
+<p>"I weighed clamping <code>delta</code> inside <code>_process</code> versus moving onto <code>_physics_process</code>. Clamping still integrates different float time steps on 60 hertz and 120 hertz monitors, accumulating different rounding errors on every jump. Moving to <code>_physics_process</code> and locking the spawn timer to the physics clock decouples simulation rate from render rate."</p></div>
+<div class="type"><span class="lbl">Type · 3 quick edits (&lt; 15 s each, Cmd+S after each)</span>
 <ol style="margin:.2em 0">
-<li><code>Scripts/ground.gd</code> line 18: click just before <code>process</code>, type <code>physics_</code>. Cmd+S.</li>
-<li>FileSystem dock → double-click <code>Scripts/Pipe_Pair.gd</code>. Line 15: same change. Then delete line 17 <code>print(position.x)</code>. Cmd+S.</li>
-<li>FileSystem dock → double-click <code>Scenes/pipe_spawner.gd</code>. Click the end of line 15 <code>func _ready():</code>, press Enter (Godot indents it), type <code>spawn_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS</code>. Cmd+S.</li></ol></div>
-<div class="say"><span class="lbl">Say (between and after the edits)</span>
-<p>"In ground.gd I click before 'process' on line 18, type physics underscore, and press Command-S. In the FileSystem dock I double-click Pipe_Pair.gd and make the same change on line 15. Line 17 printed the position every single frame. That's debug noise, and it costs frame time, so I delete it and save. In pipe_spawner.gd I set the Timer's process callback to physics, so it counts down on the same fixed tick."</p></div>
-<div class="do"><span class="lbl">Do</span>Click <b>Run Project</b> (top-right), flap, and close the window with its red button within 10 s. Then point at line 31 of <code>pipe_spawner.gd</code>, <code>randf_range</code>.</div>
-<div class="say"><span class="lbl">Say</span>
-<p>"Because I'm editing inside Godot, the changes apply as soon as I save. Run Project: it plays the same, but now it runs on the fixed tick. I close it with the red button."</p>
-<p>"One thing is still left: line 31 uses Godot's global random generator for the pipe gaps. That's fine for solo play, but a rewind can't replay it. That's why the match simulation I'm about to write keeps its own random generator inside its state."</p></div>
+<li><code>Scripts/ground.gd</code> line 18: click before <code>process</code>, type <code>physics_</code>, press <b>Cmd+S</b>.</li>
+<li>FileSystem dock → double-click <code>Scripts/Pipe_Pair.gd</code>: line 15 add <code>physics_</code> before <code>process</code>, delete line 17 <code>print(position.x)</code>, press <b>Cmd+S</b>.</li>
+<li>FileSystem dock → expand <code>Scenes</code> → double-click <code>Scenes/pipe_spawner.gd</code>: at the end of line 15 <code>func _ready():</code> press Enter and type <code>spawn_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS</code>, press <b>Cmd+S</b>.</li></ol></div>
+<div class="do"><span class="lbl">Do</span>Say what + where for each edit. Click <b>Run Project ▶</b> (top-right), flap once, close the game window with its red button within 10 s. Point at line 32 of <code>pipe_spawner.gd</code> (<code>randf_range</code>).</div>
+<div class="say"><span class="lbl">Say (~25 s)</span>
+<p>"I click Run Project in the top-right — solo play now advances on the fixed 60 hertz tick — and I close the game window with its red button. Notice line 32 of pipe_spawner.gd still calls Godot's global <code>randf_range</code>, which cannot rewind during rollback. So next I build <code>net_sim.gd</code> from scratch with fixed-point integers, an in-state PRNG, and a 128-tick ring buffer."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 3 · Show what was prepared <span class="time">7:00 – 10:00 · no typing</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock (bottom-left) → expand <code>Scripts/Net</code>. Double-click <code>sim_rules.gd</code> and scroll through the constants, <code>RING := 128</code>, the three <code>@abstract</code> lines, <code>_init</code> and <code>step_world</code>. Then double-click <code>codec_spec.gd</code> and <code>bench_kit.gd</code>. Then click the Terminal window (right half) and run <code>cat tools/run_godot.sh</code>.</div>
-<div class="say"><span class="lbl">Say</span>
-<p>"To be upfront: Scripts/Net holds the support code for all four phases, prepared before recording. What it doesn't have is the three core decisions I write live today, four lines each: net_sim, state_codec and replay_harness don't exist yet."</p>
-<p>"sim_rules.gd is the rulebook: the 8-field integer state, the pre-allocated 128-slot ring buffer, the fixed-point bird and pipe step, and the collision rules. Every constant explains its value. Three functions are marked <code>@abstract</code>: step_tick, next_random and saved. That's the deterministic contract I complete live."</p>
-<p>"<code>_init</code> is the only place with floats. It converts per-second tuning once into per-tick integers in 1/256 of a pixel — for example, 900 pixels per second squared of gravity becomes 64 units per tick. After that, <code>step_world</code> uses semi-implicit Euler — velocity first, then position, using Godot's integer <code>mini</code> — and never touches a float."</p>
-<p>"codec_spec has the byte widths of three serializers, field pack and unpack helpers, and builds the 256-entry CRC32 lookup table once when the class loads. bench_kit extends SceneTree with the benchmark loop — 20 seeds, 3600 ticks, a 120-tick rewind every 30 ticks — leaving <code>rewind_ok</code> abstract. And in Terminal on the right: run_godot.sh re-imports the project so Godot registers new classes, then runs one script headless and prints the exit code."</p></div>
-<div class="mine" data-ph="My notes..."></div></div>
+<div class="step"><h3>Step 3 · Write <code>net_sim.gd</code> live from scratch (22 lines, 4 bursts) <span class="time">07:00 – 15:30</span> <span class="cap">STOP BY 16:30</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock (bottom-left): expand <code>Scripts</code>, right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>RefCounted</code>, untick <b>Template</b>, path <code>res://Scripts/Net/net_sim.gd</code> → click <b>Create</b>. Press <b>Cmd+A</b> to select the generated line.</div>
+<div class="say"><span class="lbl">Say</span><p>"In the FileSystem dock at the bottom-left I right-click Scripts/Net, choose Create New Script inheriting RefCounted with no template, name it net_sim.gd, click Create, and select line 1."</p></div>
 
-<div class="step"><h3>Step 4 · Write <code>net_sim.gd</code> live (4 lines, 1 burst) <span class="time">10:00 – 15:30</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click the <code>Net</code> folder → <b>Create New → Script…</b>. In the dialog set <b>Inherits</b> to <code>SimRules</code>, untick <b>Template</b>, set the path to <code>res://Scripts/Net/net_sim.gd</code>, click <b>Create</b>. It opens in the Script Editor with one <code>extends</code> line. Press Cmd+A to select it, and type over it.</div>
-<div class="say"><span class="lbl">Say</span><p>"In the FileSystem dock at the bottom-left I right-click Net, choose Create New, Script, inherit from SimRules, untick the template, name it net_sim.gd and click Create. It opens in the Script Editor. I select the generated line and type the four lines."</p></div>
+<div class="type"><span class="lbl">Type · burst 1 · state layout &amp; constants (lines 1–7 · ~25 s)</span>
+<pre><code>class_name NetSim
+enum { TICK, RNG, Y, VY, PIPE, SCORE }
+const FP := 256
+const RING := 128
+var g := 64
+var state := PackedInt64Array()
+var ring := []</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S, then Expert moment 2 (~30 s)</span>
+<p>"Command-S to save. Everything in <code>NetSim</code> is 64-bit integers at fixed-point scale <code>FP = 256</code>, meaning 1 pixel equals 256 sub-pixel units. I chose fixed-point integers over floats on a fixed tick because IEEE floats can still diverge across x86 and ARM CPUs via fused multiply-add, whereas integer arithmetic is bit-exact everywhere. Gravity of 900 pixels per second squared converts to <code>900 * 256 / 3600 = 64</code> units per tick squared."</p></div>
 
-<div class="type"><span class="lbl">Type · burst 1 · lines 1–4 · ~25 s</span>
-<pre><code>class_name NetSim extends SimRules
-func step_tick(t: int, p1: int, p2: int, mask := 3) -&gt; void: step_world(t + 1, p1, p2, mask)
-func next_random(r: int) -&gt; int: return (r * 1103515245 + 12345) &amp; 0x7fffffff
-func saved(t: int) -&gt; PackedInt64Array: return ring[t &amp; (RING - 1)]</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S, then Expert moments 2, 3 and 4</span>
-<p>"Command-S to save in Godot. First, <code>step_tick</code> receives a tick number and two integer input masks — no wall clock and no float delta — and advances to <code>t + 1</code> in fixed-point integers where 1 pixel is 256 units. I weighed floats on a fixed tick against fixed-point integers: floats can still round differently across ARM and x86 CPUs through fused multiply-add, and our float control drifts 192 pixels in one minute. Integer adds and compares are bit-identical on every CPU."</p>
-<p>"Second, <code>next_random</code> is a 31-bit linear congruential generator whose entire state lives inside <code>state[PRNG]</code>. Why not Godot's global RNG? After a rewind, the global RNG would keep moving forward and deal different pipe gaps. Inside the state array, the PRNG is saved, rewound, serialized and checksummed with everything else for one integer multiply."</p>
-<p>"Third, <code>saved</code> indexes the pre-sized 128-slot ring buffer with <code>t &amp; (RING - 1)</code>. A growing array or dictionary keyed by tick would allocate memory every frame. 128 ticks is 2.13 seconds at 60 hertz — enough for our 120-tick rewind — and because 128 is a power of two, <code>&amp; 127</code> replaces modulo in one instruction and can never go negative. When <code>save()</code> writes a slot in SimRules, it calls <code>duplicate()</code> so slots never share the live array reference."</p></div>
-<div class="why"><span class="lbl">Why these values</span><ul>
-<li><code>FP = 256</code> (in sim_rules): 2<sup>8</sup>, so scaling is a shift; max Y (430 × 256 = 110,080) fits easily in 32- and 64-bit ints.</li>
-<li><code>mask := 3</code>: binary 11, both birds can collide. The benchmark passes 0 so all 3600 ticks run; Phase 3 passes a mask so predicted remote birds can't suffer phantom deaths.</li>
-<li><code>1103515245</code>, <code>12345</code>, <code>&amp; 0x7fffffff</code>: classic C LCG constants with full 2<sup>31</sup> period; keeping 31 bits keeps the product below 2<sup>62</sup> so 64-bit ints never overflow.</li>
-<li><code>RING = 128</code>, <code>RING - 1 = 127</code>: smallest power of two above the 120-tick rewind depth.</li></ul></div>
+<div class="type"><span class="lbl">Type · burst 2 · <code>_init</code> &amp; ring pre-allocation (lines 8–11 · ~25 s)</span>Click end of line 7, press Enter.
+<pre><code>func _init(seed_v := 7919, grav := 64):
+	g = grav
+	state = PackedInt64Array([0, seed_v &amp; 0x7fffffff, 200 * FP, -1792, 420 * FP, 0])
+	ring.resize(RING)</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S, then Expert moment 3 (~25 s)</span>
+<p>"Command-S. <code>_init</code> seeds the 6-field <code>PackedInt64Array</code> — tick 0, 31-bit PRNG seed, bird Y at 200 pixels, initial flap velocity minus 1792 units, first pipe at 420 pixels, score 0 — and pre-allocates <code>ring</code> to 128 slots once up front so saving ticks during gameplay does zero array resizing."</p></div>
+
+<div class="type"><span class="lbl">Type · burst 3 · deterministic <code>step_tick</code> &amp; LCG PRNG (lines 12–20 · ~35 s)</span>Click end of line 11, press Enter, Backspace to column 0.
+<pre><code>func step_tick(t, flap):
+	state[TICK] = t + 1
+	state[VY] = -1792 if flap else mini(state[VY] + g, 1280)
+	state[Y] = clampi(state[Y] + state[VY], 0, 416 * FP)
+	state[PIPE] -= 640
+	if state[PIPE] &lt;= -40 * FP:
+		state[PIPE] += 300 * FP
+		state[RNG] = (state[RNG] * 1103515245 + 12345) &amp; 0x7fffffff
+		state[SCORE] += 16</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S, then Expert moment 4 (~30 s)</span>
+<p>"Command-S. <code>step_tick</code> is a pure function of tick index and flap input — no wall clock and no delta. It integrates velocity first, capped at terminal fall 1280, then clamps bird Y above the ground, and scrolls the pipe left by 640 units per tick. When a pipe recycles off-screen, it advances our 31-bit linear congruential PRNG stored right inside <code>state[RNG]</code>, so rewinding a snapshot automatically rewinds future pipe gaps too."</p></div>
+
+<div class="type"><span class="lbl">Type · burst 4 · ring save &amp; load (lines 21–23 · ~25 s)</span>Click end of line 20, press Enter, Backspace twice to column 0.
+<pre><code>func gap_y(): return 90 + (state[RNG] &gt;&gt; 8) % 241
+func save(): ring[state[TICK] &amp; 127] = state.duplicate()
+func load_tick(t): state = ring[t &amp; 127].duplicate()</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S (~25 s)</span>
+<p>"Command-S. <code>gap_y</code> drops the weak low 8 bits of the LCG to pick a gap center between 90 and 330 pixels. And because 128 is a power of two — 2.13 seconds at 60 hertz — <code>save</code> and <code>load_tick</code> index slots with <code>&amp; 127</code> instead of modulo, calling <code>duplicate()</code> because Godot passes arrays by reference."</p></div>
 
 <div class="do"><span class="lbl">Do</span>"I click the Terminal window on the right half." Type and run:
 <pre><code>sh tools/run_godot.sh phase1_checks sim</code></pre></div>
-<div class="see"><span class="lbl">See</span><pre><code>  [PASS] same inputs -&gt; identical state after 600 ticks
-  [PASS] load_tick(500) restores tick 500
-  [PASS] rewind 100 ticks + re-simulate -&gt; same state
-  [PASS] different seed -&gt; different pipe gap (PRNG lives in state)
-  sample state: y=260 px  vy=1280  prng=1364835083
-CHECKS: PASS
-EXIT_CODE: 0 (PASS)</code></pre></div>
-<div class="say"><span class="lbl">Say</span>
-<p>"Four passes. Same inputs give an identical state, loading tick 500 restores tick 500, rewinding 100 ticks and re-simulating lands on the exact same state, and a different seed changes the pipe gap. vy is 1280, which is max fall."</p></div>
+<div class="see"><span class="lbl">See</span><code>4 × [PASS]</code> · <code>sample state: y=260 px  vy=1280  prng=1364835083</code> · <code>CHECKS: PASS</code> · <code>EXIT_CODE: 0 (PASS)</code></div>
+<div class="say"><span class="lbl">Say (~15 s)</span><p>"All four simulation checks pass: identical 600-tick runs, tick 500 restore, 100-tick rewind and replay, and seed-driven pipe gaps."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 5 · Write <code>state_codec.gd</code> live (4 lines, 1 burst) <span class="time">15:30 – 20:30</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>CodecSpec</code>, Template off, path <code>res://Scripts/Net/state_codec.gd</code> → <b>Create</b>. Cmd+A. Say it.</div>
-<div class="say"><span class="lbl">Say (before typing) · Expert moment 5, part 1</span>
-<p>"Next is how a snapshot becomes bytes on the network. I'm comparing three layouts from codec_spec against the 64-byte budget. RAW64 is 8 bytes per field, 64 bytes: exact, right on the limit. PACK32 is 4 bytes per field, 32 bytes: exact as long as every field fits in signed 32-bit, and they do — max Y is 110,080 and PRNG is 31 bits. QUANT16 shrinks motion fields to 2 bytes by dropping 4 low bits — 22 bytes total, keeping 1/16 of a pixel. Tempting, but one lost bit alters the next tick's physics. The benchmark will decide."</p></div>
+<div class="step"><h3>Step 4 · Write <code>state_codec.gd</code> live from scratch (24 lines, 4 bursts) <span class="time">15:30 – 24:00</span> <span class="cap">STOP BY 25:00</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>RefCounted</code>, untick <b>Template</b>, path <code>res://Scripts/Net/state_codec.gd</code> → <b>Create</b>. Press <b>Cmd+A</b>.</div>
 
-<div class="type"><span class="lbl">Type · burst 2 · lines 1–4 · ~25 s</span>
-<pre><code>class_name StateCodec extends CodecSpec
-static func encode(s: PackedInt64Array, mode: int) -&gt; PackedByteArray: return pack(s, mode, SHIFTS[mode])
-static func decode(b: PackedByteArray, mode: int) -&gt; PackedInt64Array: return unpack(b, mode, SHIFTS[mode])
-static func crc32(b: PackedByteArray) -&gt; int: return fold_crc(b, 0xFFFFFFFF) ^ 0xFFFFFFFF</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S, then Expert moment 5, part 2</span>
-<p>"Command-S. <code>encode</code> packs all 8 fields in little-endian signed widths, dropping <code>SHIFTS[mode]</code> bits on the five motion fields — 0 bits for RAW64 and PACK32, 4 bits for QUANT16. <code>decode</code> mirrors it with sign-extending reads so negative velocities stay negative, shifting motion fields back up."</p>
-<p>"For divergence checks, Godot's built-in <code>hash()</code> isn't a published wire spec and can change across engine versions, while SHA-256 is overkill. IEEE 802.3 CRC32 is fast — one table lookup per byte in <code>fold_crc</code> — and verifiable against a standard vector: '123456789' must produce CBF43926. And <code>checksum</code> in CodecSpec always hashes the lossless RAW64 bytes so a lossy codec can never agree with its own lossy copy."</p></div>
-<div class="why"><span class="lbl">Why these values</span><ul>
-<li><code>SHIFTS = [0, 0, 4]</code>: only QUANT16 drops 4 bits (÷16), keeping Y (max 6,880) and pipe phase (min −8,000) inside signed 16-bit (±32,767) for a 22-byte snapshot.</li>
-<li><code>0xFFFFFFFF</code> pre- and post-XOR: standard CRC32 conditioning so leading zero bytes still change the checksum.</li></ul></div>
+<div class="type"><span class="lbl">Type · burst 5 · enum &amp; 256-entry CRC32 lookup table (lines 1–9 · ~30 s)</span>
+<pre><code>class_name StateCodec
+enum { RAW64, PACK32, QUANT16 }
+static var tbl := PackedInt64Array()
+static func _static_init():
+	for n in 256:
+		var c := n
+		for _b in 8: c = (c &gt;&gt; 1) ^ (0xEDB88320 * (c &amp; 1))
+		tbl.append(c)</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S (~25 s)</span>
+<p>"Command-S. In <code>state_codec.gd</code> I precompute the 256-entry IEEE 802.3 CRC32 lookup table once in <code>_static_init</code> using the reflected polynomial <code>0xEDB88320</code>. Unlike Godot's internal <code>hash()</code>, IEEE CRC32 is a fixed cross-platform standard we can verify against the test vector '123456789' → <code>CBF43926</code>."</p></div>
 
-<div class="do"><span class="lbl">Do</span>"I click the Terminal window on the right half."
+<div class="type"><span class="lbl">Type · burst 6 · <code>encode</code> for RAW64, PACK32 &amp; QUANT16 (lines 10–18 · ~35 s)</span>Click end of line 8, press Enter, Backspace twice to column 0.
+<pre><code>static func encode(s, m) -&gt; PackedByteArray:
+	if m == RAW64: return s.to_byte_array()
+	if m == PACK32: return PackedInt32Array(Array(s)).to_byte_array()
+	var b := PackedByteArray()
+	b.resize(16)
+	b.encode_s32(0, s[0])
+	b.encode_s32(4, s[1])
+	for i in 4: b.encode_s16(8 + i * 2, s[i + 2] &gt;&gt; 4)
+	return b</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S, then Expert moment 5 (~30 s)</span>
+<p>"Command-S. Here are the three snapshot strategies, all under our 64-byte budget. <code>RAW64</code> dumps the 6 int64 fields directly at 48 bytes. <code>PACK32</code> narrows each field to signed 32-bit at 24 bytes — still lossless because max Y is 106,496 and RNG is 31 bits. <code>QUANT16</code> shrinks to 16 bytes by keeping tick and RNG at 32 bits while quantizing Y, VY, pipe X and score into signed 16-bit integers shifted right 4 bits, keeping 1/16-pixel precision."</p></div>
+
+<div class="type"><span class="lbl">Type · burst 7 · <code>decode</code> &amp; <code>crc32</code> byte fold (lines 19–28 · ~35 s)</span>Click end of line 17, press Enter, Backspace to column 0.
+<pre><code>static func decode(b, m) -&gt; PackedInt64Array:
+	if m == RAW64: return b.to_int64_array()
+	if m == PACK32: return PackedInt64Array(Array(b.to_int32_array()))
+	var s := PackedInt64Array([b.decode_s32(0), b.decode_s32(4), 0, 0, 0, 0])
+	for i in 4: s[i + 2] = b.decode_s16(8 + i * 2) &lt;&lt; 4
+	return s
+static func crc32(bytes) -&gt; int:
+	var c := 0xFFFFFFFF
+	for b in bytes: c = tbl[(c ^ b) &amp; 0xFF] ^ (c &gt;&gt; 8)
+	return c ^ 0xFFFFFFFF</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S (~25 s)</span>
+<p>"Command-S. <code>decode</code> reverses each layout — using signed <code>decode_s16</code> so negative velocities sign-extend properly before shifting left 4 — and <code>crc32</code> folds each byte through our lookup table with standard <code>0xFFFFFFFF</code> pre- and post-conditioning."</p></div>
+
+<div class="do"><span class="lbl">Do</span>"I click the Terminal window on the right half." Type and run:
 <pre><code>sh tools/run_godot.sh phase1_checks codec</code></pre></div>
-<div class="see"><span class="lbl">See</span>CRC <code>CBF43926</code> PASS · sizes 64 / 32 / 22 bytes · RAW64 and PACK32 round trip exact · QUANT16 lossy (expected) · <code>CHECKS: PASS</code> · <code>EXIT_CODE: 0 (PASS)</code></div>
-<div class="say"><span class="lbl">Say</span><p>"CRC matches CBF43926, sizes are 64, 32 and 22 bytes, RAW64 and PACK32 round-trip exact, and QUANT16 is lossy as expected. Now let's test which codecs survive real rewinds."</p></div>
+<div class="see"><span class="lbl">See</span><code>CRC32("123456789") == CBF43926 [PASS]</code> · sizes <code>48 / 24 / 16 bytes</code> · <code>RAW64</code> &amp; <code>PACK32</code> exact · <code>QUANT16</code> lossy (expected) · <code>EXIT_CODE: 0 (PASS)</code></div>
+<div class="say"><span class="lbl">Say (~15 s)</span><p>"CRC32 matches CBF43926, all three sizes are under 64 bytes at 48, 24 and 16 bytes, RAW64 and PACK32 round-trip exact, and QUANT16 is lossy."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 6 · Write <code>replay_harness.gd</code> live (4 lines, 1 burst) <span class="time">20:30 – 24:00</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>BenchKit</code>, Template off, path <code>res://Scripts/Net/replay_harness.gd</code> → <b>Create</b>. Cmd+A. Say it.</div>
+<div class="step"><h3>Step 5 · Write &amp; run <code>replay_harness.gd</code> live (28 lines, 3 bursts) <span class="time">24:00 – 32:00</span> <span class="cap">STOP BY 33:00</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Net</code> → <b>Create New → Script…</b> → Inherits <code>SceneTree</code>, untick <b>Template</b>, path <code>res://Scripts/Net/replay_harness.gd</code> → <b>Create</b>. Press <b>Cmd+A</b>.</div>
 
-<div class="type"><span class="lbl">Type · burst 3 · lines 1–4 · ~25 s</span>
-<pre><code>extends BenchKit
-func rewind_ok(sim: SimRules, mode: int, from: int, to: int, gold: Dictionary) -&gt; bool:
-	sim.state = StateCodec.decode(StateCodec.encode(sim.saved(from), mode), mode)
-	return replay_crc(sim, from, to, gold.inputs) == gold.crcs[to]</code></pre></div>
-<div class="say"><span class="lbl">Say · Command-S</span>
-<p>"Command-S. Because BenchKit extends SceneTree, Godot runs this script headless with no window and returns its verdict as the process exit code. For every codec, tuning and seed, BenchKit records a 1-minute gold run, then replays it and calls my <code>rewind_ok</code> every 30 ticks to rewind 120 ticks back."</p>
-<p>"Line 3 pushes the saved snapshot at <code>from</code> through <code>StateCodec.encode</code> and <code>decode</code>, just as if it had arrived over the network. Line 4 re-simulates forward to <code>to</code> with the recorded inputs and compares the full-precision CRC32 against the gold timeline. That's the exact rollback loop Phase 3 will run in live multiplayer."</p></div>
-<div class="why"><span class="lbl">Why these values (in bench_kit)</span><ul>
-<li><code>SEEDS = 20</code>, <code>TICKS = 3600</code>: 20 pipe courses × 60 s at 60 Hz, exercising PRNG pipe spawns and long-run drift.</li>
-<li><code>DEPTH = 120</code>, <code>EVERY = 30</code>: 2-second rewind every 0.5 s = 116 rewinds per seed (2,320 per row), safely under the 128-tick ring.</li>
-<li>Two tunings: <code>default</code> (gravity 64 units, a multiple of 16) and <code>retuned</code> (gravity 65 units, non-zero low bits so QUANT16 cannot pass by luck).</li></ul></div>
-<div class="mine" data-ph="My notes..."></div></div>
+<div class="type"><span class="lbl">Type · burst 8 · benchmark driver (lines 1–13 · ~35 s)</span>
+<pre><code>extends SceneTree
+func _initialize():
+	var ok := StateCodec.crc32("123456789".to_ascii_buffer()) == 0xCBF43926
+	print("CRC32: ", "PASS" if ok else "FAIL", " | Float drift: %.1f px" % _drift())
+	var names := ["RAW64", "PACK32", "QUANT16"]
+	var win := ""
+	for m in 3:
+		var b64 := _run(m, 64)
+		var b65 := _run(m, 65)
+		var sz := StateCodec.encode(NetSim.new().state, m).size()
+		print("%-8s %2d B  g64=%d  g65=%d" % [names[m], sz, b64, b65])
+		if b64 + b65 == 0 and sz &lt;= 64: win = names[m]
+	print("WINNER: ", win)
+	quit(0 if ok and win == "PACK32" else 1)</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S (~25 s)</span>
+<p>"Command-S. Extending <code>SceneTree</code> lets Godot execute the harness headless and return 0 or 1 to CI. Notice I test every codec under two gravities — aligned <code>g = 64</code> and retuned <code>g = 65</code> — and because the codecs are ordered 48 down to 16 bytes, the loop picks the smallest zero-drift format within 64 bytes."</p></div>
 
-<div class="step"><h3>Step 7 · Run the benchmark and read it out loud <span class="time">24:00 – 27:00</span></h3>
-<div class="do"><span class="lbl">Do</span>"I click the Terminal window on the right half." Type and run (about 20 s to type):
-<pre><code>"$GODOT" --headless --path . --import &gt;/dev/null 2&gt;&amp;1
-"$GODOT" --headless --path . -s res://Scripts/Net/replay_harness.gd; echo "EXIT_CODE: $?"</code></pre>
-If <code>$GODOT</code> isn't set: <code>GODOT=/Users/Shared/Godot.app/Contents/MacOS/Godot</code></div>
-<div class="say"><span class="lbl">Say (while it runs, ~15 s)</span>
-<p>"The first command re-imports the project so Godot registers my new classes. The second runs the harness headless: 3 codecs, 2 tunings, 20 seeds, 3600 ticks each, rewinding every 30 ticks. I expect RAW64 and PACK32 to be exact, and QUANT16 to break on retuned."</p></div>
-<div class="see"><span class="lbl">See</span><pre><code>CRC32 self-test ("123456789" -&gt; CBF43926): PASS
-Float control drift after 60s: 192.636 px
-tuning   mode     bytes  bad_crc
-default  RAW64       64        0
-retuned  RAW64       64        0
-default  PACK32      32        0
-retuned  PACK32      32        0
-default  QUANT16     22        0
-retuned  QUANT16     22     2320
+<div class="type"><span class="lbl">Type · burst 9 · 120-tick rewind replay loop (lines 15–30 · ~40 s)</span>Click end of line 14, press Enter, Backspace to column 0.
+<pre><code>func _run(m, g) -&gt; int:
+	var gold := NetSim.new(7919, g)
+	var sim := NetSim.new(7919, g)
+	var inp := PackedByteArray()
+	var bad := 0
+	for t in 1200:
+		var f := int(gold.state[2] &gt; 56320)
+		inp.append(f)
+		gold.step_tick(t, f)
+		sim.save()
+		sim.step_tick(t, f)
+		if t &gt;= 120 and t % 30 == 0:
+			sim.state = StateCodec.decode(StateCodec.encode(sim.ring[(t - 119) &amp; 127], m), m)
+			for r in range(t - 119, t + 1):
+				sim.save()
+				sim.step_tick(r, inp[r])
+			if StateCodec.crc32(sim.state.to_byte_array()) != StateCodec.crc32(gold.state.to_byte_array()):
+				bad += 1
+	return bad</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S (~25 s)</span>
+<p>"Command-S. <code>_run</code> records an autopilot gold timeline over 1200 ticks while advancing a second simulation in lockstep. Every 30 ticks, once 120 ticks of history exist, it encodes and decodes the snapshot from 120 ticks back, replays forward using the recorded inputs, and hashes the full raw state bytes with CRC32 against gold."</p></div>
+
+<div class="type"><span class="lbl">Type · burst 10 · variable frame-delta float control (lines 31–36 · ~25 s)</span>Click end of line 30, press Enter, Backspace to column 0.
+<pre><code>func _drift() -&gt; float:
+	var a := 0.0
+	var b := 0.0
+	for i in 600: a += (i % 60) * 15.0 / 60.0
+	for i in 300: b += (i % 30) * 30.0 / 30.0
+	return absf(a - b)</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S (~15 s)</span>
+<p>"Command-S. And <code>_drift</code> compares integrating the same 10 seconds of float gravity at 60 frames per second versus 30 frames per second."</p></div>
+
+<div class="do"><span class="lbl">Do</span>"I click the Terminal window on the right half." Type and run:
+<pre><code>sh tools/run_godot.sh replay_harness</code></pre></div>
+<div class="see"><span class="lbl">See</span><pre><code>CRC32: PASS | Float drift: 75.0 px
+RAW64    48 B  g64=0  g65=0
+PACK32   24 B  g64=0  g65=0
+QUANT16  16 B  g64=0  g65=36
 WINNER: PACK32
-RESULT: PASS
-EXIT_CODE: 0</code></pre></div>
-<div class="say"><span class="lbl">Say · Expert moment 6</span>
-<p>"CRC self-test passes. Float drift: 192.636 pixels — that's the old float physics with uneven frame deltas drifting nearly half the screen height in 60 seconds."</p>
-<p>"RAW64 and PACK32 both have zero bad CRCs on both tunings, with PACK32 using half the 64-byte budget at 32 bytes. QUANT16 scores 0 on default only because default per-tick constants happen to be multiples of 16, so dropping 4 bits loses nothing by coincidence. On retuned, gravity is 65 units, so every single rewind diverges: 116 rewinds times 20 seeds is 2,320 mismatches. That's why we test a second tuning."</p>
-<p>"PACK32 is exact at 32 bytes. Winner: PACK32, exit code 0."</p></div>
+EXIT_CODE: 0 (PASS)</code></pre></div>
+<div class="say"><span class="lbl">Say · Expert moment 6 (~35 s)</span>
+<p>"Look at the table: variable float frame rates drift by 75 pixels in just 10 seconds, proving why fixed-tick integer physics is mandatory. Next, look at <code>QUANT16</code>: under <code>g = 64</code> it reports 0 bad CRCs only because 64, 1792 and 640 all happen to be multiples of 16, so dropping 4 low bits loses nothing by coincidence. Under retuned <code>g = 65</code>, every single one of the 36 rewinds diverges. Both <code>RAW64</code> at 48 bytes and <code>PACK32</code> at 24 bytes achieve zero CRC mismatches on both tunings, so <code>PACK32</code> wins at 24 bytes — less than half our 64-byte budget — with exit code 0."</p></div>
+<div class="warn"><span class="lbl">Optional 90-second ring-overflow demo — ONLY if your timer is under 31:00! (Skip if ≥ 31:00)</span>
+If under 31:00: in <code>replay_harness.gd</code> change both <code>119</code>s to <code>130</code> (and <code>t &gt;= 120</code> to <code>t &gt;= 130</code>), Cmd+S, re-run in Terminal → all rows show <code>35</code> bad CRCs and <code>EXIT_CODE: 1 (FAIL)</code> because 130 exceeds the 128-slot ring. Undo with Cmd+Z, Cmd+S, and re-run to restore <code>WINNER: PACK32</code>, <code>EXIT_CODE: 0 (PASS)</code>.</div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 8 · Break it on purpose: rewind deeper than the ring <span class="time">27:00 – 29:30 · ~10 s typing</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock → double-click <code>Scripts/Net/bench_kit.gd</code>. Press <b>Cmd+L</b> (Go to Line), type <code>8</code>, Enter. On the <code>DEPTH</code> line, change <code>120</code> to <code>130</code>, then Cmd+S. Click the Terminal window, then <b>Up arrow, Enter</b>.</div>
-<div class="say"><span class="lbl">Say (while you do it)</span>
-<p>"In the FileSystem dock I double-click bench_kit.gd, press Command-L and go to line 8, the rewind depth. I change 120 to 130, deeper than the 128-slot ring, and press Command-S. Then I click the Terminal on the right, press Up arrow and Enter."</p></div>
-<div class="see"><span class="lbl">See</span><pre><code>... every row: bad_crc 2300
-WINNER: none
-RESULT: FAIL
-EXIT_CODE: 1</code></pre></div>
-<div class="say"><span class="lbl">Say · diagnose</span>
-<p>"Every row fails, even lossless RAW64. So the codec isn't the cause — it's ring wraparound. Looking 130 ticks back reads a slot that was already overwritten 2 ticks ago by a tick 128 later, so <code>saved()</code> returns a future state and re-simulation overshoots. Rewind depth must stay strictly below <code>RING</code>, and Phase 3 enforces that cap. I change line 8 back to 120, press Command-S, and re-run to confirm PASS."</p></div>
+<div class="step"><h3>Step 6 · Export <code>PenguinBird_Step1_Deterministic.zip</code> &amp; wrap up <span class="time">32:00 – 35:00</span> <span class="cap">FINISH BY 37:00</span></h3>
+<div class="warn"><span class="lbl">CRITICAL — Exact Deliverable Filename Check</span>
+Type the FULL filename <b><code>PenguinBird_Step1_Deterministic.zip</code></b> (double-check <code>_Deterministic</code> before clicking Save!).</div>
+<div class="do"><span class="lbl">Do</span>In Godot's top menu click <b>Project → Tools → Pack Project as ZIP…</b>. Navigate to <code>/Users/Shared/</code> (one level up if needed), type <b><code>PenguinBird_Step1_Deterministic.zip</code></b> in the File box, and click <b>Save</b>.</div>
+<div class="say"><span class="lbl">Say (~35 s)</span>
+<p>"In Godot's top menu I choose Project, Tools, Pack Project as ZIP, type the exact archive name <code>PenguinBird_Step1_Deterministic.zip</code>, and click Save."</p>
+<p>"To recap Phase 1: I refactored solo execution onto Godot's 60 hertz physics tick, built a standalone fixed-point simulation engine with an in-state LCG PRNG and a 128-tick snapshot ring buffer in <code>net_sim.gd</code>, implemented <code>RAW64</code>, <code>PACK32</code>, <code>QUANT16</code> and IEEE 802.3 CRC32 from scratch in <code>state_codec.gd</code>, and proved with our headless replay harness that <code>PACK32</code> eliminates drift at 24 bytes per snapshot with zero CRC mismatches. That completes Phase 1."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 9 · Package and check the clean copy <span class="time">29:30 – 31:30 · 2 short bursts</span></h3>
-<div class="type"><span class="lbl">Type · burst A · ~15 s</span>"I click the Terminal window on the right half."
-<pre><code>rm -f PenguinBird_Step1_Deterministic.zip
-zip -rq PenguinBird_Step1_Deterministic.zip . -x ".git/*" ".godot/*" "*.html" "*.md" "*.zip" "*.DS_Store"</code></pre></div>
-<div class="say"><span class="lbl">Say</span><p>"The zip leaves out git, the .godot import cache that Godot rebuilds by itself, and these guides. The .uid files stay, because scenes use them to find their scripts."</p></div>
-<div class="type"><span class="lbl">Type · burst B · ~25 s</span>
-<pre><code>check="${TMPDIR}PenguinBird_Step1_Check"; rm -rf "$check" &amp;&amp; mkdir -p "$check"
-unzip -q PenguinBird_Step1_Deterministic.zip -d "$check"
-sh "$check/tools/run_godot.sh" replay_harness</code></pre></div>
-<div class="see"><span class="lbl">See</span><code>WINNER: PACK32</code> · <code>EXIT_CODE: 0 (PASS)</code></div>
-<div class="say"><span class="lbl">Say</span><p>"I extract it into a fresh temp folder and run the benchmark there, proving it works without my local cache. WINNER PACK32, exit code 0. That's the Phase 1 deliverable."</p></div>
-<div class="mine" data-ph="My notes..."></div></div>
+<h2>After you stop recording · Packaging <code>Deliverables.zip</code> (Don't miss Input 1!)</h2>
+<ol>
+<li>Check that you have BOTH archives in <code>/Users/Shared/</code>:
+  <ul>
+    <li><b>Input 1 (starting project):</b> <code>PenguinBird.zip</code> (created in Pre-flight Step 3 before <code>00:00</code>)</li>
+    <li><b>Final Output 1:</b> <code>PenguinBird_Step1_Deterministic.zip</code> (exported on camera in Step 6)</li>
+  </ul>
+</li>
+<li>Place <code>PenguinBird.zip</code> as <b>input 1</b> and <code>PenguinBird_Step1_Deterministic.zip</code> under <b>final output 1</b> inside <code>Deliverables.zip</code> alongside your recording and updated <code>Metadata.rtf</code>.</li>
+<li><b>Update <code>Metadata.rtf</code></b> so both <b>Request</b> and <b>Steps</b> match your approved Goal and recording (eliminating the Inspector/Profiler/float64 mismatch):
+<pre><code>Request:
+I have an existing single-player Godot 4.7 Flappy Bird-style project, PenguinBird (PenguinBird.zip), where movement and pipe spawning run on variable frame-delta (_process) timing. Refactor execution onto a deterministic 60Hz fixed-tick simulation engine in GDScript with fixed-point integer state, an in-state PRNG, a pre-allocated 128-tick world-state snapshot ring buffer, and IEEE 802.3 CRC32 checksum verification. Benchmark three fixed-point/quantized snapshot serialization strategies (RAW64, PACK32, and QUANT16) against a 64-byte budget in a headless replay-divergence test harness to eliminate floating-point drift across repeated rewind runs, producing PenguinBird_Step1_Deterministic.zip as the foundation for networked rollback in the next chain task.
 
-<div class="step"><h3>Step 10 · Wrap up <span class="time">31:30 – 33:00 · no typing</span></h3>
-<div class="say"><span class="lbl">Say</span>
-<p>"Phase 1 turned a frame-rate-dependent float game into a pure function: the next state is the current state plus the inputs, and nothing else."</p>
-<p>"I wrote the three core contracts live in 12 lines total — four lines each for the 60 hertz integer simulation with in-state PRNG and 128-tick ring lookup, the three serializers with CRC32, and the rewind verification harness — and ran the benchmark on camera."</p>
-<p>"The evidence: integer replay is bit-exact while floats drift 192 pixels, QUANT16 breaks as soon as tuning changes, PACK32 wins at 32 bytes with zero bad CRCs, and rewinding past the 128-tick ring is proven to fail."</p>
-<p>"Because the simulation is deterministic, the network only has to carry inputs, never positions. In Phase 2, those inputs travel over raw UDP through an emulated bad network. See you there."</p></div>
-<div class="mine" data-ph="My notes: your own closing words..."></div></div>
+Steps:
+1. Run the baseline single-player PenguinBird scene in Godot 4.7 and inspect variable frame-delta (_process) movement and unseeded pipe spawning.
+2. Refactor ground.gd, Pipe_Pair.gd, and pipe_spawner.gd onto Godot's fixed 60Hz physics tick (_physics_process and TIMER_PROCESS_PHYSICS) and verify solo execution.
+3. Create Scripts/Net/net_sim.gd from scratch implementing the fixed-point integer state, in-state LCG PRNG, deterministic step_tick logic, and pre-allocated 128-tick snapshot ring buffer, then verify it via Terminal using sh tools/run_godot.sh phase1_checks sim.
+4. Write Scripts/Net/state_codec.gd from scratch in Godot implementing RAW64, PACK32, and QUANT16 snapshot serialization alongside the 256-entry IEEE 802.3 CRC32 lookup table and checksum folding, validating it in Terminal with sh tools/run_godot.sh phase1_checks codec.
+5. Write Scripts/Net/replay_harness.gd extending SceneTree to measure variable frame-delta float drift and benchmark 120-tick rewind replay CRC32 divergence across aligned and retuned gravities, running sh tools/run_godot.sh replay_harness in Terminal to confirm PACK32 wins at 24 bytes with 0 bad CRCs and exit code 0.
+6. Export the completed project in Godot via Project -> Tools -> Pack Project as ZIP as PenguinBird_Step1_Deterministic.zip.</code></pre></li>
+</ol>
 
-<h2>Reference · the three live files (12 lines total)</h2>
-<p class="meta">After recording (off camera): <code>git add -A &amp;&amp; git commit -m "Phase 1 recorded"</code> on your own branch.</p>
-<h3><code>Scripts/Net/net_sim.gd</code> · 4 lines (Inherits <code>SimRules</code>)</h3>
-<pre><code>class_name NetSim extends SimRules
-func step_tick(t: int, p1: int, p2: int, mask := 3) -&gt; void: step_world(t + 1, p1, p2, mask)
-func next_random(r: int) -&gt; int: return (r * 1103515245 + 12345) &amp; 0x7fffffff
-func saved(t: int) -&gt; PackedInt64Array: return ring[t &amp; (RING - 1)]</code></pre>
-<h3><code>Scripts/Net/state_codec.gd</code> · 4 lines (Inherits <code>CodecSpec</code>)</h3>
-<pre><code>class_name StateCodec extends CodecSpec
-static func encode(s: PackedInt64Array, mode: int) -&gt; PackedByteArray: return pack(s, mode, SHIFTS[mode])
-static func decode(b: PackedByteArray, mode: int) -&gt; PackedInt64Array: return unpack(b, mode, SHIFTS[mode])
-static func crc32(b: PackedByteArray) -&gt; int: return fold_crc(b, 0xFFFFFFFF) ^ 0xFFFFFFFF</code></pre>
-<h3><code>Scripts/Net/replay_harness.gd</code> · 4 lines (Inherits <code>BenchKit</code>)</h3>
-<pre><code>extends BenchKit
-func rewind_ok(sim: SimRules, mode: int, from: int, to: int, gold: Dictionary) -&gt; bool:
-	sim.state = StateCodec.decode(StateCodec.encode(sim.saved(from), mode), mode)
-	return replay_crc(sim, from, to, gold.inputs) == gold.crcs[to]</code></pre>
-<h3>Solo script edits (Step 2)</h3>
-<pre><code># Scripts/ground.gd line 18
-func _physics_process(delta):
-# Scripts/Pipe_Pair.gd line 15 (and delete line 17 print(position.x))
-func _physics_process(delta):
-# Scenes/pipe_spawner.gd, new line 16
-	spawn_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS</code></pre>
+<h2>Complete Reference Code (74 short lines total across 3 standalone files)</h2>
+<h3>1 · <code>Scripts/Net/net_sim.gd</code> (23 lines · no base class)</h3>
+<pre><code>class_name NetSim
+enum { TICK, RNG, Y, VY, PIPE, SCORE }
+const FP := 256
+const RING := 128
+var g := 64
+var state := PackedInt64Array()
+var ring := []
+func _init(seed_v := 7919, grav := 64):
+	g = grav
+	state = PackedInt64Array([0, seed_v &amp; 0x7fffffff, 200 * FP, -1792, 420 * FP, 0])
+	ring.resize(RING)
+func step_tick(t, flap):
+	state[TICK] = t + 1
+	state[VY] = -1792 if flap else mini(state[VY] + g, 1280)
+	state[Y] = clampi(state[Y] + state[VY], 0, 416 * FP)
+	state[PIPE] -= 640
+	if state[PIPE] &lt;= -40 * FP:
+		state[PIPE] += 300 * FP
+		state[RNG] = (state[RNG] * 1103515245 + 12345) &amp; 0x7fffffff
+		state[SCORE] += 16
+func gap_y(): return 90 + (state[RNG] &gt;&gt; 8) % 241
+func save(): ring[state[TICK] &amp; 127] = state.duplicate()
+func load_tick(t): state = ring[t &amp; 127].duplicate()</code></pre>
 
-<h2>Cheat sheet and fixes</h2>
-<table><tr><th>When</th><th>Command (Terminal, right half)</th><th>Pass looks like</th></tr>
-<tr><td>Before recording</td><td><code>sh tools/run_godot.sh phase1_checks</code></td><td><b style="color:var(--red)">fails</b>: "net_sim.gd is not written yet"</td></tr>
-<tr><td>After net_sim.gd</td><td><code>sh tools/run_godot.sh phase1_checks sim</code></td><td>4 × PASS</td></tr>
-<tr><td>After state_codec.gd</td><td><code>sh tools/run_godot.sh phase1_checks codec</code></td><td>7 × PASS</td></tr>
-<tr><td>After replay_harness.gd</td><td><code>sh tools/run_godot.sh replay_harness</code></td><td><code>WINNER: PACK32</code>, <code>EXIT_CODE: 0</code></td></tr></table>
-<ul>
-<li><b><code>Identifier "NetSim" not declared</code></b>: Godot hasn't registered the new class yet. Save the file in Godot, or run <code>"$GODOT" --headless --path . --import</code>.</li>
-<li><b>Red error under a line you just typed</b>: Godot checks as you type. It clears when the line is finished.</li>
-<li><b>"Godot is damaged"</b>: <code>xattr -dr com.apple.quarantine /Users/Shared/Godot.app</code></li>
-<li><b>Parse error about indentation</b>: Godot auto-indented after <code>:</code> and you typed an extra tab. Delete it so the line matches the reference above.</li></ul>
+<h3>2 · <code>Scripts/Net/state_codec.gd</code> (27 lines · no base class)</h3>
+<pre><code>class_name StateCodec
+enum { RAW64, PACK32, QUANT16 }
+static var tbl := PackedInt64Array()
+static func _static_init():
+	for n in 256:
+		var c := n
+		for _b in 8: c = (c &gt;&gt; 1) ^ (0xEDB88320 * (c &amp; 1))
+		tbl.append(c)
+static func encode(s, m) -&gt; PackedByteArray:
+	if m == RAW64: return s.to_byte_array()
+	if m == PACK32: return PackedInt32Array(Array(s)).to_byte_array()
+	var b := PackedByteArray()
+	b.resize(16)
+	b.encode_s32(0, s[0])
+	b.encode_s32(4, s[1])
+	for i in 4: b.encode_s16(8 + i * 2, s[i + 2] &gt;&gt; 4)
+	return b
+static func decode(b, m) -&gt; PackedInt64Array:
+	if m == RAW64: return b.to_int64_array()
+	if m == PACK32: return PackedInt64Array(Array(b.to_int32_array()))
+	var s := PackedInt64Array([b.decode_s32(0), b.decode_s32(4), 0, 0, 0, 0])
+	for i in 4: s[i + 2] = b.decode_s16(8 + i * 2) &lt;&lt; 4
+	return s
+static func crc32(bytes) -&gt; int:
+	var c := 0xFFFFFFFF
+	for b in bytes: c = tbl[(c ^ b) &amp; 0xFF] ^ (c &gt;&gt; 8)
+	return c ^ 0xFFFFFFFF</code></pre>
 
-<div id="bar"><button id="exp">Export my notes</button><button onclick="print()">Print</button></div>
+<h3>3 · <code>Scripts/Net/replay_harness.gd</code> (36 lines · <code>extends SceneTree</code>)</h3>
+<pre><code>extends SceneTree
+func _initialize():
+	var ok := StateCodec.crc32("123456789".to_ascii_buffer()) == 0xCBF43926
+	print("CRC32: ", "PASS" if ok else "FAIL", " | Float drift: %.1f px" % _drift())
+	var names := ["RAW64", "PACK32", "QUANT16"]
+	var win := ""
+	for m in 3:
+		var b64 := _run(m, 64)
+		var b65 := _run(m, 65)
+		var sz := StateCodec.encode(NetSim.new().state, m).size()
+		print("%-8s %2d B  g64=%d  g65=%d" % [names[m], sz, b64, b65])
+		if b64 + b65 == 0 and sz &lt;= 64: win = names[m]
+	print("WINNER: ", win)
+	quit(0 if ok and win == "PACK32" else 1)
+func _run(m, g) -&gt; int:
+	var gold := NetSim.new(7919, g)
+	var sim := NetSim.new(7919, g)
+	var inp := PackedByteArray()
+	var bad := 0
+	for t in 1200:
+		var f := int(gold.state[2] &gt; 56320)
+		inp.append(f)
+		gold.step_tick(t, f)
+		sim.save()
+		sim.step_tick(t, f)
+		if t &gt;= 120 and t % 30 == 0:
+			sim.state = StateCodec.decode(StateCodec.encode(sim.ring[(t - 119) &amp; 127], m), m)
+			for r in range(t - 119, t + 1):
+				sim.save()
+				sim.step_tick(r, inp[r])
+			if StateCodec.crc32(sim.state.to_byte_array()) != StateCodec.crc32(gold.state.to_byte_array()):
+				bad += 1
+	return bad
+func _drift() -&gt; float:
+	var a := 0.0
+	var b := 0.0
+	for i in 600: a += (i % 60) * 15.0 / 60.0
+	for i in 300: b += (i % 30) * 30.0 / 30.0
+	return absf(a - b)</code></pre>
+
+<div id="bar"><span id="clk">00:00</span><button id="tbtn">Start Timer</button><button id="rbtn">Reset</button><button id="exp">Export notes</button><button onclick="print()">Print</button></div>
 <script>
 (()=>{const key='p1_narration:';const boxes=[...document.querySelectorAll('.mine')];
 boxes.forEach((b,i)=>{b.contentEditable='true';const v=localStorage.getItem(key+i);if(v)b.innerText=v;
@@ -275,6 +405,10 @@ b.addEventListener('input',()=>localStorage.setItem(key+i,b.innerText.trim()))})
 document.getElementById('exp').onclick=()=>{let out=document.title+'\n\n';
 document.querySelectorAll('.step').forEach(s=>{const t=s.querySelector('.mine').innerText.trim();
 if(t)out+='## '+s.querySelector('h3').textContent+'\n'+t+'\n\n'});
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/plain'}));a.download='PenguinBird_Phase1_my_notes.txt';a.click()};})();
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/plain'}));a.download='PenguinBird_Phase1_my_notes.txt';a.click()};
+let sec=0,tmr=null;const clk=document.getElementById('clk'),tbtn=document.getElementById('tbtn');
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+tbtn.onclick=()=>{if(tmr){clearInterval(tmr);tmr=null;tbtn.textContent='Resume'}else{tmr=setInterval(()=>{sec++;clk.textContent=fmt(sec);clk.style.color=sec>2400?'#ff7b72':'#f0c36d'},1000);tbtn.textContent='Pause'}};
+document.getElementById('rbtn').onclick=()=>{clearInterval(tmr);tmr=null;sec=0;clk.textContent='00:00';clk.style.color='#f0c36d';tbtn.textContent='Start Timer'};})();
 </script>
 </body></html>
