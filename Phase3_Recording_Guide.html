@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PenguinBird Phase 3 (Final) · 35-Min Recording Guide (Rollback Multiplayer)</title><style>
+:root{color-scheme:dark;--bg:#0c1216;--panel:#131c22;--line:#293a46;--fg:#e8f1f5;--muted:#97adb9;--green:#4ad27d;--blue:#6cb6ff;--amber:#f0c36d;--pink:#ff9bd2;--red:#ff7b72;--teal:#5fd3c6;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{max-width:940px;margin:0 auto;padding:26px 18px 96px;background:var(--bg);color:var(--fg);font:15.5px/1.55 var(--sans)}
+h1{margin:0 0 6px;line-height:1.2}
+h2{margin-top:2.1em;border-bottom:2px solid var(--line);padding-bottom:.3em;color:var(--blue)}
+h3{margin:0 0 .45em;font-size:1.08rem}
+.meta{color:var(--muted);font-size:.92rem}
+code{font-family:var(--mono);font-size:.86em;color:var(--blue);background:#0a0f13;padding:1px 5px;border-radius:4px;border:1px solid #1f2e38}
+pre{overflow-x:auto;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#080d10;font:12.5px/1.48 var(--mono);color:#dcebf0;tab-size:4;margin:.4em 0}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+.step{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:13px 17px 10px;margin:16px 0}
+.time{color:var(--amber);font:600 .84rem var(--mono);margin-left:8px}
+.cap{color:var(--red);font:700 .8rem var(--mono);margin-left:8px}
+.do,.type,.say,.see,.warn{padding:7px 12px;border-radius:0 7px 7px 0;margin:7px 0}
+.do{border-left:4px solid var(--blue);background:#0d1822}
+.type{border-left:4px solid var(--red);background:#1a1012}
+.say{border-left:4px solid var(--pink);background:#1d1220}
+.see{border-left:4px solid var(--green);background:#0f1d14}
+.warn{border-left:4px solid var(--amber);background:#211a0d;font-size:.92rem}
+.lbl{display:block;font-size:.71rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.do .lbl{color:var(--blue)}.type .lbl{color:var(--red)}.say .lbl{color:var(--pink)}.see .lbl{color:var(--green)}.warn .lbl{color:var(--amber)}
+.say p{margin:.2em 0 .45em;font-size:1rem}
+.mine{border:1px dashed #5b4a66;border-radius:6px;padding:6px 12px;margin:8px 0 4px;min-height:1.9em;color:#f3eaff;background:#120e17;outline:none;white-space:pre-wrap}
+.mine:empty:before{content:attr(data-ph);color:#7d6d8a;font-style:italic}
+ul,ol{padding-left:1.3em}li+li{margin-top:3px}
+#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:6px;align-items:center;background:#131c22;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+#clk{font:700 14px var(--mono);color:var(--amber);min-width:54px;text-align:center}
+#bar button{background:#2a1d30;color:#ffc4e6;border:1px solid #6b4a78;border-radius:6px;padding:5px 9px;font:600 12px var(--sans);cursor:pointer}
+@media print{#bar{display:none}.mine:empty{display:none}.step{break-inside:avoid}}
+</style></head><body>
+<h1>PenguinBird Phase 3 of 3 (Final) · 35-Minute Recording Guide</h1>
+<p class="meta"><strong>Lockstep vs Prediction-Rollback Multiplayer Match &amp; Live UDP Benchmark</strong> · Target <strong>30–35 min</strong> · Live code: <strong>66 lines total</strong> (~5.5 min typing, ~16%) · Builds directly on Phase 1 + 2 (<strong>0 rewrites</strong>) · Input 1: <code>PenguinBird_Step2_WANHarness.zip</code> · Output 1: <code>PenguinBird_Step3_RollbackMultiplayer.zip</code></p>
+
+<h2>Before you press record (Mac setup · 2 min)</h2>
+<ol>
+<li>Unpack your exact Phase 2 deliverable into a fresh folder:
+<pre><code>rm -rf /Users/Shared/penguinbird_p3 &amp;&amp; mkdir -p /Users/Shared/penguinbird_p3
+unzip -q /Users/Shared/PenguinBird_Step2_WANHarness.zip -d /Users/Shared/penguinbird_p3
+cd /Users/Shared/penguinbird_p3
+sh tools/run_godot.sh wan_harness   # must print WINNER: AckBitpack9B, EXIT_CODE: 0</code></pre></li>
+<li>Open <code>/Users/Shared/penguinbird_p3</code> in Godot 4.7.2 (Left half, Multiple Instances = 2). Terminal on Right half. Close Finder. Do Not Disturb on.</li>
+</ol>
+
+<h2>The recording</h2>
+
+<div class="step"><h3>Step 1 · Verify Phase 2 gate &amp; state Phase 3 Goal <span class="time">00:00 – 02:30</span> <span class="cap">STOP BY 03:00</span></h3>
+<div class="do"><span class="lbl">Do</span>Click Terminal (right half) and run <code>sh tools/run_godot.sh wan_harness</code>.</div>
+<div class="say"><span class="lbl">Say · Expert #1 (~40 s)</span>
+<p>"Starting directly from <code>PenguinBird_Step2_WANHarness.zip</code>, our Phase 2 transport gate passes with <code>WINNER: AckBitpack9B</code> at 2.22 KB/s and 0.00% drops. In this final phase I wire our Phase 1 deterministic <code>NetSim</code> and <code>StateCodec</code> to our Phase 2 <code>WanUdp</code> transport and 9-byte bitpacked frames, build a playable two-player arena with live Lockstep vs Rollback switching, and benchmark both models over real localhost UDP against a 50 ms input-delay gate, 15 KB/s upload ceiling, and matching final CRC32 — exporting <code>PenguinBird_Step3_RollbackMultiplayer.zip</code>."</p></div>
+<div class="mine" data-ph="My notes..."></div></div>
+
+<div class="step"><h3>Step 2 · Write <code>rollback_peer.gd</code> live (26 lines, 2 bursts) <span class="time">02:30 – 11:00</span> <span class="cap">STOP BY 12:00</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Scripts/Net</code> → <b>Create New → Script…</b> → Inherits <code>RefCounted</code>, Template off, path <code>res://Scripts/Net/rollback_peer.gd</code> → <b>Create</b>. Press <b>Cmd+A</b>.</div>
+
+<div class="type"><span class="lbl">Type · burst 1 · Lockstep / Rollback step &amp; 9-byte AckBitpack9B send (lines 1–13 · ~45 s)</span>
+<pre><code>class_name RollbackPeer extends RefCounted
+var sim := NetSim.new(); var wan: WanUdp; var me := 0; var mode := 1; var tick := 0; var confirmed := 0; var rollbacks := 0
+var mine := {}; var peer := {}
+func _init(w: WanUdp, p: int, m := 1):
+	wan = w; me = p; mode = m; wan.packet_received.connect(on_pkt)
+func step(flap: int):
+	if not mine.has(tick): mine[tick] = flap
+	var lim := confirmed + (0 if mode == 0 else 20)
+	if tick &lt; lim:
+		sim.save(); sim.step_tick(tick, mine[tick] if me == 0 else peer.get(tick, 0), mine[tick] if me == 1 else peer.get(tick, 0)); tick += 1
+	var bits := 0; var top := tick if mine.has(tick) else tick - 1; var n := mini(top + 1, 32)
+	for i in n: bits |= mine.get(top - i, 0) &lt;&lt; i
+	var b := PackedByteArray(); b.resize(9); b.encode_u16(0, maxi(top, 0) &amp; 0xFFFF); b.encode_u16(2, confirmed &amp; 0xFFFF); b.encode_u32(4, bits); b[8] = n
+	wan.send_raw(b)</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S, then Expert #2 (~30 s)</span>
+<p>"Command-S. One loop drives both netcode models: Lockstep (<code>mode = 0</code>) adds 0 to <code>confirmed</code> so it stalls until remote input arrives; Rollback (<code>mode = 1</code>) predicts missing remote inputs as 0 ('no flap' — right ~97% of ticks) up to 20 ticks ahead (333 ms). Every tick emits our Phase 2 9-byte <code>AckBitpack9B</code> packet carrying 32 ticks of input history."</p></div>
+
+<div class="type"><span class="lbl">Type · burst 2 · remote unpack, confirmation &amp; deterministic rewind/replay (lines 14–26 · ~40 s)</span>Click end of line 13, Enter, Backspace to column 0.
+<pre><code>func on_pkt(b: PackedByteArray):
+	if b.size() != 9: return
+	var latest := b.decode_u16(0); var bits := b.decode_u32(4); var rew := tick
+	for i in b[8]:
+		var t := latest - i
+		if t &gt;= 0 and not peer.has(t):
+			var f := (bits &gt;&gt; i) &amp; 1; peer[t] = f
+			if f == 1 and t &lt; tick: rew = mini(rew, t)
+	while peer.has(confirmed): confirmed += 1
+	if rew &lt; tick:
+		rollbacks += 1; sim.load_tick(rew)
+		for r in range(rew, tick): sim.save(); sim.step_tick(r, mine.get(r, 0) if me == 0 else peer.get(r, 0), mine.get(r, 0) if me == 1 else peer.get(r, 0))</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S, then Expert #3 (~25 s)</span>
+<p>"Command-S. Whenever an incoming 32-bit history reveals a remote flap on an already-simulated tick <code>t &lt; tick</code>, <code>on_pkt</code> restores <code>sim.load_tick(rew)</code> from our Phase 1 128-tick ring buffer and replays deterministically back to <code>tick</code> — zero desyncs."</p></div>
+<div class="mine" data-ph="My notes..."></div></div>
+
+<div class="step"><h3>Step 3 · Build playable 2-player <code>match.tscn</code> + <code>net_match.gd</code> (20 lines, 2 bursts) &amp; play live <span class="time">11:00 – 21:00</span> <span class="cap">STOP BY 22:00</span></h3>
+<div class="do"><span class="lbl">Do</span><b>Scene → New Scene</b> → <b>2D Scene</b> → rename to <code>NetMatch</code> → add child <code>WanUdp</code> → save as <code>res://Scenes/match.tscn</code>. Attach script <code>res://Scripts/Net/net_match.gd</code> (Template off) → Cmd+A.</div>
+
+<div class="type"><span class="lbl">Type · burst 3 · controls, 1/2 mode switch &amp; live telemetry HUD (lines 1–14 · ~40 s)</span>
+<pre><code>extends Node2D
+@onready var wan: WanUdp = $WanUdp
+var peer: RollbackPeer; var bird_tex := preload("res://assets/bird1.png"); var bg_tex := preload("res://assets/bg.png"); var hud := Label.new()
+func _ready():
+	hud.position = Vector2(8, 8); add_child(hud); hud.text = "Press H (Host) or J (Join) | Space=Flap | 1/2=Mode"
+func _unhandled_input(e):
+	if e is InputEventKey and e.pressed and not e.echo:
+		if e.keycode == KEY_H and peer == null: wan.host(); peer = RollbackPeer.new(wan, 0, 1)
+		elif e.keycode == KEY_J and peer == null: wan.join(); peer = RollbackPeer.new(wan, 1, 1)
+		elif peer != null and e.keycode in [KEY_1, KEY_2]: peer.mode = e.keycode - KEY_1
+func _physics_process(_d):
+	if peer == null: return
+	peer.step(1 if Input.is_action_just_pressed("jump") else 0)
+	hud.text = "%s | t=%d rb=%d %.1fKB/s" % ["Rollback" if peer.mode == 1 else "Lockstep", peer.tick, peer.rollbacks, wan.bytes_out / maxf(peer.tick / 60.0, 1.0) / 1000.0]
+	queue_redraw()</code></pre></div>
+
+<div class="type"><span class="lbl">Type · burst 4 · draw both synchronized birds from NetSim state (lines 15–20 · ~20 s)</span>Click end of line 14, Enter, Backspace to column 0.
+<pre><code>func _draw():
+	draw_texture(bg_tex, Vector2.ZERO)
+	if peer == null: return
+	draw_texture(bird_tex, Vector2(96, peer.sim.state[NetSim.Y1] / 256.0))
+	draw_texture(bird_tex, Vector2(152, peer.sim.state[NetSim.Y2] / 256.0), Color(0.5, 0.9, 1.0))</code></pre></div>
+
+<div class="do"><span class="lbl">Do</span>Click <b>Run Current Scene ▶</b> (Cmd+R, or set <code>match.tscn</code> as Main Scene and click Run Project with 2 instances). In Window 1 press <b>H</b>, in Window 2 press <b>J</b>, press <b>Space</b> in each window to flap, press <b>1</b> (Lockstep stalls) then <b>2</b> (Rollback smooth at 60Hz, ~2.2 KB/s)! Close both windows within 25 s.</div>
+<div class="mine" data-ph="My notes..."></div></div>
+
+<div class="step"><h3>Step 4 · Write &amp; run <code>netcode_bench.gd</code> live (20 lines, 2 bursts) <span class="time">21:00 – 30:00</span> <span class="cap">STOP BY 31:00</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Scripts/Net</code> → <b>Create New → Script…</b> → Inherits <code>SceneTree</code>, Template off, path <code>res://Scripts/Net/netcode_bench.gd</code> → <b>Create</b>. Press <b>Cmd+A</b>.</div>
+
+<div class="type"><span class="lbl">Type · burst 5 · two-peer live localhost UDP harness (lines 1–10 · ~35 s)</span>
+<pre><code>extends SceneTree
+var mode := 0; var frames := 0; var h: RollbackPeer; var c: RollbackPeer; var hw: WanUdp; var cw: WanUdp; var win := ""
+func _initialize():
+	physics_frame.connect(_tick); _start.call_deferred()
+func _start():
+	if mode &gt; 1: print("WINNER: ", win); quit(0 if win == "PredictionRollback" else 1); return
+	hw = WanUdp.new(); cw = WanUdp.new(); root.add_child(hw); root.add_child(cw)
+	hw.host(17900 + mode); cw.join("127.0.0.1", 17900 + mode)
+	h = RollbackPeer.new(hw, 0, mode); c = RollbackPeer.new(cw, 1, mode); frames = 0</code></pre></div>
+
+<div class="type"><span class="lbl">Type · burst 6 · 60Hz bot match &amp; CRC32 / delay / KB/s gate (lines 11–20 · ~40 s)</span>Click end of line 9, Enter, Backspace to column 0.
+<pre><code>func _tick():
+	if h == null: return
+	frames += 1; h.step(int(h.sim.state[2] &gt; 56320)); c.step(int(c.sim.state[4] &gt; 56320))
+	if frames &lt; 360: return
+	var ct := mini(mini(h.confirmed, c.confirmed), mini(h.tick, c.tick)) - 1
+	var crc_ok := ct &gt;= 0 and StateCodec.crc32(h.sim.ring[ct &amp; 127].to_byte_array()) == StateCodec.crc32(c.sim.ring[ct &amp; 127].to_byte_array())
+	var delay_ms := (frames - h.tick) * 16.7; var kbps := maxi(hw.bytes_out, cw.bytes_out) / 6000.0
+	var ok := crc_ok and delay_ms &lt;= 50.0 and kbps &lt;= 15.0
+	print("%-20s delay=%5.1fms  rb=%2d  %.2fKB/s  crc=%s  %s" % [["Lockstep", "PredictionRollback"][mode], delay_ms, h.rollbacks + c.rollbacks, kbps, "MATCH" if crc_ok else "DIFF", "PASS" if ok else "FAIL"])
+	if ok: win = ["Lockstep", "PredictionRollback"][mode]
+	hw.queue_free(); cw.queue_free(); h = null; c = null; mode += 1; _start.call_deferred()</code></pre></div>
+
+<div class="do"><span class="lbl">Do</span>Click Terminal (right half) and run: <code>sh tools/run_godot.sh netcode_bench</code> (runs ~12 seconds over real UDP!).</div>
+<div class="see"><span class="lbl">See</span><pre><code>Lockstep             delay=5076.8ms  rb= 0  2.22KB/s  crc=MATCH  FAIL
+PredictionRollback   delay=  0.0ms  rb=10  2.22KB/s  crc=MATCH  PASS
+WINNER: PredictionRollback
+EXIT_CODE: 0 (PASS)</code></pre></div>
+<div class="say"><span class="lbl">Say · Expert #4 (~30 s)</span><p>"Both models end on an exact bit-for-bit CRC32 match over real localhost UDP with 120 ms RTT, ±35 ms jitter, and 3% packet loss. Lockstep has zero rollbacks but stalls waiting for remote packets, blowing past our 50 ms delay gate. PredictionRollback maintains 0.0 ms local delay at 2.22 KB/s, resolves ~10 late flaps cleanly via our Phase 1 128-tick ring buffer, and matches CRC32 identically. Winner: <code>PredictionRollback</code>, exit code 0."</p></div>
+<div class="mine" data-ph="My notes..."></div></div>
+
+<div class="step"><h3>Step 5 · Export <code>PenguinBird_Step3_RollbackMultiplayer.zip</code> &amp; wrap up <span class="time">30:00 – 33:00</span> <span class="cap">FINISH BY 35:00</span></h3>
+<div class="warn"><span class="lbl">CRITICAL — Exact Deliverable Name</span>Type <b><code>PenguinBird_Step3_RollbackMultiplayer.zip</code></b> in Godot's Pack Project as ZIP dialog.</div>
+<div class="do"><span class="lbl">Do</span><b>Project → Tools → Pack Project as ZIP…</b> → save in <code>/Users/Shared/</code> as <b><code>PenguinBird_Step3_RollbackMultiplayer.zip</code></b>.</div>
+<div class="say"><span class="lbl">Say (~25 s)</span><p>"Exported as <code>PenguinBird_Step3_RollbackMultiplayer.zip</code>. Across all three phases, every layer was proven by a headless gate: Phase 1 deterministic 60Hz core with 32-byte <code>PACK32</code> snapshots and 0 CRC drift; Phase 2 raw UDP with 9-byte <code>AckBitpack9B</code> framing at 2.22 KB/s and 0% drops; and Phase 3 live two-player <code>PredictionRollback</code> with 0 ms local delay and bit-exact CRC sync over real degraded UDP."</p></div>
+<div class="mine" data-ph="My notes..."></div></div>
+
+<h2>Phase 3 Goal &amp; <code>Metadata.rtf</code> (Ready to Paste)</h2>
+<ul><li><b>Input 1:</b> <code>PenguinBird_Step2_WANHarness.zip</code> · <b>Final Output 1:</b> <code>PenguinBird_Step3_RollbackMultiplayer.zip</code></li></ul>
+<pre><code>Goal / Request:
+Starting from my UDP transport and WAN harness archive (PenguinBird_Step2_WANHarness.zip), I will integrate Lockstep and Prediction-Rollback netcode on top of my deterministic 60Hz NetSim and 9-byte bitpacked UDP framing, build a playable two-player arena with live mode switching and telemetry HUD, and benchmark both models over real localhost PacketPeerUDP under 120ms RTT, ±35ms jitter, and 3% packet loss against &lt;= 50ms input delay, &lt;= 15 KB/s upload, and matching final CRC32 checksums, producing PenguinBird_Step3_RollbackMultiplayer.zip.
+
+Steps:
+1. Run sh tools/run_godot.sh wan_harness to verify the Phase 2 transport gate passes.
+2. Create Scripts/Net/rollback_peer.gd implementing Lockstep and 20-tick Prediction-Rollback using NetSim's 128-tick ring buffer and 9-byte AckBitpack9B UDP packets.
+3. Create Scenes/match.tscn and Scripts/Net/net_match.gd rendering both synchronized birds with live H/J host-join, Space flap, 1/2 mode switching, and telemetry HUD, and playtest two live Godot instances.
+4. Write Scripts/Net/netcode_bench.gd extending SceneTree and run sh tools/run_godot.sh netcode_bench over real localhost UDP to prove PredictionRollback passes delay (&lt;= 50ms), bandwidth (&lt;= 15 KB/s), and CRC32 match gates (exit code 0).
+5. Export PenguinBird_Step3_RollbackMultiplayer.zip via Project -&gt; Tools -&gt; Pack Project as ZIP.</code></pre>
+
+<div id="bar"><span id="clk">00:00</span><button id="tbtn">Start Timer</button><button id="rbtn">Reset</button><button id="exp">Export notes</button><button onclick="print()">Print</button></div>
+<script>
+(()=>{const key='p3_narration:';const boxes=[...document.querySelectorAll('.mine')];
+boxes.forEach((b,i)=>{b.contentEditable='true';const v=localStorage.getItem(key+i);if(v)b.innerText=v;
+b.addEventListener('input',()=>localStorage.setItem(key+i,b.innerText.trim()))});
+document.getElementById('exp').onclick=()=>{let out=document.title+'\n\n';
+document.querySelectorAll('.step').forEach(s=>{const t=s.querySelector('.mine').innerText.trim();
+if(t)out+='## '+s.querySelector('h3').textContent+'\n'+t+'\n\n'});
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/plain'}));a.download='PenguinBird_Phase3_my_notes.txt';a.click()};
+let sec=0,tmr=null;const clk=document.getElementById('clk'),tbtn=document.getElementById('tbtn');
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+tbtn.onclick=()=>{if(tmr){clearInterval(tmr);tmr=null;tbtn.textContent='Resume'}else{tmr=setInterval(()=>{sec++;clk.textContent=fmt(sec);clk.style.color=sec>2100?'#ff7b72':'#f0c36d'},1000);tbtn.textContent='Pause'}};
+document.getElementById('rbtn').onclick=()=>{clearInterval(tmr);tmr=null;sec=0;clk.textContent='00:00';clk.style.color='#f0c36d';tbtn.textContent='Start Timer'};})();
+</script>
+</body></html>

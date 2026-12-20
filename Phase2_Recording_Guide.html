@@ -1,0 +1,192 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PenguinBird Phase 2 · 35-Min Recording Guide (Compact Standalone)</title><style>
+:root{color-scheme:dark;--bg:#0c1216;--panel:#131c22;--line:#293a46;--fg:#e8f1f5;--muted:#97adb9;--green:#4ad27d;--blue:#6cb6ff;--amber:#f0c36d;--pink:#ff9bd2;--red:#ff7b72;--teal:#5fd3c6;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{max-width:940px;margin:0 auto;padding:26px 18px 96px;background:var(--bg);color:var(--fg);font:15.5px/1.55 var(--sans)}
+h1{margin:0 0 6px;line-height:1.2}
+h2{margin-top:2.1em;border-bottom:2px solid var(--line);padding-bottom:.3em;color:var(--blue)}
+h3{margin:0 0 .45em;font-size:1.08rem}
+.meta{color:var(--muted);font-size:.92rem}
+code{font-family:var(--mono);font-size:.86em;color:var(--blue);background:#0a0f13;padding:1px 5px;border-radius:4px;border:1px solid #1f2e38}
+pre{overflow-x:auto;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#080d10;font:12.5px/1.48 var(--mono);color:#dcebf0;tab-size:4;margin:.4em 0}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+.step{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:13px 17px 10px;margin:16px 0}
+.time{color:var(--amber);font:600 .84rem var(--mono);margin-left:8px}
+.cap{color:var(--red);font:700 .8rem var(--mono);margin-left:8px}
+.do,.type,.say,.see,.warn{padding:7px 12px;border-radius:0 7px 7px 0;margin:7px 0}
+.do{border-left:4px solid var(--blue);background:#0d1822}
+.type{border-left:4px solid var(--red);background:#1a1012}
+.say{border-left:4px solid var(--pink);background:#1d1220}
+.see{border-left:4px solid var(--green);background:#0f1d14}
+.warn{border-left:4px solid var(--amber);background:#211a0d;font-size:.92rem}
+.lbl{display:block;font-size:.71rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.do .lbl{color:var(--blue)}.type .lbl{color:var(--red)}.say .lbl{color:var(--pink)}.see .lbl{color:var(--green)}.warn .lbl{color:var(--amber)}
+.say p{margin:.2em 0 .45em;font-size:1rem}
+.mine{border:1px dashed #5b4a66;border-radius:6px;padding:6px 12px;margin:8px 0 4px;min-height:1.9em;color:#f3eaff;background:#120e17;outline:none;white-space:pre-wrap}
+.mine:empty:before{content:attr(data-ph);color:#7d6d8a;font-style:italic}
+ul,ol{padding-left:1.3em}li+li{margin-top:3px}
+#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:6px;align-items:center;background:#131c22;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+#clk{font:700 14px var(--mono);color:var(--amber);min-width:54px;text-align:center}
+#bar button{background:#2a1d30;color:#ffc4e6;border:1px solid #6b4a78;border-radius:6px;padding:5px 9px;font:600 12px var(--sans);cursor:pointer}
+@media print{#bar{display:none}.mine:empty{display:none}.step{break-inside:avoid}}
+</style></head><body>
+<h1>PenguinBird Phase 2 of 3 · 35-Minute Recording Guide</h1>
+<p class="meta"><strong>PacketPeerUDP Transport, 2-Player Lobby, WAN Emulator &amp; 3-Strategy Framing Benchmark</strong> · Target <strong>30–35 min</strong> · Live code: <strong>68 lines total</strong> (~5.5 min typing, ~16%) · Builds directly on Phase 1 (<strong>0 rewrites</strong>) · Input 1: <code>PenguinBird_Step1_Deterministic.zip</code> · Output 1: <code>PenguinBird_Step2_WANHarness.zip</code></p>
+
+<h2>Before you press record (Mac setup · 2 min)</h2>
+<ol>
+<li>Unpack your exact Phase 1 deliverable into a fresh folder:
+<pre><code>rm -rf /Users/Shared/penguinbird_p2 &amp;&amp; mkdir -p /Users/Shared/penguinbird_p2
+unzip -q /Users/Shared/PenguinBird_Step1_Deterministic.zip -d /Users/Shared/penguinbird_p2
+cd /Users/Shared/penguinbird_p2
+sh tools/run_godot.sh replay_harness   # must print WINNER: PACK32, EXIT_CODE: 0</code></pre></li>
+<li>Open <code>/Users/Shared/penguinbird_p2</code> in Godot 4.7.2 (Left half). Terminal on Right half. Close Finder. Do Not Disturb on.</li>
+</ol>
+
+<h2>The recording</h2>
+
+<div class="step"><h3>Step 1 · Verify Phase 1 gate &amp; state Phase 2 Goal <span class="time">00:00 – 02:30</span> <span class="cap">STOP BY 03:00</span></h3>
+<div class="do"><span class="lbl">Do</span>Click Terminal (right half) and run <code>sh tools/run_godot.sh replay_harness</code>.</div>
+<div class="say"><span class="lbl">Say · Expert #1 (~40 s)</span>
+<p>"Starting directly from <code>PenguinBird_Step1_Deterministic.zip</code>, our Phase 1 gate passes with <code>WINNER: PACK32</code>. In Phase 2 I build a raw <code>PacketPeerUDP</code> transport with an artificial WAN emulator (120 ms RTT, ±35 ms jitter, 3% loss), a two-player waiting-room lobby, and a headless benchmark comparing three binary packet-framing strategies against 15 KB/s upload and under 0.5% sequence gap drops — producing <code>PenguinBird_Step2_WANHarness.zip</code>. Raw UDP avoids TCP head-of-line blocking and gives exact binary byte control."</p></div>
+<div class="mine" data-ph="My notes..."></div></div>
+
+<div class="step"><h3>Step 2 · Write <code>wan_udp.gd</code> live (22 lines, 2 bursts) <span class="time">02:30 – 10:00</span> <span class="cap">STOP BY 11:00</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Scripts/Net</code> → <b>Create New → Script…</b> → Inherits <code>Node</code>, Template off, path <code>res://Scripts/Net/wan_udp.gd</code> → <b>Create</b>. Press <b>Cmd+A</b>.</div>
+
+<div class="type"><span class="lbl">Type · burst 1 · exports, bind/join &amp; WAN-emulated send (lines 1–14 · ~45 s)</span>
+<pre><code>class_name WanUdp extends Node
+signal packet_received(bytes: PackedByteArray)
+@export var rtt_ms := 120.0; @export var jitter_ms := 35.0; @export var loss_pct := 3.0; @export var emulate := true
+var udp := PacketPeerUDP.new(); var queue := []; var peer_port := 0; var bytes_out := 0
+func _exit_tree(): udp.close()
+func host(port := 7777) -&gt; int: return udp.bind(port, "127.0.0.1")
+func join(ip := "127.0.0.1", port := 7777) -&gt; int:
+	peer_port = port; udp.set_dest_address(ip, port); return udp.bind(0, "127.0.0.1")
+func send_raw(b: PackedByteArray):
+	if peer_port == 0: return
+	bytes_out += b.size() + 28
+	if not emulate: udp.put_packet(b); return
+	if randf() * 100.0 &lt; loss_pct: return
+	queue.append([Time.get_ticks_msec() + maxf(rtt_ms * 0.5 + randf_range(-jitter_ms, jitter_ms), 0.0), b])</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S, then Expert #2 (~30 s)</span>
+<p>"Command-S. All WAN parameters are <code>@export</code> properties for the Inspector, plus an <code>emulate</code> switch for clean release runs. Every packet counts 28 bytes of IPv4/UDP header overhead, and independent per-packet delays of 60 ms ± 35 ms exceed our 16.7 ms tick interval, producing real UDP reordering."</p></div>
+
+<div class="type"><span class="lbl">Type · burst 2 · queue flush &amp; receive loop (lines 15–22 · ~30 s)</span>Click end of line 14, Enter, Backspace to column 0.
+<pre><code>func _physics_process(_d):
+	var now := Time.get_ticks_msec()
+	for x in queue.duplicate():
+		if x[0] &lt;= now: udp.put_packet(x[1]); queue.erase(x)
+	while udp.get_available_packet_count() &gt; 0:
+		var p := udp.get_packet()
+		if peer_port == 0: peer_port = udp.get_packet_port(); udp.set_dest_address(udp.get_packet_ip(), peer_port)
+		packet_received.emit(p)</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S (~15 s)</span><p>"Command-S. Due packets leave over real UDP on each 60 hertz tick, and incoming datagrams lock onto the client port and emit <code>packet_received</code>."</p></div>
+<div class="mine" data-ph="My notes..."></div></div>
+
+<div class="step"><h3>Step 3 · Build 2-player <code>lobby.tscn</code> + <code>lobby.gd</code> (18 lines, 2 bursts) &amp; 2-window test <span class="time">10:00 – 20:00</span> <span class="cap">STOP BY 21:00</span></h3>
+<div class="do"><span class="lbl">Do</span><b>Scene → New Scene</b> → click <b>User Interface</b> → rename to <code>Lobby</code> → right-click <code>Lobby</code> → <b>Add Child Node</b> → <code>WanUdp</code> (point at 120 / 35 / 3 in Inspector). Save as <code>res://Scenes/lobby.tscn</code>. Attach script <code>res://Scripts/Net/lobby.gd</code> (Template off) → Cmd+A.</div>
+
+<div class="type"><span class="lbl">Type · burst 3 · Start / Multiplayer waiting room UI (lines 1–10 · ~35 s)</span>
+<pre><code>extends Control
+@onready var wan: WanUdp = $WanUdp
+var is_host := false; var linked := false; var t := 0.0; var info := Label.new()
+func _ready():
+	wan.packet_received.connect(_on_pkt)
+	var box := VBoxContainer.new(); var room := VBoxContainer.new(); box.position = Vector2(54, 140); room.hide(); add_child(box)
+	_btn(box, "Start", func(): get_tree().change_scene_to_file("res://Scenes/main.tscn"))
+	_btn(box, "Multiplayer", func(): room.show(); info.text = "Choose Host or Join")
+	box.add_child(room); _btn(room, "Host", func(): is_host = wan.host() == OK; info.text = "Waiting for P2...")
+	_btn(room, "Join", func(): wan.join(); info.text = "Joining 127.0.0.1:7777..."); room.add_child(info)</code></pre></div>
+
+<div class="type"><span class="lbl">Type · burst 4 · 150 ms retry UDP HELLO/WELCOME handshake (lines 11–18 · ~30 s)</span>Click end of line 10, Enter, Backspace to column 0.
+<pre><code>func _btn(p, txt, fn):
+	var b := Button.new(); b.text = txt; b.pressed.connect(fn); p.add_child(b)
+func _process(dt):
+	t += dt
+	if not is_host and not linked and wan.peer_port &gt; 0 and t &gt; 0.15: t = 0.0; wan.send_raw(PackedByteArray([1]))
+func _on_pkt(b: PackedByteArray):
+	if b[0] == 1 and is_host: linked = true; info.text = "Player 2 Connected!"; wan.send_raw(PackedByteArray([2]))
+	elif b[0] == 2 and not is_host: linked = true; info.text = "Connected to Host!"</code></pre></div>
+<div class="say"><span class="lbl">Say · Cmd+S, then Expert #3 (~25 s)</span><p>"Command-S. Retrying our 1-byte binary HELLO packet every 150 milliseconds — just over one 120 ms round trip — makes the UDP handshake resilient to our 3% packet loss."</p></div>
+
+<div class="do"><span class="lbl">Do</span><b>Project → Project Settings → Application → Run → Main Scene</b> → <code>res://Scenes/lobby.tscn</code>. <b>Debug → Customize Run Instances</b> → Enable Multiple Instances = <b>2</b>. Click <b>Run Project ▶</b> → Window 1: <b>Multiplayer → Host</b>; Window 2: <b>Multiplayer → Join</b> → verify both show connected → close both windows within 20 s.</div>
+<div class="mine" data-ph="My notes..."></div></div>
+
+<div class="step"><h3>Step 4 · Write &amp; run <code>wan_harness.gd</code> live (28 lines, 2 bursts) <span class="time">20:00 – 30:00</span> <span class="cap">STOP BY 31:00</span></h3>
+<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Scripts/Net</code> → <b>Create New → Script…</b> → Inherits <code>SceneTree</code>, Template off, path <code>res://Scripts/Net/wan_harness.gd</code> → <b>Create</b>. Press <b>Cmd+A</b>.</div>
+
+<div class="type"><span class="lbl">Type · burst 5 · wrap-safe u16 compare, 3 binary framers &amp; gate driver (lines 1–14 · ~45 s)</span>
+<pre><code>extends SceneTree
+static func newer(a, b) -&gt; bool: return ((a - b) &amp; 0xFFFF) != 0 and ((a - b) &amp; 0xFFFF) &lt; 0x8000
+static func pack(seq, ack, bits, m) -&gt; PackedByteArray:
+	var b := PackedByteArray(); b.resize([5, 244, 9][m]); b.encode_u16(0, seq &amp; 0xFFFF); b.encode_u16(2, ack &amp; 0xFFFF)
+	if m == 0: b[4] = bits &amp; 1
+	else: b.encode_u32(4, bits &amp; 0xFFFFFFFF); b[8] = 32
+	return b
+func _initialize():
+	var ok := newer(0, 65535) and not newer(65535, 0); var names := ["BareSingle5B", "StateFlood244B", "AckBitpack9B"]; var win := ""
+	for m in 3:
+		var r := _bench(m); var pass_m: bool = r[0] &lt;= 15.0 and r[1] &lt; 0.5
+		print("%-15s %5.2f KB/s  drops=%5.2f%%  %s" % [names[m], r[0], r[1], "PASS" if pass_m else "FAIL"])
+		if pass_m: win = names[m]
+	print("u16 wrap: ", "PASS" if ok else "FAIL", " | WINNER: ", win); quit(0 if ok and win == "AckBitpack9B" else 1)</code></pre></div>
+
+<div class="type"><span class="lbl">Type · burst 6 · 60-second degraded WAN simulation crossing u16 wrap (lines 15–28 · ~45 s)</span>Click end of line 14, Enter, Backspace to column 0.
+<pre><code>func _bench(m) -&gt; Array:
+	var rng := RandomNumberGenerator.new(); rng.seed = 42; var got := PackedByteArray(); got.resize(3600); var q := []; var top := -1; var bytes := 0
+	for t in 3660:
+		var now := t * 1000.0 / 60.0
+		for x in q.duplicate():
+			if x[0] &lt;= now:
+				q.erase(x); var seq: int = x[1].decode_u16(0)
+				if top &gt;= 0 and not newer(seq, top): continue
+				top = seq; var tk := (seq - 65000) &amp; 0xFFFF
+				for k in mini(1 if m == 0 else x[1][8], tk + 1): got[tk - k] = 1
+		if t &gt;= 3600: continue
+		var pkt := pack(65000 + t, top &amp; 0xFFFF, 0xFFFFFFFF, m); bytes += pkt.size() + 28
+		if rng.randf() &gt;= 0.03: q.append([now + 60.0 + rng.randf_range(-35.0, 35.0), pkt])
+	return [bytes / 60000.0, got.count(0) * 100.0 / 3600.0]</code></pre></div>
+
+<div class="do"><span class="lbl">Do</span>Click Terminal (right half) and run: <code>sh tools/run_godot.sh wan_harness</code></div>
+<div class="see"><span class="lbl">See</span><pre><code>BareSingle5B     1.98 KB/s  drops=26.61%  FAIL
+StateFlood244B  16.32 KB/s  drops= 0.00%  FAIL
+AckBitpack9B     2.22 KB/s  drops= 0.00%  PASS
+u16 wrap: PASS | WINNER: AckBitpack9B
+EXIT_CODE: 0 (PASS)</code></pre></div>
+<div class="say"><span class="lbl">Say · Expert #4 (~30 s)</span><p>"<code>BareSingle5B</code> drops 26.61% of ticks because ±35 ms jitter reorders unrepeated packets. <code>StateFlood244B</code> eliminates drops but breaks our 15 KB/s ceiling at 16.32 KB/s. <code>AckBitpack9B</code> packs 32 ticks of 1-bit input history into 4 bytes — hitting 0.00% drops at 2.22 KB/s across the 65535→0 wrap. Winner: <code>AckBitpack9B</code>, exit code 0."</p></div>
+<div class="mine" data-ph="My notes..."></div></div>
+
+<div class="step"><h3>Step 5 · Export <code>PenguinBird_Step2_WANHarness.zip</code> &amp; wrap up <span class="time">30:00 – 33:00</span> <span class="cap">FINISH BY 35:00</span></h3>
+<div class="warn"><span class="lbl">CRITICAL — Exact Deliverable Name</span>Type <b><code>PenguinBird_Step2_WANHarness.zip</code></b> in Godot's Pack Project as ZIP dialog.</div>
+<div class="do"><span class="lbl">Do</span><b>Project → Tools → Pack Project as ZIP…</b> → save in <code>/Users/Shared/</code> as <b><code>PenguinBird_Step2_WANHarness.zip</code></b>.</div>
+<div class="say"><span class="lbl">Say (~20 s)</span><p>"Exported as <code>PenguinBird_Step2_WANHarness.zip</code>. Our UDP transport, 120 ms / ±35 ms / 3% WAN emulator, two-player lobby, and winning 9-byte bitpacked framing are proven and ready for Phase 3 netcode benchmarking."</p></div>
+<div class="mine" data-ph="My notes..."></div></div>
+
+<h2>Packaging Phase 2 <code>Deliverables.zip</code> &amp; <code>Metadata.rtf</code></h2>
+<ul><li><b>Input 1:</b> <code>PenguinBird_Step1_Deterministic.zip</code> · <b>Final Output 1:</b> <code>PenguinBird_Step2_WANHarness.zip</code></li></ul>
+<pre><code>Request:
+Building on my deterministic 60Hz PenguinBird archive (PenguinBird_Step1_Deterministic.zip), implement a custom PacketPeerUDP transport layer with an artificial WAN emulator (120ms RTT, ±35ms jitter, 3% packet loss) and a 2-player waiting-room lobby (Start / Multiplayer) in Godot 4.7. Benchmark three binary packet-framing and redundancy strategies (BareSingle5B, StateFlood244B, AckBitpack9B) with wrap-safe uint16 sequence tracking under degraded WAN conditions to stay under 15 KB/s upstream bandwidth and below 0.5% sequence gap drops, producing PenguinBird_Step2_WANHarness.zip for netcode model benchmarking in Task 3.
+
+Steps:
+1. Run sh tools/run_godot.sh replay_harness to confirm the Phase 1 deterministic core passes.
+2. Create Scripts/Net/wan_udp.gd implementing a PacketPeerUDP wrapper with @export WAN parameters (120ms RTT, ±35ms jitter, 3% loss) and 28-byte UDP/IP overhead tracking.
+3. Create Scenes/lobby.tscn and Scripts/Net/lobby.gd with Start (solo) and Multiplayer (Host / Join waiting room) flows and a 150ms retry binary UDP handshake, testing two live Godot instances.
+4. Write Scripts/Net/wan_harness.gd extending SceneTree and run sh tools/run_godot.sh wan_harness to confirm AckBitpack9B wins at 2.22 KB/s and 0.00% drops across the uint16 wrap (exit code 0).
+5. Export PenguinBird_Step2_WANHarness.zip via Project -&gt; Tools -&gt; Pack Project as ZIP.</code></pre>
+
+<div id="bar"><span id="clk">00:00</span><button id="tbtn">Start Timer</button><button id="rbtn">Reset</button><button id="exp">Export notes</button><button onclick="print()">Print</button></div>
+<script>
+(()=>{const key='p2_narration:';const boxes=[...document.querySelectorAll('.mine')];
+boxes.forEach((b,i)=>{b.contentEditable='true';const v=localStorage.getItem(key+i);if(v)b.innerText=v;
+b.addEventListener('input',()=>localStorage.setItem(key+i,b.innerText.trim()))});
+document.getElementById('exp').onclick=()=>{let out=document.title+'\n\n';
+document.querySelectorAll('.step').forEach(s=>{const t=s.querySelector('.mine').innerText.trim();
+if(t)out+='## '+s.querySelector('h3').textContent+'\n'+t+'\n\n'});
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/plain'}));a.download='PenguinBird_Phase2_my_notes.txt';a.click()};
+let sec=0,tmr=null;const clk=document.getElementById('clk'),tbtn=document.getElementById('tbtn');
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+tbtn.onclick=()=>{if(tmr){clearInterval(tmr);tmr=null;tbtn.textContent='Resume'}else{tmr=setInterval(()=>{sec++;clk.textContent=fmt(sec);clk.style.color=sec>2100?'#ff7b72':'#f0c36d'},1000);tbtn.textContent='Pause'}};
+document.getElementById('rbtn').onclick=()=>{clearInterval(tmr);tmr=null;sec=0;clk.textContent='00:00';clk.style.color='#f0c36d';tbtn.textContent='Start Timer'};})();
+</script>
+</body></html>

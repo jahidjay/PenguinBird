@@ -1,5 +1,5 @@
 extends SceneTree
-## Phase 1 CLI verification checks (referenced by Metadata.rtf Steps 3 & 4):
+## Phase 1 CLI verification checks:
 ##   sh tools/run_godot.sh phase1_checks sim
 ##   sh tools/run_godot.sh phase1_checks codec
 
@@ -22,15 +22,15 @@ func _check_sim(sim_script: Script) -> void:
 	for t in 600:
 		var flap := 1 if t % 60 == 0 else 0
 		a.save()
-		a.step_tick(t, flap)
-		b.step_tick(t, flap)
+		a.step_tick(t, flap, flap)
+		b.step_tick(t, flap, flap)
 	_expect("same inputs -> identical state after 600 ticks", a.state == b.state)
 	var at_600: PackedInt64Array = a.state.duplicate()
 	a.load_tick(500)
 	_expect("load_tick(500) restores tick 500", a.state[0] == 500)
 	for t in range(500, 600):
 		var flap := 1 if t % 60 == 0 else 0
-		a.step_tick(t, flap)
+		a.step_tick(t, flap, flap)
 	_expect("rewind 100 ticks + re-simulate -> same state", a.state == at_600)
 	var c: Variant = sim_script.new(15838)
 	_expect("different seed -> different pipe gap (PRNG lives in state)", c.gap_y() != a.gap_y())
@@ -39,9 +39,9 @@ func _check_sim(sim_script: Script) -> void:
 func _check_codec(codec: Variant) -> void:
 	var crc: int = codec.crc32("123456789".to_ascii_buffer())
 	_expect("CRC32(\"123456789\") == CBF43926 (got %X)" % crc, crc == 0xCBF43926)
-	var s := PackedInt64Array([600, 1234567, 51213, -1792, -20017, 32])
+	var s := PackedInt64Array([600, 1234567, 51213, -1792, 48001, 333, -20017, 32])
 	var names := ["RAW64", "PACK32", "QUANT16"]
-	var sizes := [48, 24, 16]
+	var sizes := [64, 32, 20]
 	for mode in 3:
 		var bytes: PackedByteArray = codec.encode(s, mode)
 		var back: PackedInt64Array = codec.decode(bytes, mode)
