@@ -10,17 +10,21 @@ h3{margin:0 0 .45em;font-size:1.08rem}
 code{font-family:var(--mono);font-size:.86em;color:var(--blue);background:#0a0f13;padding:1px 5px;border-radius:4px;border:1px solid #1f2e38}
 pre{overflow-x:auto;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#080d10;font:12.5px/1.48 var(--mono);color:#dcebf0;tab-size:4;margin:.4em 0}
 pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:.89rem}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#19252d;color:var(--muted);font-size:.73rem;text-transform:uppercase;letter-spacing:.04em}
 .step{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:13px 17px 10px;margin:16px 0}
 .time{color:var(--amber);font:600 .84rem var(--mono);margin-left:8px}
 .cap{color:var(--red);font:700 .8rem var(--mono);margin-left:8px}
-.do,.type,.say,.see,.warn{padding:7px 12px;border-radius:0 7px 7px 0;margin:7px 0}
+.do,.type,.say,.see,.why,.warn{padding:7px 12px;border-radius:0 7px 7px 0;margin:7px 0}
 .do{border-left:4px solid var(--blue);background:#0d1822}
 .type{border-left:4px solid var(--red);background:#1a1012}
 .say{border-left:4px solid var(--pink);background:#1d1220}
 .see{border-left:4px solid var(--green);background:#0f1d14}
+.why{border-left:4px solid var(--teal);background:#0e1c1b;font-size:.94rem}
 .warn{border-left:4px solid var(--amber);background:#211a0d;font-size:.92rem}
 .lbl{display:block;font-size:.71rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
-.do .lbl{color:var(--blue)}.type .lbl{color:var(--red)}.say .lbl{color:var(--pink)}.see .lbl{color:var(--green)}.warn .lbl{color:var(--amber)}
+.do .lbl{color:var(--blue)}.type .lbl{color:var(--red)}.say .lbl{color:var(--pink)}.see .lbl{color:var(--green)}.why .lbl{color:var(--teal)}.warn .lbl{color:var(--amber)}
 .say p{margin:.2em 0 .45em;font-size:1rem}
 .mine{border:1px dashed #5b4a66;border-radius:6px;padding:6px 12px;margin:8px 0 4px;min-height:1.9em;color:#f3eaff;background:#120e17;outline:none;white-space:pre-wrap}
 .mine:empty:before{content:attr(data-ph);color:#7d6d8a;font-style:italic}
@@ -31,7 +35,12 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 @media print{#bar{display:none}.mine:empty{display:none}.step{break-inside:avoid}}
 </style></head><body>
 <h1>PenguinBird Phase 3 of 3 (Final) · 35-Minute Recording Guide</h1>
-<p class="meta"><strong>Lockstep vs Prediction-Rollback Multiplayer Match &amp; Live UDP Benchmark</strong> · Target <strong>30–35 min</strong> · Live code: <strong>66 lines total</strong> (~5.5 min typing, ~16%) · Builds directly on Phase 1 + 2 (<strong>0 rewrites</strong>) · Input 1: <code>PenguinBird_Step2_WANHarness.zip</code> · Output 1: <code>PenguinBird_Step3_RollbackMultiplayer.zip</code></p>
+<p class="meta"><strong>Lockstep vs Prediction-Rollback Multiplayer Match &amp; Live UDP Benchmark</strong> · Target <strong>30–35 min</strong> · Live code: 122 short lines (max ~65 characters wide) in 15 bursts of ≤ 10 lines · 3,710 characters ≈ <strong>14 min of typing at a human pace</strong> · Builds directly on Phase 1 + 2 (<strong>0 rewrites</strong>) · Input 1: <code>PenguinBird_Step2_WANHarness.zip</code> · Output 1: <code>PenguinBird_Step3_RollbackMultiplayer.zip</code></p>
+
+<div class="warn"><span class="lbl">Golden Narration Rhythm (Avoids QC "Narrating While Typing" Flag)</span>
+<b>1. BEFORE typing (WHERE):</b> Name where you click and what the burst does in 1 sentence. · <b>2. DURING typing (SILENT):</b> Type the red block at your own pace, press <code>Cmd+S</code>, take hands off keyboard. · <b>3. AFTER typing (FUNCTIONS + WHY):</b> Walk the teal box function by function — <i>name → what goes in → what comes back → why it exists</i> — never read code symbols aloud while typing!</div>
+
+<div class="warn"><span class="lbl">Short-Line Rule</span>Every red block is <b>≤ 10 lines</b> of <b>≤ ~65 characters</b>; every function is <b>≤ 10 lines</b>. Times assume a normal human pace (about 4–5 characters a second). The editor may show a red "not declared" mark between two bursts of the same file — it clears once the next burst defines that function.</div>
 
 <h2>Before you press record (Mac setup · 2 min)</h2>
 <ol>
@@ -43,121 +52,312 @@ sh tools/run_godot.sh wan_harness   # must print WINNER: AckBitpack9B, EXIT_CODE
 <li>Open <code>/Users/Shared/penguinbird_p3</code> in Godot 4.7.2 (Left half, Multiple Instances = 2). Terminal on Right half. Close Finder. Do Not Disturb on.</li>
 </ol>
 
+<h2>Function map for Phase 3 (glance before recording)</h2>
+<table>
+<tr><th>File</th><th>Function</th><th>In → Returns</th><th>Job in one line</th></tr>
+<tr><td rowspan="7"><code>rollback_peer.gd</code></td><td><code>_init(w, p, m)</code></td><td>transport, player, mode → new peer</td><td>Stores who we are and listens for packets.</td></tr>
+<tr><td><code>flaps(t)</code></td><td>tick → <b>[P1 flap, P2 flap]</b></td><td>Orders my input and the peer's input by player slot.</td></tr>
+<tr><td><code>advance(t)</code></td><td>tick → (one sim step)</td><td>Calls <code>step_tick</code> with what <code>flaps(t)</code> returns.</td></tr>
+<tr><td><code>step(flap)</code></td><td>local flap → (maybe advances, sends)</td><td>Called 60×/s: record input, advance if allowed, send a packet.</td></tr>
+<tr><td><code>packet()</code></td><td>— → <b>9 bytes</b></td><td>The Phase 2 <code>AckBitpack9B</code> frame from my last 32 flaps.</td></tr>
+<tr><td><code>learn(latest, bits, n)</code></td><td>packet fields → <b>earliest tick to rewind to</b></td><td>Stores new remote inputs; reports the oldest late flap.</td></tr>
+<tr><td><code>on_pkt(b)</code></td><td>bytes → (maybe rolls back)</td><td>Confirms ticks; rewinds and replays if <code>learn</code> says so.</td></tr>
+<tr><td rowspan="6"><code>net_match.gd</code></td><td><code>_ready()</code></td><td>— → (adds HUD)</td><td>Puts the controls text on screen.</td></tr>
+<tr><td><code>_unhandled_input(e)</code></td><td>key → (start / mode)</td><td>H = host, J = join, 1/2 = Lockstep/Rollback.</td></tr>
+<tr><td><code>start(p)</code></td><td>player → (creates peer)</td><td>Hosts or joins, then makes the <code>RollbackPeer</code>.</td></tr>
+<tr><td><code>kbps()</code></td><td>— → <b>KB per second</b></td><td>Upload rate so far.</td></tr>
+<tr><td><code>_physics_process</code></td><td>— → (steps, HUD)</td><td>Feeds Space into <code>peer.step</code> each tick.</td></tr>
+<tr><td><code>_draw()</code> / <code>draw_bird(x, i, c)</code></td><td>— / x, slot, colour → (draws)</td><td>Paints both birds from <code>NetSim.state</code>.</td></tr>
+<tr><td rowspan="7"><code>netcode_bench.gd</code></td><td><code>_initialize()</code> / <code>finish()</code></td><td>— → (start) / exit code</td><td>Hooks the physics tick; prints the winner at the end.</td></tr>
+<tr><td><code>sock()</code></td><td>— → <b>new WanUdp</b></td><td>Creates a transport and adds it to the tree.</td></tr>
+<tr><td><code>next_mode()</code></td><td>— → (cleanup)</td><td>Frees both sockets and starts the next mode.</td></tr>
+<tr><td><code>start()</code></td><td>— → (2 bots)</td><td>Host and client bots for the current mode.</td></tr>
+<tr><td><code>on_frame()</code></td><td>— → (bots flap)</td><td>Steps both bots; after 6 s calls <code>report</code>.</td></tr>
+<tr><td><code>crc(p, t)</code></td><td>peer, tick → <b>CRC32</b></td><td>Checksum of that peer's snapshot at tick <code>t</code>.</td></tr>
+<tr><td><code>report()</code></td><td>— → (prints, next)</td><td>CRC match, delay and KB/s gates.</td></tr>
+</table>
+
 <h2>The recording</h2>
 
 <div class="step"><h3>Step 1 · Verify Phase 2 gate &amp; state Phase 3 Goal <span class="time">00:00 – 02:30</span> <span class="cap">STOP BY 03:00</span></h3>
 <div class="do"><span class="lbl">Do</span>Click Terminal (right half) and run <code>sh tools/run_godot.sh wan_harness</code>.</div>
-<div class="say"><span class="lbl">Say · Expert #1 (~40 s)</span>
-<p>"Starting directly from <code>PenguinBird_Step2_WANHarness.zip</code>, our Phase 2 transport gate passes with <code>WINNER: AckBitpack9B</code> at 2.22 KB/s and 0.00% drops. In this final phase I wire our Phase 1 deterministic <code>NetSim</code> and <code>StateCodec</code> to our Phase 2 <code>WanUdp</code> transport and 9-byte bitpacked frames, build a playable two-player arena with live Lockstep vs Rollback switching, and benchmark both models over real localhost UDP against a 50 ms input-delay gate, 15 KB/s upload ceiling, and matching final CRC32 — exporting <code>PenguinBird_Step3_RollbackMultiplayer.zip</code>."</p></div>
+<div class="say"><span class="lbl">Say · Expert #1 (~50 s)</span>
+<p>"Starting directly from <code>PenguinBird_Step2_WANHarness.zip</code>, our Phase 2 gate passes with <code>WINNER: AckBitpack9B</code> at 2.22 KB/s and 0.00% drops — that's <code>bench</code>'s result for the 9-byte frame."</p>
+<p>"In this final phase I wire our Phase 1 <code>NetSim</code> and <code>StateCodec</code> to our Phase 2 <code>WanUdp</code> transport and 9-byte frames, build a playable two-player arena with live Lockstep vs Rollback switching, and benchmark both models over real localhost UDP against a 50 ms input-delay gate, 15 KB/s upload ceiling, and matching CRC32 — exporting <code>PenguinBird_Step3_RollbackMultiplayer.zip</code>. Every block is a few short lines, explained right after I save."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 2 · Write <code>rollback_peer.gd</code> live (26 lines, 2 bursts) <span class="time">02:30 – 11:00</span> <span class="cap">STOP BY 12:00</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Scripts/Net</code> → <b>Create New → Script…</b> → Inherits <code>RefCounted</code>, Template off, path <code>res://Scripts/Net/rollback_peer.gd</code> → <b>Create</b>. Press <b>Cmd+A</b>.</div>
+<div class="step"><h3>Step 2 · Write <code>rollback_peer.gd</code> live (6 short bursts) <span class="time">02:30 – 11:00</span> <span class="cap">STOP BY 12:00</span></h3>
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the FileSystem dock at the bottom-left I right-click <code>Scripts/Net</code> → Create New Script inheriting <code>RefCounted</code>, Template off, name it <code>rollback_peer.gd</code>, click Create. In the Script Editor I press Cmd+A and write the peer's state and constructor."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 1 · rollback_peer.gd lines 1–8 (8 lines · ~45 s at a human pace) → Cmd+S, hands off</span>
+<pre><code>class_name RollbackPeer
+var sim = NetSim.new()
+var wan; var me; var mode
+var tick = 0; var confirmed = 0; var rollbacks = 0
+var mine = {}; var peer = {}
+func _init(w, p, m = 1):
+	wan = w; me = p; mode = m
+	wan.received.connect(on_pkt)</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~35 s)</span>
+<ul style="margin:.2em 0">
+<li><b>The variables:</b> our own Phase 1 <code>NetSim</code>, the transport, which player we are, the mode (0 Lockstep, 1 Rollback), the current tick, how many ticks of remote input are confirmed, and a rollback counter. <code>mine</code> and <code>peer</code> map tick → flap.</li>
+<li><b><code>_init(w, p, m)</code></b> stores transport, player slot and mode (Rollback by default), and connects our <code>on_pkt</code> to the transport's <code>received</code> signal.</li>
+</ul></div>
 
-<div class="type"><span class="lbl">Type · burst 1 · Lockstep / Rollback step &amp; 9-byte AckBitpack9B send (lines 1–13 · ~45 s)</span>
-<pre><code>class_name RollbackPeer extends RefCounted
-var sim := NetSim.new(); var wan: WanUdp; var me := 0; var mode := 1; var tick := 0; var confirmed := 0; var rollbacks := 0
-var mine := {}; var peer := {}
-func _init(w: WanUdp, p: int, m := 1):
-	wan = w; me = p; mode = m; wan.packet_received.connect(on_pkt)
-func step(flap: int):
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 8, press Enter, Backspace to column 0, and add <code>flaps</code>, which returns both players' inputs, and <code>advance</code>, which uses it."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 2 · rollback_peer.gd lines 9–14 (6 lines · ~30 s at a human pace) → Cmd+S, hands off</span>
+<pre><code>func flaps(t):
+	var a = mine.get(t, 0); var b = peer.get(t, 0)
+	return [a, b] if me == 0 else [b, a]
+func advance(t):
+	var f = flaps(t)
+	sim.step_tick(t, f[0], f[1])</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · Expert #2 · ~35 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>flaps(t)</code> → returns <code>[player-one flap, player-two flap]</code></b> for tick <code>t</code>. Player 0 puts its own input first, player 1 second. Input we haven't received yet comes back as 0.</li>
+<li><b><code>advance(t)</code></b> takes that pair and calls the Phase 1 <code>step_tick</code> — which also saves the snapshot into the ring.</li>
+</ul>
+<p>"Command-S. Why guess 0 for unknown input? 'No flap' is right about 97% of ticks, so most predictions never need correcting."</p></div>
+
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 14, press Enter, Backspace to column 0, and add <code>step</code>, called once per tick."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 3 · rollback_peer.gd lines 15–20 (6 lines · ~30 s at a human pace) → Cmd+S, hands off</span>
+<pre><code>func step(flap):
 	if not mine.has(tick): mine[tick] = flap
-	var lim := confirmed + (0 if mode == 0 else 20)
-	if tick &lt; lim:
-		sim.save(); sim.step_tick(tick, mine[tick] if me == 0 else peer.get(tick, 0), mine[tick] if me == 1 else peer.get(tick, 0)); tick += 1
-	var bits := 0; var top := tick if mine.has(tick) else tick - 1; var n := mini(top + 1, 32)
-	for i in n: bits |= mine.get(top - i, 0) &lt;&lt; i
-	var b := PackedByteArray(); b.resize(9); b.encode_u16(0, maxi(top, 0) &amp; 0xFFFF); b.encode_u16(2, confirmed &amp; 0xFFFF); b.encode_u32(4, bits); b[8] = n
-	wan.send_raw(b)</code></pre></div>
-<div class="say"><span class="lbl">Say · Cmd+S, then Expert #2 (~30 s)</span>
-<p>"Command-S. One loop drives both netcode models: Lockstep (<code>mode = 0</code>) adds 0 to <code>confirmed</code> so it stalls until remote input arrives; Rollback (<code>mode = 1</code>) predicts missing remote inputs as 0 ('no flap' — right ~97% of ticks) up to 20 ticks ahead (333 ms). Every tick emits our Phase 2 9-byte <code>AckBitpack9B</code> packet carrying 32 ticks of input history."</p></div>
+	if tick &lt; confirmed + (20 if mode else 0):
+		advance(tick)
+		tick += 1
+	wan.send_raw(packet())</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~35 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>step(flap)</code></b> records our flap for the current tick, once. Then it checks how far we may run: <b>Lockstep</b> only up to the last confirmed remote tick; <b>Rollback</b> up to 20 ticks past it. If allowed it calls <code>advance</code> and moves on. Either way it sends whatever <code>packet()</code> returns.</li>
+</ul>
+<p>"Command-S. 20 ticks is 333 ms — enough for a 120 ms round trip plus jitter, without running past the 128-tick ring."</p></div>
 
-<div class="type"><span class="lbl">Type · burst 2 · remote unpack, confirmation &amp; deterministic rewind/replay (lines 14–26 · ~40 s)</span>Click end of line 13, Enter, Backspace to column 0.
-<pre><code>func on_pkt(b: PackedByteArray):
-	if b.size() != 9: return
-	var latest := b.decode_u16(0); var bits := b.decode_u32(4); var rew := tick
-	for i in b[8]:
-		var t := latest - i
-		if t &gt;= 0 and not peer.has(t):
-			var f := (bits &gt;&gt; i) &amp; 1; peer[t] = f
-			if f == 1 and t &lt; tick: rew = mini(rew, t)
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 20, press Enter, Backspace to column 0, and add <code>packet</code>, which returns our 9-byte frame."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 4 · rollback_peer.gd lines 21–29 (9 lines · ~1:00 min at a human pace) → Cmd+S, hands off</span>
+<pre><code>func packet():
+	var top = tick if mine.has(tick) else tick - 1
+	var n = mini(top + 1, 32); var bits = 0
+	for i in n:
+		bits |= mine.get(top - i, 0) &lt;&lt; i
+	var b = PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0, n])
+	b.encode_u16(0, maxi(top, 0) &amp; 0xFFFF)
+	b.encode_u32(4, bits)
+	return b</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~35 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>packet()</code> → returns 9 bytes.</b> It finds our newest recorded tick, packs up to 32 recent flaps into one 32-bit number — one bit per tick — and writes: newest tick at byte 0, the bits at byte 4, and how many bits are valid at byte 8. Bytes 2–3 stay zero.</li>
+</ul>
+<p>"Command-S. This is the exact AckBitpack9B layout that won Phase 2, so the same 2.22 KB/s applies — and every packet repeats 32 ticks of history, so a lost one is repaired by the next."</p></div>
+
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 29, press Enter, Backspace to column 0, and add <code>learn</code>, which returns the earliest tick we must rewind to."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 5 · rollback_peer.gd lines 30–37 (8 lines · ~45 s at a human pace) → Cmd+S, hands off</span>
+<pre><code>func learn(latest, bits, n):
+	var rew = tick
+	for i in n:
+		var t = latest - i
+		if t &lt; 0 or peer.has(t): continue
+		peer[t] = (bits &gt;&gt; i) &amp; 1
+		if peer[t] == 1 and t &lt; tick: rew = mini(rew, t)
+	return rew</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~35 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>learn(latest, bits, n)</code> → returns the earliest tick that needs a rewind</b>, or the current tick if none does. It walks the bits backwards from the newest tick, skipping ticks we already know. Each new input is stored in <code>peer</code>; if it's a flap for a tick we already simulated — where we guessed "no flap" — the rewind point moves back to it.</li>
+</ul>
+<p>"Command-S. Only a late <i>1</i> matters: a late 0 matches our guess. Returning the earliest wrong tick means one rewind per packet, however many late flaps it carried."</p></div>
+
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 37, press Enter, Backspace to column 0, and add <code>on_pkt</code>, which uses <code>learn</code>'s return value to rewind and replay."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 6 · rollback_peer.gd lines 38–44 (7 lines · ~45 s at a human pace) → Cmd+S, hands off</span>
+<pre><code>func on_pkt(b):
+	var rew = learn(b.decode_u16(0), b.decode_u32(4), b[8])
 	while peer.has(confirmed): confirmed += 1
 	if rew &lt; tick:
-		rollbacks += 1; sim.load_tick(rew)
-		for r in range(rew, tick): sim.save(); sim.step_tick(r, mine.get(r, 0) if me == 0 else peer.get(r, 0), mine.get(r, 0) if me == 1 else peer.get(r, 0))</code></pre></div>
-<div class="say"><span class="lbl">Say · Cmd+S, then Expert #3 (~25 s)</span>
-<p>"Command-S. Whenever an incoming 32-bit history reveals a remote flap on an already-simulated tick <code>t &lt; tick</code>, <code>on_pkt</code> restores <code>sim.load_tick(rew)</code> from our Phase 1 128-tick ring buffer and replays deterministically back to <code>tick</code> — zero desyncs."</p></div>
+		rollbacks += 1
+		sim.load_tick(rew)
+		for r in range(rew, tick): advance(r)</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · Expert #3 · ~40 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>on_pkt(b)</code></b> decodes the newest tick, the 32 bits and the count, and passes them to <code>learn</code>. It moves <code>confirmed</code> forward over every tick we now have — that's what lets Lockstep advance. If <code>learn</code> returned a past tick, it counts a rollback, calls Phase 1's <code>load_tick</code> to restore that snapshot, and calls <code>advance</code> for every tick back to the present — now with the real input.</li>
+</ul>
+<p>"Command-S. Because <code>step_tick</code> is deterministic, replaying with corrected input lands on exactly the state the other player has."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 3 · Build playable 2-player <code>match.tscn</code> + <code>net_match.gd</code> (20 lines, 2 bursts) &amp; play live <span class="time">11:00 – 21:00</span> <span class="cap">STOP BY 22:00</span></h3>
-<div class="do"><span class="lbl">Do</span><b>Scene → New Scene</b> → <b>2D Scene</b> → rename to <code>NetMatch</code> → add child <code>WanUdp</code> → save as <code>res://Scenes/match.tscn</code>. Attach script <code>res://Scripts/Net/net_match.gd</code> (Template off) → Cmd+A.</div>
-
-<div class="type"><span class="lbl">Type · burst 3 · controls, 1/2 mode switch &amp; live telemetry HUD (lines 1–14 · ~40 s)</span>
+<div class="step"><h3>Step 3 · Build playable 2-player <code>match.tscn</code> + <code>net_match.gd</code> (4 short bursts) &amp; play live <span class="time">11:00 – 19:30</span> <span class="cap">STOP BY 20:30</span></h3>
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In Godot I create a 2D Scene named <code>NetMatch</code>, add child <code>WanUdp</code>, save as <code>Scenes/match.tscn</code>, attach <code>Scripts/Net/net_match.gd</code> with Template off, press Cmd+A, and write the scene's variables and HUD."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 7 · net_match.gd lines 1–8 (8 lines · ~1:00 min at a human pace) → Cmd+S, hands off</span>
 <pre><code>extends Node2D
-@onready var wan: WanUdp = $WanUdp
-var peer: RollbackPeer; var bird_tex := preload("res://assets/bird1.png"); var bg_tex := preload("res://assets/bg.png"); var hud := Label.new()
+@onready var wan = $WanUdp
+var peer; var hud = Label.new()
+var bird = preload("res://assets/bird1.png")
+var bg = preload("res://assets/bg.png")
 func _ready():
-	hud.position = Vector2(8, 8); add_child(hud); hud.text = "Press H (Host) or J (Join) | Space=Flap | 1/2=Mode"
-func _unhandled_input(e):
-	if e is InputEventKey and e.pressed and not e.echo:
-		if e.keycode == KEY_H and peer == null: wan.host(); peer = RollbackPeer.new(wan, 0, 1)
-		elif e.keycode == KEY_J and peer == null: wan.join(); peer = RollbackPeer.new(wan, 1, 1)
-		elif peer != null and e.keycode in [KEY_1, KEY_2]: peer.mode = e.keycode - KEY_1
-func _physics_process(_d):
-	if peer == null: return
-	peer.step(1 if Input.is_action_just_pressed("jump") else 0)
-	hud.text = "%s | t=%d rb=%d %.1fKB/s" % ["Rollback" if peer.mode == 1 else "Lockstep", peer.tick, peer.rollbacks, wan.bytes_out / maxf(peer.tick / 60.0, 1.0) / 1000.0]
-	queue_redraw()</code></pre></div>
+	add_child(hud)
+	hud.text = "H=Host J=Join Space=Flap 1/2=Mode"</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~25 s)</span>
+<ul style="margin:.2em 0">
+<li><b>Variables:</b> the <code>WanUdp</code> child, the peer (empty until H or J), a HUD label, and the bird and background textures.</li>
+<li><b><code>_ready()</code></b> adds the label and shows the controls.</li>
+</ul></div>
 
-<div class="type"><span class="lbl">Type · burst 4 · draw both synchronized birds from NetSim state (lines 15–20 · ~20 s)</span>Click end of line 14, Enter, Backspace to column 0.
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 8, press Enter, Backspace to column 0, and add the key handler and <code>start</code>."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 8 · net_match.gd lines 9–18 (10 lines · ~1:15 min at a human pace) → Cmd+S, hands off</span>
+<pre><code>func _unhandled_input(e):
+	if not (e is InputEventKey and e.pressed): return
+	if e.keycode == KEY_H and not peer: start(0)
+	if e.keycode == KEY_J and not peer: start(1)
+	if peer and e.keycode in [KEY_1, KEY_2]:
+		peer.mode = e.keycode - KEY_1
+func start(p):
+	if p == 0: wan.host()
+	else: wan.join()
+	peer = RollbackPeer.new(wan, p)</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~35 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>_unhandled_input(e)</code></b> ignores anything that isn't a key press. <b>H</b> calls <code>start(0)</code>, <b>J</b> calls <code>start(1)</code> — only if no peer exists yet — and <b>1</b> or <b>2</b> switch the live peer between Lockstep and Rollback.</li>
+<li><b><code>start(p)</code></b> hosts for player 0 or joins for player 1, then creates the <code>RollbackPeer</code> on our transport.</li>
+</ul>
+<p>"Command-S. Mode is a plain field on the peer, so we can flip models mid-match and see the difference at once."</p></div>
+
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 18, press Enter, Backspace to column 0, and add <code>kbps</code> and the 60 hertz loop."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 9 · net_match.gd lines 19–27 (9 lines · ~1:15 min at a human pace) → Cmd+S, hands off</span>
+<pre><code>func kbps():
+	return wan.bytes_out / maxf(peer.tick / 60.0, 1) / 1000
+func _physics_process(_d):
+	if not peer: return
+	peer.step(int(Input.is_action_just_pressed("jump")))
+	var m = "Rollback" if peer.mode else "Lockstep"
+	hud.text = "%s t=%d rb=%d" % [m, peer.tick, peer.rollbacks]
+	hud.text += " %.1fKB/s" % kbps()
+	queue_redraw()</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~30 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>kbps()</code> → returns upload KB per second</b>: bytes sent over seconds simulated, never dividing by less than one second.</li>
+<li><b><code>_physics_process</code></b> waits for a peer, then each tick turns Space into 1 or 0 and calls <code>peer.step</code>, writes mode, tick, rollbacks and <code>kbps()</code> into the HUD, and asks for a redraw.</li>
+</ul></div>
+
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 27, press Enter, Backspace to column 0, and add <code>_draw</code> and a <code>draw_bird</code> helper."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 10 · net_match.gd lines 28–34 (7 lines · ~45 s at a human pace) → Cmd+S, hands off</span>
 <pre><code>func _draw():
-	draw_texture(bg_tex, Vector2.ZERO)
-	if peer == null: return
-	draw_texture(bird_tex, Vector2(96, peer.sim.state[NetSim.Y1] / 256.0))
-	draw_texture(bird_tex, Vector2(152, peer.sim.state[NetSim.Y2] / 256.0), Color(0.5, 0.9, 1.0))</code></pre></div>
+	draw_texture(bg, Vector2.ZERO)
+	if not peer: return
+	draw_bird(96, NetSim.Y1, Color.WHITE)
+	draw_bird(152, NetSim.Y2, Color.CYAN)
+func draw_bird(x, i, c):
+	draw_texture(bird, Vector2(x, peer.sim.state[i] / 256.0), c)</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~30 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>_draw()</code></b> paints the background, then calls <code>draw_bird</code> for player one at x 96 and player two at x 152 in cyan.</li>
+<li><b><code>draw_bird(x, i, c)</code></b> draws the bird at that x, at the height in state slot <code>i</code> divided by 256 to turn fixed-point units back into pixels.</li>
+</ul>
+<p>"Command-S. Rendering is only a view of the deterministic state — a rollback simply shows up as a bird snapping to the corrected height."</p></div>
 
 <div class="do"><span class="lbl">Do</span>Click <b>Run Current Scene ▶</b> (Cmd+R, or set <code>match.tscn</code> as Main Scene and click Run Project with 2 instances). In Window 1 press <b>H</b>, in Window 2 press <b>J</b>, press <b>Space</b> in each window to flap, press <b>1</b> (Lockstep stalls) then <b>2</b> (Rollback smooth at 60Hz, ~2.2 KB/s)! Close both windows within 25 s.</div>
+<div class="say"><span class="lbl">Say (~20 s)</span><p>"H and J each call <code>start</code>. In Lockstep, <code>step</code> won't pass <code>confirmed</code>, so the tick counter stalls on lag. In Rollback it runs ahead, and <code>rb</code> climbs each time <code>on_pkt</code> corrects a late flap. I close both windows."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 4 · Write &amp; run <code>netcode_bench.gd</code> live (20 lines, 2 bursts) <span class="time">21:00 – 30:00</span> <span class="cap">STOP BY 31:00</span></h3>
-<div class="do"><span class="lbl">Do</span>FileSystem dock: right-click <code>Scripts/Net</code> → <b>Create New → Script…</b> → Inherits <code>SceneTree</code>, Template off, path <code>res://Scripts/Net/netcode_bench.gd</code> → <b>Create</b>. Press <b>Cmd+A</b>.</div>
-
-<div class="type"><span class="lbl">Type · burst 5 · two-peer live localhost UDP harness (lines 1–10 · ~35 s)</span>
+<div class="step"><h3>Step 4 · Write &amp; run <code>netcode_bench.gd</code> live (5 short bursts) <span class="time">19:30 – 29:00</span> <span class="cap">STOP BY 30:00</span></h3>
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the FileSystem dock I right-click <code>Scripts/Net</code> → Create New Script inheriting <code>SceneTree</code>, Template off, name it <code>netcode_bench.gd</code>, click Create. In the Script Editor I press Cmd+A and write the bench variables, the entry point, and <code>finish</code>."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 11 · netcode_bench.gd lines 1–10 (10 lines · ~1:00 min at a human pace) → Cmd+S, hands off</span>
 <pre><code>extends SceneTree
-var mode := 0; var frames := 0; var h: RollbackPeer; var c: RollbackPeer; var hw: WanUdp; var cw: WanUdp; var win := ""
+const NAMES = ["Lockstep", "PredictionRollback"]
+var mode = 0; var frames = 0; var win = ""
+var h; var c; var hw; var cw
 func _initialize():
-	physics_frame.connect(_tick); _start.call_deferred()
-func _start():
-	if mode &gt; 1: print("WINNER: ", win); quit(0 if win == "PredictionRollback" else 1); return
-	hw = WanUdp.new(); cw = WanUdp.new(); root.add_child(hw); root.add_child(cw)
-	hw.host(17900 + mode); cw.join("127.0.0.1", 17900 + mode)
-	h = RollbackPeer.new(hw, 0, mode); c = RollbackPeer.new(cw, 1, mode); frames = 0</code></pre></div>
+	physics_frame.connect(on_frame)
+	start.call_deferred()
+func finish():
+	print("WINNER: ", win)
+	quit(0 if win == NAMES[1] else 1)</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~30 s)</span>
+<ul style="margin:.2em 0">
+<li><b>Variables:</b> current mode, frame count, winner, the host and client peers <code>h</code> and <code>c</code>, and their sockets <code>hw</code> and <code>cw</code>.</li>
+<li><b><code>_initialize()</code></b> connects <code>on_frame</code> to the 60 hertz <code>physics_frame</code> signal and schedules <code>start</code>.</li>
+<li><b><code>finish()</code></b> prints the winner and exits 0 only if PredictionRollback won.</li>
+</ul></div>
 
-<div class="type"><span class="lbl">Type · burst 6 · 60Hz bot match &amp; CRC32 / delay / KB/s gate (lines 11–20 · ~40 s)</span>Click end of line 9, Enter, Backspace to column 0.
-<pre><code>func _tick():
-	if h == null: return
-	frames += 1; h.step(int(h.sim.state[2] &gt; 56320)); c.step(int(c.sim.state[4] &gt; 56320))
-	if frames &lt; 360: return
-	var ct := mini(mini(h.confirmed, c.confirmed), mini(h.tick, c.tick)) - 1
-	var crc_ok := ct &gt;= 0 and StateCodec.crc32(h.sim.ring[ct &amp; 127].to_byte_array()) == StateCodec.crc32(c.sim.ring[ct &amp; 127].to_byte_array())
-	var delay_ms := (frames - h.tick) * 16.7; var kbps := maxi(hw.bytes_out, cw.bytes_out) / 6000.0
-	var ok := crc_ok and delay_ms &lt;= 50.0 and kbps &lt;= 15.0
-	print("%-20s delay=%5.1fms  rb=%2d  %.2fKB/s  crc=%s  %s" % [["Lockstep", "PredictionRollback"][mode], delay_ms, h.rollbacks + c.rollbacks, kbps, "MATCH" if crc_ok else "DIFF", "PASS" if ok else "FAIL"])
-	if ok: win = ["Lockstep", "PredictionRollback"][mode]
-	hw.queue_free(); cw.queue_free(); h = null; c = null; mode += 1; _start.call_deferred()</code></pre></div>
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 10, press Enter, Backspace to column 0, and add <code>sock</code>, which returns a new transport, and <code>next_mode</code>."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 12 · netcode_bench.gd lines 11–18 (8 lines · ~30 s at a human pace) → Cmd+S, hands off</span>
+<pre><code>func sock():
+	var w = WanUdp.new()
+	root.add_child(w)
+	return w
+func next_mode():
+	hw.queue_free(); cw.queue_free()
+	h = null; mode += 1
+	start.call_deferred()</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~25 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>sock()</code> → returns a new <code>WanUdp</code></b> already added to the tree, so its 60 hertz loop runs.</li>
+<li><b><code>next_mode()</code></b> frees both sockets, clears the match, moves to the next mode, and schedules <code>start</code> again.</li>
+</ul></div>
+
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 18, press Enter, Backspace to column 0, and add <code>start</code>, which builds the two bots."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 13 · netcode_bench.gd lines 19–26 (8 lines · ~45 s at a human pace) → Cmd+S, hands off</span>
+<pre><code>func start():
+	if mode &gt; 1: return finish()
+	hw = sock(); cw = sock()
+	hw.host(17900 + mode)
+	cw.join("127.0.0.1", 17900 + mode)
+	h = RollbackPeer.new(hw, 0, mode)
+	c = RollbackPeer.new(cw, 1, mode)
+	frames = 0</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~30 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>start()</code></b> calls <code>finish</code> once both modes are done. Otherwise it takes two sockets from <code>sock()</code>, hosts on port 17900 plus the mode, joins from the other, and wraps each in a <code>RollbackPeer</code> — host as player 0, client as player 1.</li>
+</ul>
+<p>"Command-S. Real sockets on localhost mean both bots go through the actual OS UDP stack and our 120 ms / ±35 ms / 3% emulator — and a new port per mode keeps stale packets out."</p></div>
+
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 26, press Enter, Backspace to column 0, and add the per-frame bot step and a <code>crc</code> helper."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 14 · netcode_bench.gd lines 27–34 (8 lines · ~45 s at a human pace) → Cmd+S, hands off</span>
+<pre><code>func on_frame():
+	if not h: return
+	frames += 1
+	h.step(int(h.sim.state[2] &gt; 56320))
+	c.step(int(c.sim.state[4] &gt; 56320))
+	if frames &gt;= 360: report()
+func crc(p, t):
+	return StateCodec.crc32(p.sim.ring[t &amp; 127].to_byte_array())</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~30 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>on_frame()</code></b> runs every physics frame while a match exists. Each bot flaps when its own bird drops below 220 pixels and calls <code>step</code>. After 360 frames — six seconds — it calls <code>report</code>.</li>
+<li><b><code>crc(p, t)</code> → returns the CRC32 of peer <code>p</code>'s saved snapshot at tick <code>t</code></b>, using Phase 1's <code>crc32</code>.</li>
+</ul>
+<p>"Command-S. Each bot decides from its own copy of the sim, so if the timelines ever split, their choices and checksums would split too."</p></div>
+
+<div class="do"><span class="lbl">WHERE · Say before typing</span>"In the Script Editor I click the end of line 34, press Enter, Backspace to column 0, and add <code>report</code>, the three-part gate."</div>
+<div class="type"><span class="lbl">TYPE SILENTLY · burst 15 · netcode_bench.gd lines 35–44 (10 lines · ~1:30 min at a human pace) → Cmd+S, hands off</span>
+<pre><code>func report():
+	var ct = [h.confirmed, c.confirmed, h.tick, c.tick].min() - 1
+	var same = ct &gt;= 0 and crc(h, ct) == crc(c, ct)
+	var delay = (frames - h.tick) * 16.7
+	var kbps = maxi(hw.bytes_out, cw.bytes_out) / 6000.0
+	var rb = h.rollbacks + c.rollbacks
+	print("%s delay=%.1fms rb=%d" % [NAMES[mode], delay, rb])
+	print("   %.2fKB/s crc_match=%s" % [kbps, same])
+	if same and delay &lt;= 50 and kbps &lt;= 15: win = NAMES[mode]
+	next_mode()</code></pre></div>
+<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S (hands off · ~40 s)</span>
+<ul style="margin:.2em 0">
+<li><b><code>report()</code></b> finds <code>ct</code>, the last tick both bots have simulated <i>and</i> confirmed, and compares the two <code>crc</code> results there.</li>
+<li>Delay is how many frames the host's tick fell behind real time × 16.7 ms; bandwidth is the busier socket's bytes over six seconds.</li>
+<li>It prints the results, records the winner only if the CRCs match, delay ≤ 50 ms and upload ≤ 15 KB/s, then calls <code>next_mode</code>.</li>
+</ul>
+<p>"Command-S. Comparing at the last mutually confirmed tick matters: past it a peer may still be predicting, but at <code>ct</code> both timelines are final — a match proves they're bit-for-bit identical despite loss and rollbacks."</p></div>
 
 <div class="do"><span class="lbl">Do</span>Click Terminal (right half) and run: <code>sh tools/run_godot.sh netcode_bench</code> (runs ~12 seconds over real UDP!).</div>
-<div class="see"><span class="lbl">See</span><pre><code>Lockstep             delay=5076.8ms  rb= 0  2.22KB/s  crc=MATCH  FAIL
-PredictionRollback   delay=  0.0ms  rb=10  2.22KB/s  crc=MATCH  PASS
+<div class="see"><span class="lbl">See</span><pre><code>Lockstep delay=5076.8ms rb=0
+   2.22KB/s crc_match=true
+PredictionRollback delay=0.0ms rb=10
+   2.22KB/s crc_match=true
 WINNER: PredictionRollback
-EXIT_CODE: 0 (PASS)</code></pre></div>
-<div class="say"><span class="lbl">Say · Expert #4 (~30 s)</span><p>"Both models end on an exact bit-for-bit CRC32 match over real localhost UDP with 120 ms RTT, ±35 ms jitter, and 3% packet loss. Lockstep has zero rollbacks but stalls waiting for remote packets, blowing past our 50 ms delay gate. PredictionRollback maintains 0.0 ms local delay at 2.22 KB/s, resolves ~10 late flaps cleanly via our Phase 1 128-tick ring buffer, and matches CRC32 identically. Winner: <code>PredictionRollback</code>, exit code 0."</p></div>
+EXIT_CODE: 0 (PASS)</code></pre>
+<small>The <code>rb=</code> count and the Lockstep delay vary slightly between runs because the emulator's loss and jitter are random; the verdict does not change.</small></div>
+<div class="say"><span class="lbl">Say · Expert #4 (~35 s)</span><p>"Each pair of lines comes from one <code>report</code>. Both models end on an exact CRC32 match over real localhost UDP with 120 ms RTT, ±35 ms jitter and 3% loss. Lockstep never rolls back, but <code>step</code> keeps waiting on <code>confirmed</code>, blowing past our 50 ms delay gate. PredictionRollback keeps 0 ms local delay at 2.22 KB/s, and <code>learn</code> plus <code>load_tick</code> cleanly resolved about ten late flaps through the Phase 1 ring buffer. Winner: PredictionRollback, exit code 0."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
-<div class="step"><h3>Step 5 · Export <code>PenguinBird_Step3_RollbackMultiplayer.zip</code> &amp; wrap up <span class="time">30:00 – 33:00</span> <span class="cap">FINISH BY 35:00</span></h3>
+<div class="step"><h3>Step 5 · Export <code>PenguinBird_Step3_RollbackMultiplayer.zip</code> &amp; wrap up <span class="time">29:00 – 31:30</span> <span class="cap">FINISH BY 35:00</span></h3>
 <div class="warn"><span class="lbl">CRITICAL — Exact Deliverable Name</span>Type <b><code>PenguinBird_Step3_RollbackMultiplayer.zip</code></b> in Godot's Pack Project as ZIP dialog.</div>
 <div class="do"><span class="lbl">Do</span><b>Project → Tools → Pack Project as ZIP…</b> → save in <code>/Users/Shared/</code> as <b><code>PenguinBird_Step3_RollbackMultiplayer.zip</code></b>.</div>
-<div class="say"><span class="lbl">Say (~25 s)</span><p>"Exported as <code>PenguinBird_Step3_RollbackMultiplayer.zip</code>. Across all three phases, every layer was proven by a headless gate: Phase 1 deterministic 60Hz core with 32-byte <code>PACK32</code> snapshots and 0 CRC drift; Phase 2 raw UDP with 9-byte <code>AckBitpack9B</code> framing at 2.22 KB/s and 0% drops; and Phase 3 live two-player <code>PredictionRollback</code> with 0 ms local delay and bit-exact CRC sync over real degraded UDP."</p></div>
+<div class="say"><span class="lbl">Say (~30 s)</span><p>"Exported as <code>PenguinBird_Step3_RollbackMultiplayer.zip</code>. Across all three phases, every layer was built from small functions and proven by a headless gate: Phase 1's <code>step_tick</code>, ring buffer and 32-byte PACK32 codec with 0 CRC drift; Phase 2's <code>WanUdp</code> and 9-byte AckBitpack9B framing at 2.22 KB/s and 0% drops; and Phase 3's <code>RollbackPeer</code> — <code>step</code>, <code>learn</code>, <code>on_pkt</code> — delivering live two-player PredictionRollback with 0 ms local delay and bit-exact CRC sync over real degraded UDP."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <h2>Phase 3 Goal &amp; <code>Metadata.rtf</code> (Ready to Paste)</h2>
@@ -167,9 +367,9 @@ Starting from my UDP transport and WAN harness archive (PenguinBird_Step2_WANHar
 
 Steps:
 1. Run sh tools/run_godot.sh wan_harness to verify the Phase 2 transport gate passes.
-2. Create Scripts/Net/rollback_peer.gd implementing Lockstep and 20-tick Prediction-Rollback using NetSim's 128-tick ring buffer and 9-byte AckBitpack9B UDP packets.
+2. Create Scripts/Net/rollback_peer.gd (flaps, advance, step, packet, learn, on_pkt) implementing Lockstep and 20-tick Prediction-Rollback using NetSim's 128-tick ring buffer and 9-byte AckBitpack9B UDP packets.
 3. Create Scenes/match.tscn and Scripts/Net/net_match.gd rendering both synchronized birds with live H/J host-join, Space flap, 1/2 mode switching, and telemetry HUD, and playtest two live Godot instances.
-4. Write Scripts/Net/netcode_bench.gd extending SceneTree and run sh tools/run_godot.sh netcode_bench over real localhost UDP to prove PredictionRollback passes delay (&lt;= 50ms), bandwidth (&lt;= 15 KB/s), and CRC32 match gates (exit code 0).
+4. Write Scripts/Net/netcode_bench.gd extending SceneTree (sock, start, on_frame, crc, report) and run sh tools/run_godot.sh netcode_bench over real localhost UDP to prove PredictionRollback passes delay (&lt;= 50ms), bandwidth (&lt;= 15 KB/s), and CRC32 match gates (exit code 0).
 5. Export PenguinBird_Step3_RollbackMultiplayer.zip via Project -&gt; Tools -&gt; Pack Project as ZIP.</code></pre>
 
 <div id="bar"><span id="clk">00:00</span><button id="tbtn">Start Timer</button><button id="rbtn">Reset</button><button id="exp">Export notes</button><button onclick="print()">Print</button></div>

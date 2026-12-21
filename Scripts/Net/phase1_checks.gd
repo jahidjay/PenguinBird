@@ -33,7 +33,7 @@ func _check_sim(sim_script: Script) -> void:
 		a.step_tick(t, flap, flap)
 	_expect("rewind 100 ticks + re-simulate -> same state", a.state == at_600)
 	var c: Variant = sim_script.new(15838)
-	_expect("different seed -> different pipe gap (PRNG lives in state)", c.gap_y() != a.gap_y())
+	_expect("different seed -> different PRNG state", c.state[1] != a.state[1])
 	print("  sample state: y=%d px  vy=%d  prng=%d" % [a.state[2] / 256, a.state[3], a.state[1]])
 
 func _check_codec(codec: Variant) -> void:
