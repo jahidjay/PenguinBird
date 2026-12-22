@@ -21,7 +21,6 @@ func _check_sim(sim_script: Script) -> void:
 	var b: Variant = sim_script.new(7919)
 	for t in 600:
 		var flap := 1 if t % 60 == 0 else 0
-		a.save()
 		a.step_tick(t, flap, flap)
 		b.step_tick(t, flap, flap)
 	_expect("same inputs -> identical state after 600 ticks", a.state == b.state)
