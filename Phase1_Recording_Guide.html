@@ -34,10 +34,12 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 #bar button{background:#2a1d30;color:#ffc4e6;border:1px solid #6b4a78;border-radius:6px;padding:5px 9px;font:600 12px var(--sans);cursor:pointer}
 @media print{#bar{display:none}.mine:empty{display:none}.step{break-inside:avoid}}
 mark{background:#5a4a12;color:#ffe9a3;border-radius:3px;padding:0 2px}
+.ln{border-top:1px solid #23403d;padding:7px 0}.ln:first-of-type{border-top:0}
+.ln b.n{color:var(--amber);font:700 .84rem var(--mono)}.ln .t{color:#ffc4e6}.ln .w{display:block;margin-top:2px;font-size:1rem}
 </style></head><body>
 <h1>PenguinBird Phase 1 · Recording Guide</h1>
-<p class="meta"><b>Deterministic 60 Hz simulation and CRC32 rewind benchmark</b> · Target 30–35 min · <b>1794 typed characters</b> in 7 bursts · estimated typing <b>about 29%</b></p>
-<div class="warn"><span class="lbl">Typing target: under 30% (the limit is 37%, the last take was 37.33%)</span><b>1.</b> Say where you are going, then type one red block silently. <b>2.</b> Do not type the yellow parts. Copy them from the goal sheet, or drag the node or file into the script. <b>3.</b> Type the first 3–4 letters of a long name, then click it in the suggestion list. <b>4.</b> Copy Terminal commands from the goal sheet with the mouse. <b>5.</b> After every block, take your hands off the keyboard and point with the mouse while you explain. Do not rush this part, because it is what keeps the percentage low.</div>
+<p class="meta"><b>Deterministic 60 Hz simulation and CRC32 rewind benchmark</b> · Target 30–35 min · <b>1794 typed characters</b> in 7 bursts · typing was estimated at <b>about 29%</b> for silent typing, so check it again in a rehearsal</p>
+<div class="warn"><span class="lbl">How to narrate (this is what the reviewer asked for)</span><b>1.</b> Say the line number and the code words <b>while you type</b>. <b>2.</b> At the end of the line, stop typing and say the <b>why</b>. This leaves no long silence, and the pauses help keep the typing share low. <b>3.</b> Do not type the yellow parts. Paste them, and say "I paste…". <b>4.</b> Describe each click <b>at the moment you click</b>, not before. <b>5.</b> Say the panel name when you enter a new area, not on every click. <b>6.</b> If you see an error, say what it means and fix it before you continue.</div>
 <h2>Why we did it (big picture)</h2>
 <div class="why"><span class="lbl">WHY PHASE 1 EXISTS · read before recording · optional ~40 s to say in Step 1</span>
 <ul style="margin:.2em 0">
@@ -51,6 +53,28 @@ mark{background:#5a4a12;color:#ffe9a3;border-radius:3px;padding:0 2px}
 </ul>
 <p>"In short: I made the game deterministic and rewindable first, because every multiplayer feature after this depends on two machines computing exactly the same thing."</p></div>
 
+<div class="do"><span class="lbl">Small actions you must also say</span><ul style="margin:.2em 0"><li><b>Minimize:</b> "I minimize the goal window with the button in its top corner, because I need the space for the code."</li><li><b>Save:</b> "I press Command S, because Terminal runs the saved file, not the text in the editor."</li><li><b>Run a command again:</b> "In Terminal I press the Up arrow to bring back my last command. I change the last word to codec and press Enter."</li><li><b>Return to an area:</b> "I go back to the script editor in the middle of Godot."</li></ul></div>
+<div class="warn"><span class="lbl">Privacy</span>Open Terminal and Godot <b>before</b> you record, and switch with Cmd+Tab only if no work apps are open. Never open the application search on camera, because it can show private work apps.</div>
+<div class="warn"><span class="lbl">Other review points</span>Do not mention earlier recordings. Test every command once before you record. Upload the zip you export on camera as the final output.</div>
+<h2>Why these numbers (keep this open while you record)</h2>
+<table><tr><th>Number</th><th>Why</th></tr>
+<tr><td><b>60 ticks per second</b></td><td>Godot's default physics rate, and it matches a common 60 Hz screen. One tick is 16.67 ms.</td></tr>
+<tr><td><b>256 units = 1 pixel</b></td><td>Whole numbers cannot store half a pixel, so I use small units. 256 is a power of two, and it is fine enough for slow movement.</td></tr>
+<tr><td><b>7919 (seed)</b></td><td><b>Not special.</b> It is a prime number I chose so every run is the same. The only bad choice is 0, because 0 times anything stays 0.</td></tr>
+<tr><td><b>64 (gravity)</b></td><td>The original game uses 900 pixels/s². 900 ÷ 60 ÷ 60 × 256 = <b>64</b>.</td></tr>
+<tr><td><b>-1792 (flap)</b></td><td>The original jump is -420 pixels/s. -420 ÷ 60 × 256 = <b>-1792</b>. Negative means up in Godot.</td></tr>
+<tr><td><b>640 (pipe speed)</b></td><td>The original pipes move 150 pixels/s. 150 ÷ 60 × 256 = <b>640</b>.</td></tr>
+<tr><td><b>51200 (start height)</b></td><td>200 pixels × 256. It is a little above the middle of the 512-pixel window.</td></tr>
+<tr><td><b>76800 (pipe start)</b></td><td>300 pixels × 256. The window is 288 wide, so the pipe starts just outside the right edge.</td></tr>
+<tr><td><b>106496 (floor)</b></td><td>416 pixels × 256. That is about where the bird touches the ground.</td></tr>
+<tr><td><b>16 (score per pipe)</b></td><td>QUANT16 throws away the lowest 4 bits, which is anything below 16. A score of 1 would disappear, so one point is stored as 16.</td></tr>
+<tr><td><b>48271 and 2147483647</b></td><td>A known, published random generator (MINSTD). 2147483647 is 2³¹ − 1, so the result always fits in 32 bits. PACK32 needs that.</td></tr>
+<tr><td><b>128 and 127</b></td><td>128 ticks is about 2.1 seconds of history. It is a power of two, so <code>&amp; 127</code> gives the slot quickly.</td></tr>
+<tr><td><b>65 (second gravity)</b></td><td>64 divides by 16, so QUANT16 looks perfect by luck. 65 does not, so the lost bits show.</td></tr>
+<tr><td><b>600, 120, 30, 119</b></td><td>600 ticks is 10 seconds. Tests start at 120 so there is enough history, and repeat every 30 ticks (half a second). Going back 119 replays 120 ticks, 2 seconds, and still fits in the 128 slots.</td></tr>
+<tr><td><b>56320 (bot)</b></td><td>220 pixels × 256. It is just below the start height, so the bot flaps when the bird falls a little.</td></tr>
+<tr><td><b>64 bytes (budget)</b></td><td>Eight values × 8 bytes = 64. A new format must not be bigger than the simple one.</td></tr>
+</table>
 <h2>Before you press record</h2>
 <ol>
 <li>In Terminal:<pre><code>[ -d /Users/Shared/penguinbird ] || git clone https://github.com/jahidjay/PenguinBird.git /Users/Shared/penguinbird
@@ -62,31 +86,36 @@ ls Scripts/Net                         # only phase1_checks.gd (+ .uid)
 sh tools/run_godot.sh phase1_checks    # must FAIL: files not written yet
 rm -f /Users/Shared/PenguinBird.zip
 (cd /Users/Shared &amp;&amp; zip -rq PenguinBird.zip penguinbird -x "*/.git/*" "*/.godot/*" "*.DS_Store")</code></pre></li>
-<li>Godot 4.7.2 on the left half, Terminal on the right half. Close Finder. Do Not Disturb on.</li>
-<li>Rehearse once and check that <code>GOAL.md</code> opens in the Script Editor. Record in <b>one uninterrupted take</b>.</li></ol>
+<li>Godot 4.7.2 on the left half, Terminal on the right half, both already open. Close Finder and all work apps. Do Not Disturb on.</li>
+<li>Rehearse once and check that the goal sheet, <code>GOAL.md</code>, opens in the Script Editor. Record in <b>one uninterrupted take</b>.</li></ol>
 <h2>The recording</h2>
 <div class="step"><h3>Step 1 · Show the goal, then the starting game <span class="time">00:00 – 03:00</span></h3>
-<div class="do"><span class="lbl">Do (mouse)</span>In the FileSystem dock double-click <code>GOAL.md</code>. It opens in the Script Editor. Scroll slowly and point at each part.</div>
+<div class="do"><span class="lbl">Do (mouse)</span>In the FileSystem dock double-click the goal sheet, <code>GOAL.md</code>. It opens in the Script Editor. Scroll slowly and point at each part.</div>
 <div class="say"><span class="lbl">Say</span><p>"This is my approved goal. I start from my single-player game, PenguinBird.zip, and move it onto a deterministic 60 hertz integer simulation with its own random number and a 128-tick snapshot ring buffer. Then I benchmark three snapshot formats, RAW64, PACK32 and QUANT16, with CRC32 over 600-tick rewinds. The winner must fit in 64 bytes and have zero drift."</p></div>
 <div class="say"><span class="lbl">Say</span><p>"These five gates are what I have to prove on screen before I export PenguinBird_Step1_Deterministic.zip."</p></div>
-<div class="do"><span class="lbl">Do (mouse)</span>Click <b>Run Project ▶</b>, click the game window, flap twice, close it with its red button.</div>
-<div class="say"><span class="lbl">Say</span><p>"This is the starting point. Movement runs once per drawn frame, so it depends on the monitor."</p></div>
+<div class="say"><span class="lbl">Say · opening: why, steps, choices, where the files came from</span><p>"Why does a multiplayer game need rewind? The other player's input arrives late. My game must guess it, and when the guess is wrong, go back, fix it and replay. That only works if replaying gives exactly the same result."</p><p>"My main steps are: move the game to a fixed tick, write the integer simulation, write three snapshot formats, and test them with rewinds."</p><p>"I made two key choices. I use whole numbers instead of decimals, because small rounding differences grow into different games. And I choose the format by test results, not by guessing."</p><p>"The input zip is my single-player game. The check script, phase1_checks, and the tools folder with the run script were prepared before this recording and are inside the zip."</p></div>
+<div class="warn"><span class="lbl">Fill in yourself</span>If the base game or its art came from a tutorial or another person, say so in one sentence.</div>
+<div class="do"><span class="lbl">Do (mouse) + say at that moment</span>Click <b>Run Project ▶</b> at the top right: "I run the game to show how it behaves before I change it." Click the game window, flap twice, then close it: "I close the game window with its red button."</div>
+<div class="say"><span class="lbl">Say</span><p>"This is the starting point. The ground and pipes move once per drawn frame. Two computers draw at different speeds, so they take different steps and round differently. For multiplayer that is a problem."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <div class="step"><h3>Step 2 · Move the solo game to 60 Hz (gate 1) <span class="time">03:00 – 06:30</span></h3>
 <div class="do"><span class="lbl">Do (mouse)</span><b>Project → Project Settings → Physics → Common</b>: point at <b>Physics Ticks per Second = 60</b>, Close.</div>
+<div class="say"><span class="lbl">Say</span><p>"I keep 60. It is the Godot default and it matches a common screen. A higher rate would mean more ticks to replay in every rewind. A lower rate would make a flap feel late."</p></div>
 <div class="do"><span class="lbl">Do (mouse)</span>Open <code>Scenes/pipe_spawner.tscn</code>, click the <b>SpawnTimer</b> node, and in the Inspector change <b>Process Callback</b> from Idle to <b>Physics</b>. Cmd+S. No typing.</div>
+<div class="say"><span class="lbl">Say</span><p>"I change Process Callback from Idle to Physics, because Idle follows the drawn frames. Now a pipe always appears after the same number of ticks."</p></div>
 <div class="type"><span class="lbl">Type · 2 tiny edits</span><ol style="margin:.2em 0"><li><code>Scripts/ground.gd</code> line 18: click before <code>process</code>, add <code>physics_</code>. Cmd+S.</li><li><code>Scripts/Pipe_Pair.gd</code> line 15: the same edit. Then select line 17, <code>print(position.x)</code>, with the mouse and delete it. Cmd+S.</li></ol></div>
+<div class="say"><span class="lbl">Say while you make the edits</span><p>"In ground dot g d, line 18, I type physics underscore before process. Why? Godot calls physics process at a fixed 60 times a second, so every step has the same length."</p><p>"In Pipe Pair, line 15, I make the same edit, because the ground and pipes must move together."</p><p>"I also delete line 17, the print. It writes a line for every pipe on every tick, and that would hide my test results."</p></div>
 <div class="say"><span class="lbl">Say</span><p>"Ground, pipes and the spawn timer now all advance on the fixed physics tick, 60 times a second, instead of once per drawn frame."</p></div>
 <div class="do"><span class="lbl">Do (mouse)</span>Click <b>Run Project ▶</b>, flap once, close. Open <code>Scenes/pipe_spawner.gd</code> and point at <code>randf_range</code> on line 31.</div>
-<div class="say"><span class="lbl">Say</span><p>"That is gate 1. This global random call still cannot be rewound, so next I write a simulation that keeps its random number inside the state."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"That is gate 1. On line 31, randf range takes a random number from Godot itself. If I rewind the game, that hidden number does not go back, so the pipes would be different on replay. That is why my simulation will keep its own random number inside the state."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <div class="step"><h3>Step 3 · Write <code>net_sim.gd</code> (gate 2) <span class="time">06:30 – 13:00</span></h3>
-<div class="do"><span class="lbl">Do (mouse)</span>Open <code>GOAL.md</code> and point at <b>State layout</b>.</div>
-<div class="say"><span class="lbl">Say</span><p>"The whole game state is eight integers. 256 units make one pixel, so there is no floating-point rounding."</p></div>
+<div class="do"><span class="lbl">Do (mouse)</span>Open the goal sheet and point at <b>State layout</b>.</div>
+<div class="say"><span class="lbl">Say</span><p>"The whole game state is eight integers: tick, random number, height and speed for two birds, pipe position and score. Why so few? Everything I save must be copied on every tick, so I only keep what changes the result. Why integers? Whole-number maths gives the same answer on every computer. And 256 units make one pixel, so I can still move by part of a pixel."</p></div>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"In the FileSystem dock I right-click <code>Scripts/Net</code>, Create New, Script, inheriting <code>RefCounted</code>, template off, named <code>net_sim.gd</code>. I select everything and write the state and one bird's movement. The start values come from my goal sheet."</div>
-<div class="type" data-f="net_sim.gd"><span class="lbl">TYPE SILENTLY · burst 1 · net_sim.gd lines 1–8 (8 lines · 261 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="net_sim.gd"><span class="lbl">TYPE AND TALK · burst 1 · net_sim.gd lines 1–8 (8 lines · 261 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>class_name NetSim
 var g; var ring = {}
 var state = PackedInt64Array(<mark>[0, 0, 51200, 0, 51200, 0, 76800, 0]</mark>)
@@ -95,9 +124,18 @@ func _init(seed_v = 7919, grav = 64):
 func bird(i, flap):
 	state[i + 1] = -1792 if flap else state[i + 1] + g
 	state[i] = clampi(state[i] + state[i + 1], 0, 106496)</code></pre></div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li>The state is the eight integers from the goal sheet. <code>ring</code> holds the snapshots.</li><li><code>_init(seed_v, grav)</code> puts the seed in slot 1 and stores gravity.</li><li><code>bird(i, flap)</code> moves one bird. A flap sets an upward speed, otherwise gravity adds to it. Then the height changes, clamped to the screen.</li><li>Why integers? Integer adds give the same bits on every CPU.</li></ul></div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 1</b> <span class="t">"class name NetSim"</span><span class="w">"I give it a name so the test scripts can create it directly, without a file path."</span></div>
+<div class="ln"><b class="n">Line 2</b> <span class="t">"var g, and var ring equals an empty dictionary"</span><span class="w">"g is gravity. I keep it as a variable because later I test two gravity values. Ring will hold my saved snapshots."</span></div>
+<div class="ln"><b class="n">Line 3</b> <span class="t">"var state equals Packed Int 64 Array, and I paste the eight start values from my goal sheet"</span><span class="w">"The eight numbers are: tick 0. Random number 0 for now, because the seed goes in on line 5. Bird one at 51200, which is 200 pixels, with speed 0. Bird two the same, so the start is fair. The pipe at 76800, which is 300 pixels, just outside my 288-pixel window. And score 0. I paste them because one missing comma would shift every value."</span></div>
+<div class="ln"><b class="n">Line 4</b> <span class="t">"func init, seed v equals 7919, grav equals 64"</span><span class="w">"Why 7919? It is only a fixed prime number. There is no magic in it. I need the same seed every run so I can compare results. Only zero is bad, because zero times anything stays zero. Why 64? My original gravity is 900 pixels per second squared. At 60 ticks and 256 units per pixel, that becomes exactly 64."</span></div>
+<div class="ln"><b class="n">Line 5</b> <span class="t">"state one equals seed v, semicolon, g equals grav"</span><span class="w">"The seed goes inside the state, in slot 1. So when I rewind the state, the random number goes back too."</span></div>
+<div class="ln"><b class="n">Line 6</b> <span class="t">"func bird, i, flap"</span><span class="w">"One function moves both birds, because both players must follow exactly the same rules. i is the slot where that bird starts."</span></div>
+<div class="ln"><b class="n">Line 7</b> <span class="t">"state i plus 1 equals minus 1792 if flap, else state i plus 1 plus g"</span><span class="w">"i plus 1 is the speed. Why minus 1792? The original jump is minus 420 pixels per second, and that converts to exactly minus 1792. It is negative because up is negative in Godot. A flap replaces the speed instead of adding to it, so every flap feels the same."</span></div>
+<div class="ln"><b class="n">Line 8</b> <span class="t">"state i equals clamp i, state i plus state i plus 1, from 0 to 106496"</span><span class="w">"I change the speed first and then the height, always in this order, because another order gives another result. Zero is the top of the screen. 106496 is 416 pixels, about where the bird touches the ground. The clamp stops the bird leaving the screen."</span></div>
+</div>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"I click at the end of line 8, press Enter, go back to column 0, and add the rewind and the single tick step."</div>
-<div class="type" data-f="net_sim.gd"><span class="lbl">TYPE SILENTLY · burst 2 · net_sim.gd lines 9–18 (10 lines · 247 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="net_sim.gd"><span class="lbl">TYPE AND TALK · burst 2 · net_sim.gd lines 9–18 (10 lines · 247 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>func load_tick(t):
 	state = ring[t &amp; 127].duplicate()
 func step_tick(t, f1, f2 = 0):
@@ -109,8 +147,21 @@ func step_tick(t, f1, f2 = 0):
 		state[6] = 76800; state[7] += 16
 		state[1] = state[1] <mark>* 48271 % 2147483647</mark></code></pre></div>
 <div class="warn"><span class="lbl">Check with the mouse before moving on</span>Lines 17–18 are indented <b>two</b> tabs, under the <code>if</code>.</div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li><code>load_tick(t)</code> copies a saved snapshot back into the live state. <code>duplicate()</code> matters, because otherwise both names would point at the same array.</li><li><code>step_tick(t, f1, f2)</code> saves a snapshot first, in slot <code>t &amp; 127</code>, so only the last 128 ticks are kept. Then it moves both birds and the pipe. When the pipe wraps, the score goes up and the next random number is made from the last one.</li><li>Why is the random number in the state? Rewinding the state then rewinds the randomness too.</li></ul></div>
-<div class="do"><span class="lbl">Do (mouse)</span>In <code>GOAL.md</code> select the <code>phase1_checks sim</code> command, right-click → Copy. Right-click → Paste in Terminal, press Enter.</div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 9</b> <span class="t">"func load tick, t"</span><span class="w">"This is the rewind. It takes me back to the start of tick t."</span></div>
+<div class="ln"><b class="n">Line 10</b> <span class="t">"state equals ring, t and 127, dot duplicate"</span><span class="w">"The and 127 finds the slot. I duplicate, because without a copy the replay would change my saved snapshot too."</span></div>
+<div class="ln"><b class="n">Line 11</b> <span class="t">"func step tick, t, f1, f2 equals 0"</span><span class="w">"This moves the game one tick. f1 and f2 are the flaps of the two players. f2 is 0 by default because my benchmark only controls bird one."</span></div>
+<div class="ln"><b class="n">Line 12</b> <span class="t">"ring, t and 127, equals state dot duplicate"</span><span class="w">"I save before anything moves, so loading tick t gives the state before tick t. Why 128 slots? That is about 2.1 seconds at 60 ticks, much longer than a normal network delay. And because 128 is a power of two, and 127 wraps the number around, so memory never grows."</span></div>
+<div class="ln"><b class="n">Line 13</b> <span class="t">"state zero equals t plus 1"</span><span class="w">"The tick number is part of the state, so after a rewind the state knows its own time."</span></div>
+<div class="ln"><b class="n">Line 14</b> <span class="t">"bird 2, f1, semicolon, bird 4, f2"</span><span class="w">"2 and 4 are the slots where each bird begins. The order is always the same, so every computer does the same work."</span></div>
+<div class="ln"><b class="n">Line 15</b> <span class="t">"state six minus equals 640"</span><span class="w">"Slot 6 is the pipe. The original pipe moves 150 pixels per second. That is 2.5 pixels per tick, and 2.5 times 256 is 640."</span></div>
+<div class="ln"><b class="n">Line 16</b> <span class="t">"if state six is less than 0"</span><span class="w">"Below zero means the pipe has reached the left edge."</span></div>
+<div class="ln"><b class="n">Line 17</b> <span class="t">"state six equals 76800, semicolon, state seven plus equals 16"</span><span class="w">"The pipe goes back to its start on the right. Why is one point 16 and not 1? My smallest format drops the lowest 4 bits, so anything below 16 disappears. With 16, the score survives."</span></div>
+<div class="ln"><b class="n">Line 18</b> <span class="t">"state one equals state one, and I paste times 48271, modulo 2147483647"</span><span class="w">"These two numbers are not my invention. They are a known random generator called MINSTD. The second number is 2 to the power 31 minus 1, so the result always fits in 32 bits, and my 32-bit format needs that. I update it only when a pipe wraps, because that is when the game needs a new random number."</span></div>
+</div>
+<div class="do"><span class="lbl">Do (mouse)</span>In the goal sheet select the <code>phase1_checks sim</code> command, right-click → Copy. Right-click → Paste in Terminal, press Enter.</div>
+
+<div class="say"><span class="lbl">Say while you run it</span><p>"In Terminal I paste: sh, tools slash run godot dot sh, phase1 checks, sim. Then I press Enter. I test the simulation now, before I build on it, because a mistake here would make every later result wrong."</p><p>"It makes four checks. The same inputs give the same state after 600 ticks. Loading tick 500 really gives tick 500. Going back 100 ticks and replaying gives the same state. And a different seed gives a different random number, which proves the seed is really used."</p></div>
 <div class="see"><span class="lbl">See on screen</span><pre><code>[PASS] same inputs -&gt; identical state after 600 ticks
 [PASS] load_tick(500) restores tick 500
 [PASS] rewind 100 ticks + re-simulate -&gt; same state
@@ -121,7 +172,7 @@ EXIT_CODE: 0 (PASS)</code></pre></div>
 
 <div class="step"><h3>Step 4 · Write <code>state_codec.gd</code> (gate 3) <span class="time">13:00 – 19:00</span></h3>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"I right-click <code>Scripts/Net</code>, Create New, Script, named <code>state_codec.gd</code>, select everything, and write <code>encode</code>, which turns a state into bytes."</div>
-<div class="type" data-f="state_codec.gd"><span class="lbl">TYPE SILENTLY · burst 3 · state_codec.gd lines 1–7 (7 lines · 228 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="state_codec.gd"><span class="lbl">TYPE AND TALK · burst 3 · state_codec.gd lines 1–7 (7 lines · 228 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>class_name StateCodec
 static func encode(s, m):
 	if m == 0: return s.to_byte_array()
@@ -129,9 +180,17 @@ static func encode(s, m):
 	if m == 1: return b
 	for i in 6: b.encode_s16(8 + i * 2, s[i + 2] &gt;&gt; 4)
 	return b.slice(0, 20)</code></pre></div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li>Mode 0, RAW64, keeps eight 64-bit integers: 64 bytes.</li><li>Mode 1, PACK32, stores the same values as 32-bit integers: 32 bytes, nothing lost.</li><li>Mode 2, QUANT16, keeps the tick and random number at 32 bits, and squeezes the other six into 16 bits by dropping their lowest 4 bits: 20 bytes.</li></ul></div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 1</b> <span class="t">"class name State Codec"</span><span class="w">"Encoding is separate from the simulation, so I can change the format without touching the game rules."</span></div>
+<div class="ln"><b class="n">Line 2</b> <span class="t">"static func encode, s, m"</span><span class="w">"s is the state and m is the format number. It is static because it only converts data. It does not need to remember anything."</span></div>
+<div class="ln"><b class="n">Line 3</b> <span class="t">"if m equals 0, return s dot to byte array"</span><span class="w">"Format 0 is RAW64. Eight values times eight bytes is 64 bytes. It is my reference, because nothing is changed."</span></div>
+<div class="ln"><b class="n">Line 4</b> <span class="t">"var b equals Packed Int 32 Array, Array s, to byte array"</span><span class="w">"Now each value uses 4 bytes instead of 8. This is safe because all my values fit in 32 bits. I go through a normal Array because Godot does not convert directly between the two packed types."</span></div>
+<div class="ln"><b class="n">Line 5</b> <span class="t">"if m equals 1, return b"</span><span class="w">"Format 1 is PACK32. Eight times four is 32 bytes, half the size, and nothing is lost."</span></div>
+<div class="ln"><b class="n">Line 6</b> <span class="t">"for i in 6, b dot encode s16, 8 plus i times 2, s i plus 2, shift right 4"</span><span class="w">"Format 2 is QUANT16. Why 6? I shrink only the last six values. The tick and random number stay at 32 bits, because one wrong bit there breaks everything. They fill the first 8 bytes, so I start at 8, and each value takes 2 bytes. I use s16, the signed type, because speed can be negative. Why shift by 4? The largest height, 106496, does not fit in 16 bits. Divided by 16 it does."</span></div>
+<div class="ln"><b class="n">Line 7</b> <span class="t">"return b dot slice, 0 to 20"</span><span class="w">"8 bytes plus six values of 2 bytes makes 20. I cut off the rest."</span></div>
+</div>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"I click at the end of line 7, press Enter, go back to column 0, and add <code>decode</code> and the checksum."</div>
-<div class="type" data-f="state_codec.gd"><span class="lbl">TYPE SILENTLY · burst 4 · state_codec.gd lines 8–16 (9 lines · 266 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="state_codec.gd"><span class="lbl">TYPE AND TALK · burst 4 · state_codec.gd lines 8–16 (9 lines · 266 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>static func decode(b, m):
 	if m == 0: return b.to_int64_array()
 	var s = Array(b.to_int32_array())
@@ -142,19 +201,31 @@ static func encode(s, m):
 static func crc32(b):
 	return b.compress(3).slice(-8).decode_u32(0)</code></pre></div>
 <div class="warn"><span class="lbl">Check with the mouse before moving on</span>Line 14, <code>return</code>, has <b>one</b> tab. It is outside the <code>if</code>.</div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li><code>decode(b, m)</code> is the reverse of <code>encode</code>. For QUANT16 the shift restores the scale, but the 4 dropped bits are gone.</li><li><code>crc32(b)</code> uses a gzip feature. Compression mode 3 is gzip, and gzip stores the standard IEEE CRC32 of the data in its last 8 bytes. So Godot computes it and I read it out.</li><li>I do not take that on trust. The next check compares it with the published test value.</li></ul></div>
-<div class="do"><span class="lbl">Do (mouse)</span>Copy the <code>phase1_checks codec</code> command from <code>GOAL.md</code> with the mouse, paste in Terminal, press Enter.</div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 8</b> <span class="t">"static func decode, b, m"</span><span class="w">"Decode is the way back. I need it because a snapshot is only useful if I can load it again."</span></div>
+<div class="ln"><b class="n">Line 9</b> <span class="t">"if m equals 0, return b dot to int 64 array"</span><span class="w">"RAW64 only needs its bytes read again."</span></div>
+<div class="ln"><b class="n">Line 10</b> <span class="t">"var s equals Array, b dot to int 32 array"</span><span class="w">"Both smaller formats start with 32-bit values, so one line reads both."</span></div>
+<div class="ln"><b class="n">Line 11</b> <span class="t">"if m equals 2"</span><span class="w">"Only QUANT16 needs extra work."</span></div>
+<div class="ln"><b class="n">Line 12</b> <span class="t">"s dot resize 8"</span><span class="w">"20 bytes gives only five numbers, but my state always has eight."</span></div>
+<div class="ln"><b class="n">Line 13</b> <span class="t">"for i in 6, s i plus 2 equals b dot decode s16, 8 plus i times 2, shift left 4"</span><span class="w">"I read from the same positions and shift back by 4 to restore the size. But the 4 bits I dropped are now zeros. That is the possible error I want to measure."</span></div>
+<div class="ln"><b class="n">Line 14</b> <span class="t">"return Packed Int 64 Array, s"</span><span class="w">"The simulation always uses 64-bit values, so every format must return the same type."</span></div>
+<div class="ln"><b class="n">Line 15</b> <span class="t">"static func crc32, b"</span><span class="w">"A checksum turns the whole state into one number, so I can compare two states quickly."</span></div>
+<div class="ln"><b class="n">Line 16</b> <span class="t">"return b dot compress 3, slice minus 8, decode u32 at 0"</span><span class="w">"Why 3? In Godot, mode 3 is gzip. Every gzip file ends with 8 bytes: 4 for the CRC32 and 4 for the length. So I take the last 8 and read the first 4. Godot already calculates it, so I do not write my own version and risk a mistake."</span></div>
+</div>
+<div class="do"><span class="lbl">Do (mouse)</span>Copy the phase1_checks codec command from the goal sheet with the mouse, paste in Terminal, press Enter.</div>
+
+<div class="say"><span class="lbl">Say while you run it</span><p>"In Terminal I paste the same command, but the last word is codec. Then I press Enter. This checks each format alone, before I test it inside a full game. If something fails later, I will know the basic encoding is not the problem."</p><p>"The first check uses the text 1 to 9, because the correct CRC32 for that text is published: C B F 4 3 9 2 6. So I compare my code with an outside answer, not with itself. Then it checks the three sizes and whether each format comes back exactly."</p></div>
 <div class="see"><span class="lbl">See on screen</span><pre><code>[PASS] CRC32("123456789") == CBF43926 (got CBF43926)
 RAW64 64 bytes, exact: true
 PACK32 32 bytes, exact: true
 QUANT16 20 bytes, exact: false
 EXIT_CODE: 0 (PASS)   (shortened here)</code></pre></div>
-<div class="say"><span class="lbl">Say</span><p>"The checksum matches the published value CBF43926. RAW64 and PACK32 come back exact, and QUANT16 does not. That is gate 3."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"The checksum matches the published value CBF43926. RAW64 and PACK32 come back exact, and QUANT16 does not. I expected that, because it drops 4 bits. The next question is whether that loss really changes a game. That is gate 3."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <div class="step"><h3>Step 5 · Write and run <code>replay_harness.gd</code> (gates 4 and 5) <span class="time">19:00 – 28:00</span></h3>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"I right-click <code>Scripts/Net</code>, Create New, Script, inheriting <code>SceneTree</code>, named <code>replay_harness.gd</code>, select everything, and write the entry point."</div>
-<div class="type" data-f="replay_harness.gd"><span class="lbl">TYPE SILENTLY · burst 5 · replay_harness.gd lines 1–7 (7 lines · 136 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="replay_harness.gd"><span class="lbl">TYPE AND TALK · burst 5 · replay_harness.gd lines 1–7 (7 lines · 136 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>extends SceneTree
 const NAMES = <mark>["RAW64", "PACK32", "QUANT16"]</mark>
 var win = ""
@@ -162,10 +233,18 @@ func _initialize():
 	for m in 3: test(m)
 	print("WINNER: ", win)
 	quit(int(win != "PACK32"))</code></pre></div>
-<div class="warn"><span class="lbl">Check with the mouse before moving on</span>The loop is <b>one line</b>: <code>for m in 3: test(m)</code>. Lines 6 and 7 start with one tab, so the winner prints once, after all three codecs. This is the mistake from the last take.</div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li><code>_initialize()</code> runs <code>test</code> once per codec, and only then prints the winner and sets the exit code.</li><li>The exit code is 0 only if PACK32 wins.</li></ul></div>
+<div class="warn"><span class="lbl">Check with the mouse before moving on</span>The loop is <b>one line</b>: <code>for m in 3: test(m)</code>. Lines 6 and 7 start with one tab, so the winner prints once, after all three codecs.</div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 1</b> <span class="t">"extends Scene Tree"</span><span class="w">"This lets Godot run the script from Terminal with no game window. The test is faster and easy to repeat."</span></div>
+<div class="ln"><b class="n">Line 2</b> <span class="t">"const NAMES equals, and I paste the three format names"</span><span class="w">"The order must match the format numbers 0, 1 and 2, or the results would have the wrong names."</span></div>
+<div class="ln"><b class="n">Line 3</b> <span class="t">"var win equals empty string"</span><span class="w">"It starts empty, so if every format fails, no winner is shown."</span></div>
+<div class="ln"><b class="n">Line 4</b> <span class="t">"func initialize"</span><span class="w">"Godot calls this once when the script starts."</span></div>
+<div class="ln"><b class="n">Line 5</b> <span class="t">"for m in 3, test m"</span><span class="w">"Three formats, and all get exactly the same test. That makes it fair."</span></div>
+<div class="ln"><b class="n">Line 6</b> <span class="t">"print WINNER, win"</span><span class="w">"One tab only, so it is outside the loop and prints once, after all three tests."</span></div>
+<div class="ln"><b class="n">Line 7</b> <span class="t">"quit, int, win not equal PACK32"</span><span class="w">"I expected PACK32 to win, so the script checks that. In Terminal, exit code 0 means success and 1 means failure. An automatic build could use this too."</span></div>
+</div>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"I click at the end of line 7, press Enter, go back to column 0, and add the test for one codec."</div>
-<div class="type" data-f="replay_harness.gd"><span class="lbl">TYPE SILENTLY · burst 6 · replay_harness.gd lines 8–14 (7 lines · 269 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="replay_harness.gd"><span class="lbl">TYPE AND TALK · burst 6 · replay_harness.gd lines 8–14 (7 lines · 269 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>func test(m):
 	var bad = [run(m, 64), run(m, 65)]
 	var size = StateCodec.encode(NetSim.new().state, m).size()
@@ -173,10 +252,18 @@ func _initialize():
 	if bad == [0, 0] and size &lt;= 64: win = NAMES[m]
 func crc(sim):
 	return StateCodec.crc32(sim.state.to_byte_array())</code></pre></div>
-<div class="warn"><span class="lbl">Check with the mouse before moving on</span>Point at the two numbers on line 9: <b>64, then 65</b>. The last take had 64 twice, which makes the wrong codec win.</div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li><code>test(m)</code> runs the codec twice, with gravity 64 and gravity 65, and keeps both counts.</li><li>Why 65? With 64, every value stays a multiple of 16, so dropping 4 bits loses nothing and QUANT16 looks perfect by luck. 65 removes the luck.</li><li>A codec can win only with zero bad rewinds in both runs and at most 64 bytes. Smaller codecs come later, so the smallest passing one wins.</li><li><code>crc(sim)</code> is the checksum of the full 64-bit state.</li></ul></div>
+<div class="warn"><span class="lbl">Check with the mouse before moving on</span>Point at the two numbers on line 9: <b>64, then 65</b>. If both are 64, the wrong codec wins.</div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 8</b> <span class="t">"func test, m"</span><span class="w">"This tests one format and decides if it passes."</span></div>
+<div class="ln"><b class="n">Line 9</b> <span class="t">"var bad equals run m 64, and run m 65"</span><span class="w">"This is my most important choice. 64 is the real gravity, but 64 divides by 16. So the 4 bits QUANT16 drops are always zero, and it looks perfect by luck. 65 does not divide by 16, so the error shows."</span></div>
+<div class="ln"><b class="n">Line 10</b> <span class="t">"var size equals State Codec encode, NetSim new state, m, dot size"</span><span class="w">"I measure the real bytes instead of trusting the format name."</span></div>
+<div class="ln"><b class="n">Line 11</b> <span class="t">"print NAMES m, size, B bad crc, bad"</span><span class="w">"I print the size and the errors together, because I need both to choose."</span></div>
+<div class="ln"><b class="n">Line 12</b> <span class="t">"if bad equals 0, 0 and size is at most 64, win equals NAMES m"</span><span class="w">"Zero errors, because even one different bit can grow into a different game. 64 bytes is the size of the simple format, so a new format must not be bigger. The formats get smaller in order, so the last one that passes is the smallest safe one."</span></div>
+<div class="ln"><b class="n">Line 13</b> <span class="t">"func crc, sim"</span><span class="w">"A small helper, because I need the same checksum before and after each rewind."</span></div>
+<div class="ln"><b class="n">Line 14</b> <span class="t">"return State Codec crc32, sim state to byte array"</span><span class="w">"I check the full 64-bit state, not the compressed one. Otherwise the compression could hide its own error."</span></div>
+</div>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"I click at the end of line 14, press Enter, go back to column 0, and add the 600-tick rewind test."</div>
-<div class="type" data-f="replay_harness.gd"><span class="lbl">TYPE SILENTLY · burst 7 · replay_harness.gd lines 15–26 (12 lines · 387 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="replay_harness.gd"><span class="lbl">TYPE AND TALK · burst 7 · replay_harness.gd lines 15–26 (12 lines · 387 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>func run(m, g):
 	var sim = NetSim.new(7919, g); var inp = []; var bad = 0
 	for t in 600:
@@ -190,23 +277,39 @@ func crc(sim):
 		bad += int(crc(sim) != want)
 	return bad</code></pre></div>
 <div class="warn"><span class="lbl">Check with the mouse before moving on</span>Line 26, <code>return bad</code>, has <b>one</b> tab. It is outside the loop.</div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li><code>run(m, g)</code> plays 600 ticks. A simple bot flaps when the bird drops below 220 pixels, and every input is recorded.</li><li>Every 30 ticks from tick 120, it remembers the checksum, goes back 119 ticks, passes that snapshot through the codec, and replays the recorded inputs.</li><li>If the checksum is different afterwards, that rewind counts as bad. That makes 16 rewinds per run.</li></ul></div>
-<div class="do"><span class="lbl">Do (mouse)</span>Copy the <code>replay_harness</code> command from <code>GOAL.md</code> with the mouse, paste in Terminal, press Enter.</div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 15</b> <span class="t">"func run, m, g"</span><span class="w">"One full game with one format and one gravity. It returns the number of bad rewinds."</span></div>
+<div class="ln"><b class="n">Line 16</b> <span class="t">"var sim equals NetSim new 7919, g. var inp equals empty array. var bad equals 0"</span><span class="w">"The same seed every time, so only the format and gravity change. inp records the inputs, because a replay needs the same inputs."</span></div>
+<div class="ln"><b class="n">Line 17</b> <span class="t">"for t in 600"</span><span class="w">"600 ticks is 10 seconds. That is long enough for 16 rewinds and several pipes, but it still runs quickly."</span></div>
+<div class="ln"><b class="n">Line 18</b> <span class="t">"inp append int, sim state 2 greater than 56320"</span><span class="w">"This is a simple bot. 56320 is 220 pixels, a little below the start height of 200. When the bird falls below it, the bot flaps. I use a bot because my own key presses would be different every time."</span></div>
+<div class="ln"><b class="n">Line 19</b> <span class="t">"sim step tick t, inp t"</span><span class="w">"I play the tick with the recorded input."</span></div>
+<div class="ln"><b class="n">Line 20</b> <span class="t">"if t less than 120 or t modulo 30, continue"</span><span class="w">"I wait for tick 120, because before that there is not enough history. Then I test every 30 ticks, every half second. From 120 to 570, that makes 16 rewinds."</span></div>
+<div class="ln"><b class="n">Line 21</b> <span class="t">"var want equals crc sim"</span><span class="w">"This is the correct answer, saved before I rewind."</span></div>
+<div class="ln"><b class="n">Line 22</b> <span class="t">"sim load tick, t minus 119"</span><span class="w">"Going back 119 means I replay 120 ticks, which is 2 seconds. That is a hard test, and it still fits inside my 128 slots."</span></div>
+<div class="ln"><b class="n">Line 23</b> <span class="t">"sim state equals State Codec decode, encode sim state m, m"</span><span class="w">"I pack and unpack the old snapshot. This is where a bad format loses data."</span></div>
+<div class="ln"><b class="n">Line 24</b> <span class="t">"for r in range t minus 119 to t plus 1, sim step tick r, inp r"</span><span class="w">"I replay the same inputs. It is t plus 1 because range stops before its last number, and I must include tick t."</span></div>
+<div class="ln"><b class="n">Line 25</b> <span class="t">"bad plus equals int, crc sim not equal want"</span><span class="w">"If the checksum is different, I count one bad rewind. I count them instead of stopping, because I want to see how often it fails."</span></div>
+<div class="ln"><b class="n">Line 26</b> <span class="t">"return bad"</span><span class="w">"One tab, outside the loop, so all 600 ticks run before it returns."</span></div>
+</div>
+<div class="do"><span class="lbl">Do (mouse)</span>Copy the replay_harness command from the goal sheet with the mouse, paste in Terminal, press Enter.</div>
+
+<div class="say"><span class="lbl">Say while you run it</span><p>"In Terminal I paste: sh, tools slash run godot dot sh, replay harness. Then I press Enter. This is the real test, because the formats now run inside a moving game."</p><p>"The two numbers in each bad crc list are the failed rewinds at gravity 64 and at gravity 65. I expect zeros for RAW64 and PACK32, and errors for QUANT16 in the second number."</p></div>
 <div class="see"><span class="lbl">See on screen</span><pre><code>RAW64 64 B bad_crc=[0, 0]
 PACK32 32 B bad_crc=[0, 0]
 QUANT16 20 B bad_crc=[0, 16]
 WINNER: PACK32
 EXIT_CODE: 0 (PASS)</code></pre></div>
 <div class="warn"><span class="lbl">STOP: only continue on EXIT_CODE: 0</span>If you do not see exactly this, <b>do not explain it away and do not export</b>. Say "that is not the result the goal needs", fix the script on camera, run the command again, and continue only when it passes. <code>QUANT16 ... [0, 0]</code> means line 9 has 64 twice.</div>
-<div class="say"><span class="lbl">Say</span><p>"Reading the result: RAW64 has zero bad rewinds at 64 bytes. PACK32 has zero at 32 bytes. QUANT16 has zero at gravity 64, but all 16 rewinds drift at gravity 65. So PACK32 wins at half the budget, and the exit code is 0."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"Reading the result: RAW64 has zero bad rewinds at 64 bytes. PACK32 has zero at 32 bytes. QUANT16 has zero at gravity 64, but all 16 rewinds drift at gravity 65. So why not choose the smallest one? Because it is only safe at one gravity value. If a designer changes gravity later, the game would break without any warning. PACK32 wins at half the budget, and the exit code is 0."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <div class="step"><h3>Step 6 · Compare with the goal, then export <span class="time">28:00 – 32:00</span></h3>
-<div class="do"><span class="lbl">Do (mouse)</span>Put <code>GOAL.md</code> next to the Terminal result. Point at each gate, then at its proof.</div>
+<div class="do"><span class="lbl">Do (mouse)</span>Put the goal sheet next to the Terminal result. Point at each gate, then at its proof.</div>
 <div class="say"><span class="lbl">Say</span><p>"Back to the goal. The solo game runs at 60 hertz. Rewind and replay gives the same state. The checksum and the sizes are correct. RAW64 and PACK32 have no drift, and QUANT16 fails. PACK32 is the winner with exit code 0. Every gate is met, so now I can export."</p></div>
 <div class="do"><span class="lbl">Do (mouse)</span><b>Project → Tools → Pack Project as ZIP…</b>, save in <code>/Users/Shared/</code>. Copy the file name from the goal sheet and paste it: <code>PenguinBird_Step1_Deterministic.zip</code>.</div>
 <div class="do"><span class="lbl">Do (mouse)</span>Open Finder and show the finished zip.</div>
 <div class="say"><span class="lbl">Say</span><p>"This is the deliverable named in the goal: PenguinBird_Step1_Deterministic.zip."</p></div>
+<div class="say"><span class="lbl">Say · epilogue (about 1–2 minutes, after the zip is shown)</span><p>"How did I check it? In three ways. I compared my checksum with a published value. I checked the simulation alone. Then I ran 16 rewinds for each format at two gravity values."</p><p>"The hardest part was a test that passed for the wrong reason. At gravity 64, QUANT16 looked perfect, and it is the smallest. If I had stopped there, I would have chosen the wrong format."</p><p>"There are weak points. I used one seed and one simple bot. Also, the falling speed in my simulation has no maximum, but the original game limits it to 300 pixels per second."</p><p>"What would I do differently? Inside this same goal, I would run many seeds and random inputs, and add that speed limit before the benchmark."</p><p>"My expert tip: never test compression only with round numbers, because they can hide the lost bits. A common mistake is to keep the random number outside the saved state. Then the rewind looks correct until the next pipe."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <h2>Goal and <code>Metadata.rtf</code> (ready to paste)</h2>
@@ -218,7 +321,7 @@ I will benchmark three binary snapshot-serialization formats (RAW64, PACK32, QUA
 Scope: this task covers only the deterministic simulation core and the snapshot codec benchmark. It does not include UDP transport, a lobby, a WAN emulator or packet framing.
 
 Steps:
-1. Show the goal and its gates in GOAL.md, then run the game in Godot 4.7 to show frame-delta movement.
+1. Show the goal and its gates in the goal sheet, then run the game in Godot 4.7 to show frame-delta movement.
 2. Move ground.gd, Pipe_Pair.gd and the pipe spawn timer onto the 60Hz physics tick.
 3. Write Scripts/Net/net_sim.gd: integer state, in-state PRNG, step_tick and a 128-tick ring buffer; verify with sh tools/run_godot.sh phase1_checks sim.
 4. Write Scripts/Net/state_codec.gd: RAW64 (64 B), PACK32 (32 B), QUANT16 (20 B) and IEEE CRC32; verify with sh tools/run_godot.sh phase1_checks codec.

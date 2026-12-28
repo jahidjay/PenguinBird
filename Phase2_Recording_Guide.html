@@ -34,10 +34,12 @@ ul,ol{padding-left:1.3em}li+li{margin-top:3px}
 #bar button{background:#2a1d30;color:#ffc4e6;border:1px solid #6b4a78;border-radius:6px;padding:5px 9px;font:600 12px var(--sans);cursor:pointer}
 @media print{#bar{display:none}.mine:empty{display:none}.step{break-inside:avoid}}
 mark{background:#5a4a12;color:#ffe9a3;border-radius:3px;padding:0 2px}
+.ln{border-top:1px solid #23403d;padding:7px 0}.ln:first-of-type{border-top:0}
+.ln b.n{color:var(--amber);font:700 .84rem var(--mono)}.ln .t{color:#ffc4e6}.ln .w{display:block;margin-top:2px;font-size:1rem}
 </style></head><body>
 <h1>PenguinBird Phase 2 · Recording Guide</h1>
-<p class="meta"><b>UDP transport, two-player lobby and packet-framing benchmark</b> · Target 30–35 min · <b>1724 typed characters</b> in 5 bursts · estimated typing <b>about 29%</b></p>
-<div class="warn"><span class="lbl">Typing target: under 30% (the limit is 37%, the last take was 37.33%)</span><b>1.</b> Say where you are going, then type one red block silently. <b>2.</b> Do not type the yellow parts. Copy them from the goal sheet, or drag the node or file into the script. <b>3.</b> Type the first 3–4 letters of a long name, then click it in the suggestion list. <b>4.</b> Copy Terminal commands from the goal sheet with the mouse. <b>5.</b> After every block, take your hands off the keyboard and point with the mouse while you explain. Do not rush this part, because it is what keeps the percentage low.</div>
+<p class="meta"><b>UDP transport, two-player lobby and packet-framing benchmark</b> · Target 30–35 min · <b>1724 typed characters</b> in 5 bursts · typing was estimated at <b>about 29%</b> for silent typing, so check it again in a rehearsal</p>
+<div class="warn"><span class="lbl">How to narrate (this is what the reviewer asked for)</span><b>1.</b> Say the line number and the code words <b>while you type</b>. <b>2.</b> At the end of the line, stop typing and say the <b>why</b>. This leaves no long silence, and the pauses help keep the typing share low. <b>3.</b> Do not type the yellow parts. Paste them, and say "I paste…". <b>4.</b> Describe each click <b>at the moment you click</b>, not before. <b>5.</b> Say the panel name when you enter a new area, not on every click. <b>6.</b> If you see an error, say what it means and fix it before you continue. <b>7.</b> Keep click directions short, because the reviewer said they take too much time.</div>
 <h2>Why we did it (big picture)</h2>
 <div class="why"><span class="lbl">WHY PHASE 2 EXISTS · read before recording · optional ~40 s to say in Step 1</span>
 <ul style="margin:.2em 0">
@@ -51,6 +53,30 @@ mark{background:#5a4a12;color:#ffe9a3;border-radius:3px;padding:0 2px}
 </ul>
 <p>"In short: I built the transport and tested it under deliberately bad network conditions, so the frame format we pick is proven before real players depend on it."</p></div>
 
+<div class="do"><span class="lbl">Small actions you must also say</span><ul style="margin:.2em 0"><li><b>Minimize:</b> "I minimize the goal window with the button in its top corner, because I need the space for the code."</li><li><b>Save:</b> "I press Command S, because Terminal runs the saved file, not the text in the editor."</li><li><b>Run a command again:</b> "In Terminal I press the Up arrow to bring back my last command. Then I press Enter."</li><li><b>Return to an area:</b> "I go back to the script editor in the middle of Godot."</li></ul></div>
+<div class="warn"><span class="lbl">Privacy</span>Open Terminal and Godot <b>before</b> you record, and switch with Cmd+Tab only if no work apps are open. Never open the application search on camera, because it can show private work apps.</div>
+<div class="warn"><span class="lbl">Other review points</span>Do not mention earlier recordings. Upload the same zip you export on camera as the final output.</div>
+<h2>Why these numbers (keep this open while you record)</h2>
+<table><tr><th>Number</th><th>Why</th></tr>
+<tr><td><b>120 ms round trip</b></td><td>A realistic delay between two players who are far apart. One direction is half: 60 ms.</td></tr>
+<tr><td><b>±35 ms jitter</b></td><td>Bigger than one tick (16.67 ms), so packets really arrive in the wrong order. That is the problem I want to test.</td></tr>
+<tr><td><b>3% loss</b></td><td>A poor connection, but still playable. It is about 108 of 3600 packets.</td></tr>
+<tr><td><b>7777 (port)</b></td><td>A common choice for game servers. Any free port above 1023 works.</td></tr>
+<tr><td><b>127.0.0.1</b></td><td>This same computer. No other machine can connect during the test.</td></tr>
+<tr><td><b>Port 0</b></td><td>Means "give me any free port". Only the host needs a fixed one.</td></tr>
+<tr><td><b>0.15 s (Hello timer)</b></td><td>A reply takes about 0.12 s. A little more gives it time to arrive, but a lost hello is still repeated quickly.</td></tr>
+<tr><td><b>1 and 2 (messages)</b></td><td>Only labels: 1 is hello, 2 is the answer.</td></tr>
+<tr><td><b>42 (seed)</b></td><td><b>Not special.</b> Any fixed number works. It gives every format the same lost and late packets.</td></tr>
+<tr><td><b>3600 ticks</b></td><td>60 seconds × 60 ticks. Long enough to pass the counter wrap.</td></tr>
+<tr><td><b>65000 (first sequence)</b></td><td>A 16-bit counter ends at 65535. Starting at 65000 makes it wrap after 536 packets, about 9 seconds.</td></tr>
+<tr><td><b>28 bytes</b></td><td>Every UDP packet also carries a 20-byte IP header and an 8-byte UDP header.</td></tr>
+<tr><td><b>25 to 95 ms</b></td><td>60 ms one way, minus and plus 35.</td></tr>
+<tr><td><b>5, 244, 9 bytes</b></td><td>The three packet sizes from the goal sheet: one input, the full state, and packed input history.</td></tr>
+<tr><td><b>9 bytes → 32 ticks</b></td><td>A flap is yes or no, so one tick needs 1 bit. 4 bytes = 32 bits = 32 ticks. The other 5 bytes are for the sequence number and other header data.</td></tr>
+<tr><td><b>32 ticks</b></td><td>About 533 ms of history, much longer than the largest delay of 95 ms.</td></tr>
+<tr><td><b>15 KB/s (900000 bytes)</b></td><td>My upload limit. 15000 × 60 seconds = 900000. At 60 packets a second, that is 250 bytes each, headers included.</td></tr>
+<tr><td><b>0.5%</b></td><td>My loss limit: at most 18 lost ticks in one minute.</td></tr>
+</table>
 <h2>Before you press record</h2>
 <ol>
 <li>Unpack the zip from your <b>new</b> Phase 1 recording and add the goal sheet:<pre><code>rm -rf /Users/Shared/penguinbird_p2 &amp;&amp; mkdir -p /Users/Shared/penguinbird_p2
@@ -59,19 +85,19 @@ cd "$(dirname "$(find /Users/Shared/penguinbird_p2 -name project.godot)")"
 cp /Users/Shared/GOAL_Phase2.md .
 pwd    # open THIS folder in Godot
 sh tools/run_godot.sh replay_harness    # must end with EXIT_CODE: 0</code></pre></li>
-<li>Godot 4.7.2 on the left half, Terminal on the right half. Close Finder. Do Not Disturb on. Record in <b>one uninterrupted take</b>.</li></ol>
+<li>Godot 4.7.2 on the left half, Terminal on the right half. Both already open. Close Finder and all work apps. Do Not Disturb on. Record in <b>one uninterrupted take</b>.</li></ol>
 <div class="warn"><span class="lbl">Overlap warning</span>The reviewer said this phase matches an existing task. Ask them before you submit it as a new one.</div>
 <h2>The recording</h2>
 <div class="step"><h3>Step 1 · Show the goal <span class="time">00:00 – 02:30</span></h3>
 <div class="do"><span class="lbl">Do (mouse)</span>In the FileSystem dock double-click <code>GOAL_Phase2.md</code>. Scroll slowly and point at the goal and the five gates.</div>
-<div class="say"><span class="lbl">Say</span><p>"This is my goal. I add a UDP transport that can imitate a bad connection: 120 milliseconds round trip, 35 milliseconds jitter and 3 percent loss. I build a two-player lobby on it. Then I compare three packet formats. The winner must stay under 15 kilobytes per second and lose less than half a percent of ticks."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"This is my goal. I add a UDP transport that can imitate a bad connection: 120 milliseconds round trip, 35 milliseconds jitter and 3 percent loss. I build a two-player lobby on it. Then I compare three packet formats. The winner must stay under 15 kilobytes per second and lose less than half a percent of ticks."</p><p>"Why test a bad connection? On one computer the network is perfect, so bugs stay hidden. I put the bad connection inside the game, so I need no second machine and no extra tool."</p><p>"Why UDP and not TCP? With TCP, one lost packet holds up every input behind it. In a fast game, a late flap is useless. With UDP I decide how to repair a loss."</p></div>
 <div class="do"><span class="lbl">Do (mouse)</span>Click through <code>net_sim.gd</code> and <code>state_codec.gd</code> without editing them.</div>
 <div class="say"><span class="lbl">Say</span><p>"The deterministic simulation and the snapshot codec are already in my input archive."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <div class="step"><h3>Step 2 · Write <code>wan_udp.gd</code> <span class="time">02:30 – 10:00</span></h3>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"I right-click <code>Scripts/Net</code>, Create New, Script, inheriting <code>Node</code>, template off, named <code>wan_udp.gd</code>, select everything, and write the settings, <code>host</code> and <code>join</code>."</div>
-<div class="type" data-f="wan_udp.gd"><span class="lbl">TYPE SILENTLY · burst 1 · wan_udp.gd lines 1–12 (12 lines · 365 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="wan_udp.gd"><span class="lbl">TYPE AND TALK · burst 1 · wan_udp.gd lines 1–12 (12 lines · 365 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>class_name WanUdp extends Node
 signal received(bytes)
 @export var rtt_ms = 120.0
@@ -84,9 +110,22 @@ func join(ip = "127.0.0.1", port = 7777):
 	linked = true
 	udp.set_dest_address(ip, port)
 	return udp.bind(0, "127.0.0.1")</code></pre></div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li>The three exported values are the bad connection. They show up in the Inspector.</li><li><code>host(port)</code> opens a fixed port and waits.</li><li><code>join(ip, port)</code> sets the host as the destination, and port 0 lets the system pick any free port.</li></ul></div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 1</b> <span class="t">"class name WanUdp extends Node"</span><span class="w">"It is a Node so I can add it to the lobby scene and see its settings in the Inspector."</span></div>
+<div class="ln"><b class="n">Line 2</b> <span class="t">"signal received, bytes"</span><span class="w">"A signal, because this file should only move bytes. It does not need to know what the lobby does with them."</span></div>
+<div class="ln"><b class="n">Line 3</b> <span class="t">"export var rtt ms equals 120"</span><span class="w">"120 milliseconds is a realistic round trip between two players who are far apart. I export it so I can change it without editing code."</span></div>
+<div class="ln"><b class="n">Line 4</b> <span class="t">"export var jitter ms equals 35"</span><span class="w">"Jitter means the delay changes. One tick is about 17 milliseconds, so 35 is enough to make packets arrive in the wrong order. That is what I want to test."</span></div>
+<div class="ln"><b class="n">Line 5</b> <span class="t">"export var loss pct equals 3"</span><span class="w">"3 percent is a poor connection, but still playable. If it works here, it will work on a good one."</span></div>
+<div class="ln"><b class="n">Line 6</b> <span class="t">"var udp equals Packet Peer UDP new, semicolon, var linked equals false"</span><span class="w">"I use the low-level UDP class because I want to control every byte. Linked is false because I do not have an address to send to yet."</span></div>
+<div class="ln"><b class="n">Line 7</b> <span class="t">"func host, port equals 7777"</span><span class="w">"7777 is a common port for game servers. Any free port works, but both players must know it."</span></div>
+<div class="ln"><b class="n">Line 8</b> <span class="t">"return udp bind, port, 127.0.0.1"</span><span class="w">"That address is this same computer, so nothing outside can connect during my test. I return the result so the lobby can see if the port was already in use."</span></div>
+<div class="ln"><b class="n">Line 9</b> <span class="t">"func join, ip equals 127.0.0.1, port equals 7777"</span><span class="w">"The defaults match the host, so the Join button can call this with no extra code."</span></div>
+<div class="ln"><b class="n">Line 10</b> <span class="t">"linked equals true"</span><span class="w">"The client already knows the host address, so it may send at once."</span></div>
+<div class="ln"><b class="n">Line 11</b> <span class="t">"udp set dest address, ip, port"</span><span class="w">"UDP has no connection, so I must say where the packets go."</span></div>
+<div class="ln"><b class="n">Line 12</b> <span class="t">"return udp bind, 0, 127.0.0.1"</span><span class="w">"Zero means any free port. If the client also used 7777, the two windows would fight for the same port."</span></div>
+</div>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"I click at the end of line 12, press Enter, go back to column 0, and add the emulated send and the receiving loop."</div>
-<div class="type" data-f="wan_udp.gd"><span class="lbl">TYPE SILENTLY · burst 2 · wan_udp.gd lines 13–23 (11 lines · 384 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="wan_udp.gd"><span class="lbl">TYPE AND TALK · burst 2 · wan_udp.gd lines 13–23 (11 lines · 384 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>func send_raw(b):
 	if not linked or randf() * 100 &lt; loss_pct: return
 	var ms = rtt_ms / 2 + randf_range(-jitter_ms, jitter_ms)
@@ -99,15 +138,27 @@ func _physics_process(_d):
 		linked = true
 		received.emit(b)</code></pre></div>
 <div class="warn"><span class="lbl">Check with the mouse before moving on</span>Line 19 must end with <code>&gt; 0:</code>. Without it the game <b>freezes</b>, because the count is -1 while no socket is open.</div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li><code>send_raw(b)</code> drops 3% of packets. For the rest it waits half the round trip plus or minus the jitter, then sends. Every packet waits separately, so they can arrive out of order, like on a real network.</li><li><code>_physics_process</code> reads every waiting packet, replies to whoever sent it, and emits <code>received</code>. That is how the host learns the client's address.</li></ul></div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 13</b> <span class="t">"func send raw, b"</span><span class="w">"Every packet goes through this one function, so nothing can avoid the bad network."</span></div>
+<div class="ln"><b class="n">Line 14</b> <span class="t">"if not linked, or randf times 100 less than loss pct, return"</span><span class="w">"randf gives 0 to 1. Times 100 makes it a percentage, so about 3 of 100 packets are dropped. I drop them silently, because a real network does not tell you either."</span></div>
+<div class="ln"><b class="n">Line 15</b> <span class="t">"var ms equals rtt ms divided by 2, plus randf range minus jitter to jitter"</span><span class="w">"I divide by 2 because 120 is there and back, and a packet travels one way. So each packet waits between 25 and 95 milliseconds."</span></div>
+<div class="ln"><b class="n">Line 16</b> <span class="t">"await get tree create timer, ms divided by 1000, timeout"</span><span class="w">"The timer uses seconds, so I divide by 1000. Await pauses only this packet, not the game. A later packet can finish first, just like on the internet."</span></div>
+<div class="ln"><b class="n">Line 17</b> <span class="t">"udp put packet b"</span><span class="w">"Only now does the packet really leave."</span></div>
+<div class="ln"><b class="n">Line 18</b> <span class="t">"func physics process, underscore d"</span><span class="w">"I read the network on the same fixed 60 ticks as the game."</span></div>
+<div class="ln"><b class="n">Line 19</b> <span class="t">"while udp get available packet count greater than 0"</span><span class="w">"While, not if, because several packets can arrive in one tick. The greater than 0 is important: with no open socket the count is minus 1, and the loop would never end."</span></div>
+<div class="ln"><b class="n">Line 20</b> <span class="t">"var b equals udp get packet"</span><span class="w">"I read the packet first, because Godot gives the sender address only for the last packet I read."</span></div>
+<div class="ln"><b class="n">Line 21</b> <span class="t">"udp set dest address, get packet ip, get packet port"</span><span class="w">"The client uses a random free port, so this is how the host learns where to answer."</span></div>
+<div class="ln"><b class="n">Line 22</b> <span class="t">"linked equals true"</span><span class="w">"Now the host has an address, so it may send."</span></div>
+<div class="ln"><b class="n">Line 23</b> <span class="t">"received emit b"</span><span class="w">"I pass the bytes on. The lobby decides what they mean."</span></div>
+</div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <div class="step"><h3>Step 3 · Build the lobby with the mouse (gate 1) <span class="time">10:00 – 20:00</span></h3>
 <div class="do"><span class="lbl">Do (mouse)</span><b>Scene → New Scene → User Interface</b>, rename the root to <code>Lobby</code>. Add child nodes: <code>WanUdp</code> (point at 120 / 35 / 3 in the Inspector), a <b>Timer</b> named <code>Hello</code> (Wait Time <b>0.15</b>, <b>Autostart</b> on), and two <b>Buttons</b> named <code>Start</code> and <code>Multiplayer</code> (set their Text too).</div>
 <div class="do"><span class="lbl">Do (mouse)</span>Add a <b>VBoxContainer</b> named <code>Room</code>. Inside it add Buttons <code>Host</code> and <code>Join</code> and a <b>Label</b> named <code>Info</code>. Drag everything into place, then hide <code>Room</code> with its eye icon. Save as <code>Scenes/lobby.tscn</code>.</div>
-<div class="say"><span class="lbl">Say</span><p>"I build the lobby with the mouse. The waiting room is hidden until I click Multiplayer."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"I build the lobby with the mouse, because layout is easier to see than to type. The Hello timer is 0.15 seconds, because a reply takes about 0.12 seconds. It gives the reply time to arrive before I ask again. Autostart is on so I need no code to start it. Before I click Join nothing is sent, because there is no address yet."</p></div>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"I right-click the root node, Attach Script, template off, path <code>Scripts/Net/lobby.gd</code>, select everything, and write the lobby logic. I drag nodes and the main scene into the script instead of typing their names."</div>
-<div class="type" data-f="lobby.gd"><span class="lbl">TYPE SILENTLY · burst 3 · lobby.gd lines 1–15 (15 lines · 362 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="lobby.gd"><span class="lbl">TYPE AND TALK · burst 3 · lobby.gd lines 1–15 (15 lines · 362 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>extends Control
 var is_host = false; var linked = false
 func start():
@@ -123,16 +174,33 @@ func on_pkt(_b):
 	linked = true
 	<mark>$Room/Info</mark>.text = "Connected!"
 	if is_host: send(2)</code></pre></div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li><code>start()</code> opens the solo game. <code>multi()</code> shows the waiting room.</li><li><code>host()</code> opens the port and waits.</li><li><code>hello()</code> runs on the timer. The client repeats its hello until the host answers, because the hello itself can get lost.</li><li><code>on_pkt</code> marks the link as connected, and the host answers.</li></ul></div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 1</b> <span class="t">"extends Control"</span><span class="w">"Control, because the lobby is a user interface."</span></div>
+<div class="ln"><b class="n">Line 2</b> <span class="t">"var is host equals false, semicolon, var linked equals false"</span><span class="w">"Two facts I need: am I the host, and has the other side answered?"</span></div>
+<div class="ln"><b class="n">Line 3</b> <span class="t">"func start"</span><span class="w">"This is for the solo game, which must still work."</span></div>
+<div class="ln"><b class="n">Line 4</b> <span class="t">"get tree change scene to file, and I drag the main scene in"</span><span class="w">"I drag the file in because a typing mistake in the path would only appear when I click the button."</span></div>
+<div class="ln"><b class="n">Line 5</b> <span class="t">"func multi, and I drag Room in, dot show"</span><span class="w">"The waiting room stays hidden until the player asks for it, so the first screen is simple."</span></div>
+<div class="ln"><b class="n">Line 6</b> <span class="t">"func host"</span><span class="w">"This runs when I click Host."</span></div>
+<div class="ln"><b class="n">Line 7</b> <span class="t">"is host equals WanUdp host, equals equals OK"</span><span class="w">"I become the host only if the port really opened."</span></div>
+<div class="ln"><b class="n">Line 8</b> <span class="t">"Room Info text equals Waiting for P2"</span><span class="w">"The player needs to see that the game is waiting, not frozen."</span></div>
+<div class="ln"><b class="n">Line 9</b> <span class="t">"func hello"</span><span class="w">"The timer calls this every 0.15 seconds. Why 0.15? A reply takes about 0.12. A little more gives it time to come back, but if the packet is lost, I try again quickly."</span></div>
+<div class="ln"><b class="n">Line 10</b> <span class="t">"if not is host and not linked, send 1"</span><span class="w">"Only the client asks, and it stops when it gets an answer. It must repeat, because both the hello and the reply can be lost."</span></div>
+<div class="ln"><b class="n">Line 11</b> <span class="t">"func send, n, WanUdp send raw, Packed Byte Array n"</span><span class="w">"One byte is enough here. 1 means hello and 2 means answer. The numbers are only labels."</span></div>
+<div class="ln"><b class="n">Line 12</b> <span class="t">"func on pkt, underscore b"</span><span class="w">"The underscore says I do not use the content. Any packet proves the other side is there."</span></div>
+<div class="ln"><b class="n">Line 13</b> <span class="t">"linked equals true"</span><span class="w">"This also stops the client from sending more hellos."</span></div>
+<div class="ln"><b class="n">Line 14</b> <span class="t">"Room Info text equals Connected"</span><span class="w">"This is my proof on screen for gate 1."</span></div>
+<div class="ln"><b class="n">Line 15</b> <span class="t">"if is host, send 2"</span><span class="w">"Only the host answers. If both answered, they would reply to each other forever."</span></div>
+</div>
 <div class="do"><span class="lbl">Do (mouse)</span><b>Node dock → Signals.</b> Connect each signal by double-clicking it. Use <b>Pick</b> to choose the existing function: <code>Start.pressed</code> → Lobby <code>start</code>, <code>Multiplayer.pressed</code> → Lobby <code>multi</code>, <code>Host.pressed</code> → Lobby <code>host</code>, <code>Join.pressed</code> → <b>WanUdp</b> <code>join</code>, <code>Hello.timeout</code> → Lobby <code>hello</code>, <code>WanUdp.received</code> → Lobby <code>on_pkt</code>. Cmd+S.</div>
+<div class="say"><span class="lbl">Say</span><p>"I connect each signal to its function. Join goes directly to WanUdp, because joining is only a network action. I pick the existing functions from the list, so I cannot misspell a name."</p></div>
 <div class="do"><span class="lbl">Do (mouse)</span><b>Debug → Customize Run Instances…</b>, enable 2 instances. Click <b>Run Current Scene</b>. In both windows click <b>Multiplayer</b>. Click <b>Host</b> in one and <b>Join</b> in the other. Wait for both to say Connected, then close them.</div>
-<div class="say"><span class="lbl">Say</span><p>"Both windows say Connected. The handshake works over the bad connection. That is gate 1."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"I run two windows, because one window cannot prove a connection. Both windows say Connected. The handshake works over the bad connection. That is gate 1."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <div class="step"><h3>Step 4 · Write and run <code>wan_harness.gd</code> (gates 2–5) <span class="time">20:00 – 29:00</span></h3>
 <div class="do"><span class="lbl">Do (mouse)</span>In the FileSystem dock right-click <code>replay_harness.gd</code> → <b>Duplicate…</b>, name it <code>wan_harness.gd</code>, open it. Select from line 8, <code>func test</code>, to the end with the mouse and delete it.</div>
 <div class="do"><span class="lbl">Do (mouse)</span>Copy the framing names from <code>GOAL_Phase2.md</code> over the names on line 2. On line 7 double-click <code>PACK32</code> and paste <code>AckBitpack9B</code>. Cmd+S.</div>
-<div class="say"><span class="lbl">Say</span><p>"My Phase 1 harness already has the right frame: test each option, print the winner, set the exit code. I duplicate it and change the names and the test."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"My Phase 1 harness already has the right frame: test each option, print the winner, set the exit code. I duplicate it because the frame is already tested. I only change the names and the test. On line 7 I change the expected winner, so the exit code checks this new benchmark."</p></div>
 <div class="see" data-f="wan_harness.gd"><span class="lbl">Already there from the duplicated file · wan_harness.gd lines 1–7</span>Compare with this:<pre><code>extends SceneTree
 const NAMES = ["BareSingle5B", "StateFlood244B", "AckBitpack9B"]
 var win = ""
@@ -141,7 +209,7 @@ func _initialize():
 	print("WINNER: ", win)
 	quit(int(win != "AckBitpack9B"))</code></pre></div>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"I click at the end of line 7, press Enter, go back to column 0, and add the sequence check and the sending side."</div>
-<div class="type" data-f="wan_harness.gd"><span class="lbl">TYPE SILENTLY · burst 4 · wan_harness.gd lines 8–17 (10 lines · 310 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="wan_harness.gd"><span class="lbl">TYPE AND TALK · burst 4 · wan_harness.gd lines 8–17 (10 lines · 310 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>func newer(a, b):
 	return wrapi(a - b, -32768, 32768) &gt; 0
 func test(m):
@@ -152,9 +220,20 @@ func test(m):
 		b.encode_u16(0, 65000 + t)
 		bytes += b.size() + 28
 		if randf() &gt;= 0.03: q.append([t * 16.67 + randf_range(25, 95), b])</code></pre></div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li><code>newer(a, b)</code> tells whether sequence number <code>a</code> comes after <code>b</code>, even when the 16-bit counter wraps from 65535 to 0.</li><li><code>test(m)</code> sends one packet per tick for 60 seconds. It counts the size plus 28 bytes of IP and UDP header, loses 3%, and gives the rest a random delay from 25 to 95 milliseconds.</li><li>The random seed is fixed, so every format gets the same bad connection. The numbering starts at 65000, so the wrap really happens.</li></ul></div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 8</b> <span class="t">"func newer, a, b"</span><span class="w">"I need to know which packet is newer, even after the counter goes back to zero."</span></div>
+<div class="ln"><b class="n">Line 9</b> <span class="t">"return wrapi, a minus b, minus 32768 to 32768, greater than 0"</span><span class="w">"A 16-bit counter has 65536 values, and 32768 is half. So I ask which way around the circle is shorter. With a simple greater than, packet 0 would look older than 65535, and everything after the wrap would be ignored."</span></div>
+<div class="ln"><b class="n">Line 10</b> <span class="t">"func test, m"</span><span class="w">"One test for one packet format."</span></div>
+<div class="ln"><b class="n">Line 11</b> <span class="t">"seed 42"</span><span class="w">"42 is not special. Any fixed number works. I set it again for each format, so all three get exactly the same lost and late packets. That makes it fair."</span></div>
+<div class="ln"><b class="n">Line 12</b> <span class="t">"var q, var got, var top equals 64999, var bytes equals 0"</span><span class="w">"q holds the packets on their way. got holds the ticks that arrived. It is a dictionary, so a tick that arrives twice counts once. top is the newest packet so far. It starts at 64999, one below my first packet, so the first one is accepted."</span></div>
+<div class="ln"><b class="n">Line 13</b> <span class="t">"for t in 3600"</span><span class="w">"60 seconds at 60 ticks. One packet for each tick."</span></div>
+<div class="ln"><b class="n">Line 14</b> <span class="t">"var b equals Packed Byte Array, b resize, and I paste 5, 244, 9, then m"</span><span class="w">"5 bytes carries one input. 244 stands for sending the full state every time. 9 carries the input history. How do 9 bytes cover 32 ticks? A flap is only yes or no, so one tick needs one bit. 4 bytes are 32 bits, so 32 ticks. The other 5 bytes are for the sequence number and header data."</span></div>
+<div class="ln"><b class="n">Line 15</b> <span class="t">"b encode u16, 0, 65000 plus t"</span><span class="w">"The sequence number uses 2 bytes, to keep the packet small. A 16-bit counter ends at 65535. I start at 65000 so it wraps after about 9 seconds, and my test really covers it."</span></div>
+<div class="ln"><b class="n">Line 16</b> <span class="t">"bytes plus equals b size plus 28"</span><span class="w">"28 is the hidden cost: 20 bytes for the IP header and 8 for UDP. For a 9-byte packet, that is more than the data itself, so I must count it."</span></div>
+<div class="ln"><b class="n">Line 17</b> <span class="t">"if randf at least 0.03, q append, t times 16.67 plus randf range 25 to 95, and b"</span><span class="w">"0.03 is the same 3 percent loss. 16.67 is the length of one tick in milliseconds, so this is the sending time. 25 to 95 is 60 minus and plus 35. Together they give the arrival time. I count the bytes before this line, because a lost packet still used my upload."</span></div>
+</div>
 <div class="do"><span class="lbl">WHERE · Say before typing</span>"I click at the end of line 17, press Enter, and add the receiving side and the two limits."</div>
-<div class="type" data-f="wan_harness.gd"><span class="lbl">TYPE SILENTLY · burst 5 · wan_harness.gd lines 18–26 (9 lines · 303 typed characters) → Cmd+S, hands off</span>
+<div class="type" data-f="wan_harness.gd"><span class="lbl">TYPE AND TALK · burst 5 · wan_harness.gd lines 18–26 (9 lines · 303 typed characters) → say each line from the box below, then Cmd+S</span>
 <pre><code>	q.sort()
 	for x in q:
 		var s = x[1].decode_u16(0)
@@ -164,16 +243,27 @@ func test(m):
 	var lost = 100 - got.size() / 36.0
 	print(NAMES[m], " KB/s=", bytes / 60000.0, " drops%=", lost)
 	if bytes &lt;= 900000 and lost &lt; 0.5: win = NAMES[m]</code></pre></div>
-<div class="warn"><span class="lbl">Check with the mouse before moving on</span>Line 18, <code>q.sort()</code>, has <b>one</b> tab. It is outside the <code>for</code> loop.</div>
-<div class="why"><span class="lbl">FUNCTIONS + WHY · Say AFTER Cmd+S, pointing with the mouse</span><ul style="margin:.2em 0"><li>Sorting by arrival time puts the packets in the order they would arrive.</li><li>Packets older than the newest one are ignored. The bare format covers one tick. The other two cover 32, so the next packet repairs a gap.</li><li>A format wins only under 15 kilobytes per second and under half a percent lost.</li></ul></div>
+<div class="warn"><span class="lbl">Check with the mouse before moving on</span>Lines 18, 24, 25 and 26 have <b>one</b> tab. They are outside the loops. If line 25 has two or more tabs, the result prints again and again and you must scroll to find it. You must see <b>only 3 result lines</b> and one WINNER line.</div>
+<div class="why"><span class="lbl">SAY IT LINE BY LINE · pink = say while typing · white = stop typing, then say why</span>
+<div class="ln"><b class="n">Line 18</b> <span class="t">"q sort"</span><span class="w">"The arrival time is first in each item, so this puts packets in the order they arrive. One tab only: it must run once, after all packets are sent."</span></div>
+<div class="ln"><b class="n">Line 19</b> <span class="t">"for x in q"</span><span class="w">"Now I am the receiver, and I read them one by one."</span></div>
+<div class="ln"><b class="n">Line 20</b> <span class="t">"var s equals x 1 decode u16 at 0"</span><span class="w">"I read the sequence number from the real bytes, so the wrap is really tested."</span></div>
+<div class="ln"><b class="n">Line 21</b> <span class="t">"if not newer s top, continue"</span><span class="w">"I skip packets older than the newest one. In a live game, old data must not replace new data. This is hard on the 5-byte format: a late packet is as bad as a lost one."</span></div>
+<div class="ln"><b class="n">Line 22</b> <span class="t">"top equals s"</span><span class="w">"This is now the newest packet."</span></div>
+<div class="ln"><b class="n">Line 23</b> <span class="t">"for k in 32 if m else 1, got, maxi, s minus 65000 and FFFF, minus k, 0, equals 1"</span><span class="w">"The first format repairs only its own tick. The other two cover 32 ticks, so the next packet fills any gap. 32 ticks is about half a second, much longer than my largest delay of 95 milliseconds. The and FFFF turns the sequence number back into a tick after the wrap. maxi with 0 stops it going below the first tick."</span></div>
+<div class="ln"><b class="n">Line 24</b> <span class="t">"var lost equals 100 minus got size divided by 36"</span><span class="w">"3600 ticks divided by 100 is 36, so this is a percentage. This line has one tab, outside both loops, so I calculate it once."</span></div>
+<div class="ln"><b class="n">Line 25</b> <span class="t">"print NAMES m, KB per second, bytes divided by 60000, drops, lost"</span><span class="w">"60 seconds times 1000 bytes is 60000, so this gives kilobytes per second. One tab again, so I get one clear line for each format."</span></div>
+<div class="ln"><b class="n">Line 26</b> <span class="t">"if bytes at most 900000 and lost less than 0.5, win equals NAMES m"</span><span class="w">"900000 is 15 kilobytes per second for 60 seconds. Half a percent is 18 ticks in a minute. A format must pass both, because a small packet that loses inputs is useless, and a safe one that uses too much upload is too."</span></div>
+</div>
 <div class="do"><span class="lbl">Do (mouse)</span>Copy the command from <code>GOAL_Phase2.md</code> with the mouse, paste in Terminal, press Enter.</div>
+<div class="say"><span class="lbl">Say while you run it</span><p>"In Terminal I paste: sh, tools slash run godot dot sh, wan harness. Then I press Enter. I expect the first format to lose too many ticks, the second to use too much upload, and the third to pass both limits."</p></div>
 <div class="see"><span class="lbl">See on screen</span><pre><code>BareSingle5B KB/s=1.98 drops%=37.0833333333333
 StateFlood244B KB/s=16.32 drops%=0.0
 AckBitpack9B KB/s=2.22 drops%=0.0
 WINNER: AckBitpack9B
 EXIT_CODE: 0 (PASS)</code></pre></div>
 <div class="warn"><span class="lbl">STOP: only continue on EXIT_CODE: 0</span>If you do not see exactly this, <b>do not explain it away and do not export</b>. Say "that is not the result the goal needs", fix the script on camera, run the command again, and continue only when it passes.</div>
-<div class="say"><span class="lbl">Say</span><p>"The bare format is small but loses about 37 percent of ticks. The state flood loses nothing but goes over 15 kilobytes per second. AckBitpack9B loses nothing at 2.22 kilobytes per second, so it wins, with exit code 0."</p></div>
+<div class="say"><span class="lbl">Say</span><p>"The bare format is small but loses about 37 percent of ticks. Why so many, when I only drop 3 percent? The other 34 percent arrived late, after a newer packet, so they were skipped. So jitter is a much bigger problem than loss. The state flood loses nothing but goes over 15 kilobytes per second. AckBitpack9B loses nothing at 2.22 kilobytes per second, so it wins, with exit code 0."</p></div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <div class="step"><h3>Step 5 · Compare with the goal, then export <span class="time">29:00 – 32:00</span></h3>
@@ -181,6 +271,8 @@ EXIT_CODE: 0 (PASS)</code></pre></div>
 <div class="say"><span class="lbl">Say</span><p>"Back to the goal. Two windows connected through the lobby. Two formats each failed one limit, and AckBitpack9B passed both. The exit code is 0, so every gate is met."</p></div>
 <div class="do"><span class="lbl">Do (mouse)</span><b>Project → Tools → Pack Project as ZIP…</b>, save in <code>/Users/Shared/</code>. Copy the file name from the goal sheet and paste it: <code>PenguinBird_Step2_WANHarness.zip</code>. Show it in Finder.</div>
 <div class="say"><span class="lbl">Say</span><p>"This is the deliverable named in the goal: PenguinBird_Step2_WANHarness.zip."</p></div>
+<div class="say"><span class="lbl">Say · epilogue (about 1–2 minutes, after the zip is shown)</span><p>"How did I check it? In two ways. Two live windows connected through the emulated bad network. And the benchmark gave all three formats the same 3600 ticks, with the same losses and delays."</p><p>"My key decision was to repeat old inputs instead of asking for lost packets again. Asking again costs a full round trip, about 120 milliseconds. Repeating 32 ticks costs only 4 bytes."</p><p>"The most surprising result was the 37 percent. Only 3 percent of packets were really lost. The rest were late. So fixing the order matters more than fixing the loss."</p><p>"There are weak points. The benchmark calculates the network. It does not send these packets through a real socket. It checks size and coverage, but the packets do not carry real flaps yet. Also, my losses are random, but real networks often lose several packets together."</p><p>"What would I do differently? Inside this same goal, I would test several seeds and add groups of lost packets."</p><p>"My expert tip: start the sequence number close to its limit. If you start at zero, a 16-bit counter wraps only after 18 minutes, so a short test never finds that bug. A common mistake is to forget the 28 header bytes. Then small packets look much cheaper than they are."</p></div>
+<div class="do"><span class="lbl">After recording · check the final zip</span>In Terminal: <pre><code>unzip -l /Users/Shared/PenguinBird_Step2_WANHarness.zip | grep "\.git/"</code></pre>It must print nothing. The reviewer asked you to leave out the <code>.git</code> folder.</div>
 <div class="mine" data-ph="My notes..."></div></div>
 
 <h2>Goal and <code>Metadata.rtf</code> (ready to paste)</h2>
